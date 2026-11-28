@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v31</title>
+    <title>Chladnička Kiosk v32</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -567,7 +567,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v31</span>
+                        <span class="ver-badge">v32</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -579,6 +579,7 @@
                     <button class="tool-btn" onclick="openCloudModal()">☁️ Cloud</button>
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
+                    <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
                 </div>
             </div>
@@ -750,6 +751,17 @@
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
         }
         let cloudPollTimer = null;
+
+        function isAnyModalOpen() {
+            const editModal = document.getElementById('edit-modal');
+            const noEanModal = document.getElementById('no-ean-modal');
+            const cloudModal = document.getElementById('cloud-modal');
+            return (
+                (editModal && editModal.style.display === 'flex') ||
+                (noEanModal && noEanModal.style.display === 'flex') ||
+                (cloudModal && cloudModal.style.display === 'flex')
+            );
+        }
 
         function normalizeCode(raw) {
             return String(raw || '').trim().replace(/\s+/g, '');
@@ -960,25 +972,26 @@
         async function fetchProductNameBackground(ean, activeMode) {
             let found = null;
 
-            try {
-                const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${ean}.json`);
-                const data = await res.json();
-                if (data && data.status === 1 && data.product) {
-                    const name = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
-                    if (name && name.trim()) {
-                        found = name.trim();
-                    }
-                }
-            } catch (e) {}
+            const endpoints = [
+                `https://world.openfoodfacts.org/api/v0/product/${ean}.json`,
+                `https://world.openbeautyfacts.org/api/v0/product/${ean}.json`,
+                `https://world.openproductsfacts.org/api/v0/product/${ean}.json`
+            ];
 
-            if (!found) {
+            for (const url of endpoints) {
                 try {
-                    const res2 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${ean}`);
-                    const data2 = await res2.json();
-                    if (data2 && Array.isArray(data2.items) && data2.items.length > 0 && data2.items[0].title) {
-                        const title = String(data2.items[0].title).trim();
-                        if (title) {
-                            found = title;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data && data.status === 1 && data.product) {
+                        const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
+                        if (rawName && rawName.trim()) {
+                            let resolved = rawName.trim();
+                            const brand = (data.product.brands || '').split(',')[0].trim();
+                            if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
+                                resolved = `${brand} ${resolved}`;
+                            }
+                            found = resolved;
+                            break;
                         }
                     }
                 } catch (e) {}
@@ -1047,6 +1060,17 @@
             inventory[code].updatedAt = Date.now();
             inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
             saveAndRender();
+        }
+
+        function emptyFridge() {
+            if (!confirm('Naozaj chceš vyprázdniť celú chladničku?\n(Naučené názvy produktov ostanú uložené v katalógu pre budúce skenovanie.)')) {
+                return;
+            }
+            inventory = {};
+            saveAndRender();
+            const bar = document.getElementById('last-scanned-bar');
+            if (bar) bar.style.display = 'none';
+            updateStatus('🧹 Chladnička vyprázdnená', 'Katalóg názvov zostal zachovaný', true);
         }
 
         function updateStatus(title, sub, autoReset = false) {
@@ -1189,6 +1213,7 @@
 
         function closeNoEanModal() {
             document.getElementById('no-ean-modal').style.display = 'none';
+            lastScanTime = Date.now();
         }
 
         function setNoEanQuickExpiry(days) {
@@ -1238,6 +1263,7 @@
             const ctx = turboCanvas.getContext('2d', { willReadFrequently: true });
 
             turboInterval = setInterval(async () => {
+                if (isAnyModalOpen()) return;
                 if (!isCameraRunning || isTurboDetecting) return;
                 const video = document.querySelector('#reader video');
                 if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
@@ -1325,6 +1351,7 @@
                         }
                     },
                     (decodedText) => {
+                        if (isAnyModalOpen()) return;
                         const code = normalizeCode(decodedText);
                         if (isValidEanChecksum(code)) {
                             processProductCode(code, null, true, 1);
@@ -1401,6 +1428,7 @@
             stopOcrCamera();
             document.getElementById('edit-modal').style.display = 'none';
             editingEan = null;
+            lastScanTime = Date.now();
         }
 
         function setQuickExpiry(days) {
@@ -1579,6 +1607,7 @@
 
         function closeCloudModal() {
             document.getElementById('cloud-modal').style.display = 'none';
+            lastScanTime = Date.now();
         }
 
         async function saveCloudConfig() {
