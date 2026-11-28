@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v33</title>
+    <title>Chladnička Kiosk v34</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -73,7 +73,7 @@
 
         .main-layout {
             display: grid;
-            grid-template-columns: 340px 1fr;
+            grid-template-columns: 240px 1fr;
             gap: 10px;
             padding: 0 10px 10px 10px;
             flex: 1;
@@ -101,7 +101,7 @@
         .camera-wrapper {
             position: relative;
             width: 100%;
-            height: 175px;
+            height: 115px;
             background: #000;
             border-radius: 10px;
             overflow: hidden;
@@ -151,8 +151,8 @@
             background: var(--color-blue);
             color: white;
             border: none;
-            padding: 12px 20px;
-            font-size: 1rem;
+            padding: 10px 14px;
+            font-size: 0.9rem;
             font-weight: 800;
             border-radius: 10px;
             cursor: pointer;
@@ -169,27 +169,29 @@
             justify-content: center;
         }
 
-        .status-title { font-weight: bold; font-size: 0.88rem; }
-        .status-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 1px; }
+        .status-title { font-weight: bold; font-size: 0.84rem; word-break: break-word; }
+        .status-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; word-break: break-word; }
 
         .manual-input { display: flex; gap: 5px; }
         .manual-input input {
             flex: 1;
+            min-width: 0;
             background: #121214;
             border: 1px solid #333;
             color: white;
-            padding: 7px 10px;
+            padding: 7px 8px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
         .manual-input button {
             background: #3f3f46;
             color: white;
             border: none;
-            padding: 0 12px;
+            padding: 0 10px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .inventory-panel {
@@ -559,18 +561,41 @@
             background: #0f2918;
         }
 
+        .name-suggestion-btn.searching,
+        .name-suggestion-btn.not-found {
+            cursor: default;
+            opacity: 0.78;
+        }
+
         .name-suggestion-src {
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 800;
             color: #4ade80;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.02em;
+        }
+
+        .name-suggestion-btn.searching .name-suggestion-src {
+            color: #fbbf24;
+        }
+
+        .name-suggestion-btn.not-found .name-suggestion-src {
+            color: #a0a0ab;
         }
 
         .name-suggestion-val {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 600;
             word-break: break-word;
+        }
+
+        .name-suggestion-btn.searching .name-suggestion-val {
+            color: #fde68a;
+            font-weight: 500;
+        }
+
+        .name-suggestion-btn.not-found .name-suggestion-val {
+            color: #f87171;
+            font-weight: 500;
         }
     </style>
 </head>
@@ -606,9 +631,9 @@
                 <div class="status-sub">Ťukni na ZAPNÚŤ KAMERU alebo pridaj položku</div>
             </div>
 
-            <div id="last-scanned-bar" onclick="if(lastScannedCode && inventory[lastScannedCode]) openEditModal(lastScannedCode)" style="display:none; background:#18181b; border:1px solid #3f3f46; border-left:4px solid #3b82f6; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
-                <div style="color:#a0a0ab; font-size:0.7rem;">Posledná akcia (klikni pre úpravu):</div>
-                <div id="last-scanned-text" style="font-weight:800; color:#ffffff; margin-top:1px;">—</div>
+            <div id="last-scanned-bar" onclick="if(lastScannedCode && inventory[lastScannedCode]) openEditModal(lastScannedCode)" style="display:none; background:#18181b; border:1px solid #3f3f46; border-left:4px solid #3b82f6; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:0.8rem;">
+                <div style="color:#a0a0ab; font-size:0.68rem;">Posledná akcia (klikni pre úpravu):</div>
+                <div id="last-scanned-text" style="font-weight:800; color:#ffffff; margin-top:1px; word-break:break-word;">—</div>
             </div>
 
             <div class="manual-input">
@@ -622,7 +647,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v33</span>
+                        <span class="ver-badge">v34</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -833,8 +858,9 @@
         let activeOcrPrefix = 'edit';
 
         let purchaseEan = null;
+        let purchaseRawEan = null;
         let purchaseSessionId = 0;
-        let purchaseSuggestions = [];
+        let purchaseDbRows = [];
         let purchaseNameManuallyEdited = false;
 
         let sharedAudioCtx = null;
@@ -878,6 +904,77 @@
 
         function normalizeCode(raw) {
             return String(raw || '').trim().replace(/\s+/g, '');
+        }
+
+        function getCodeVariants(rawCode) {
+            const code = normalizeCode(rawCode);
+            if (!code) return [];
+            const variants = [code];
+            if (/^\d+$/.test(code)) {
+                if (code.startsWith('0') && code.length > 1) {
+                    const withoutZero = code.slice(1);
+                    if (!variants.includes(withoutZero)) variants.push(withoutZero);
+                } else if (!code.startsWith('0')) {
+                    const withZero = '0' + code;
+                    if (!variants.includes(withZero)) variants.push(withZero);
+                }
+            }
+            return variants;
+        }
+
+        function isPlaceholderName(name, code) {
+            const trimmed = String(name || '').trim();
+            if (!trimmed) return true;
+            if (code && trimmed === `Produkt (${code})`) return true;
+            return /^Produkt \(\d+\)$/.test(trimmed);
+        }
+
+        function saveToCatalog(code, name) {
+            if (!code || isPlaceholderName(name, code)) return false;
+            const cleanName = String(name).trim();
+            if (productCatalog[code] !== cleanName) {
+                productCatalog[code] = cleanName;
+                return true;
+            }
+            return false;
+        }
+
+        function syncInventoryToCatalog() {
+            let changed = false;
+            Object.keys(inventory).forEach(code => {
+                const item = inventory[code];
+                if (item && saveToCatalog(code, item.name)) {
+                    changed = true;
+                }
+            });
+            if (changed) {
+                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+            }
+        }
+
+        function findInventoryKey(rawCode) {
+            const variants = getCodeVariants(rawCode);
+            for (const v of variants) {
+                if (inventory[v]) return v;
+            }
+            return null;
+        }
+
+        function findLocalName(rawCode) {
+            const variants = getCodeVariants(rawCode);
+            for (const v of variants) {
+                const item = inventory[v];
+                if (item && !isPlaceholderName(item.name, v)) {
+                    return { name: item.name.trim(), source: 'Inventár', matchedCode: v };
+                }
+            }
+            for (const v of variants) {
+                const catName = productCatalog[v];
+                if (catName && !isPlaceholderName(catName, v)) {
+                    return { name: catName.trim(), source: 'Katalóg', matchedCode: v };
+                }
+            }
+            return null;
         }
 
         function isValidEanChecksum(code) {
@@ -987,22 +1084,24 @@
         }
 
         function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null) {
-            const code = normalizeCode(rawCode);
-            if (!code) return;
+            const scannedCode = normalizeCode(rawCode);
+            if (!scannedCode) return;
 
+            const matchedKey = findInventoryKey(scannedCode);
+            const code = matchedKey || scannedCode;
             const activeMode = overrideMode || currentMode;
             const now = Date.now();
             if (fromCamera) {
                 if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
-                if (code === lastScannedCode && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
+                if ((scannedCode === lastScannedCode || code === lastScannedCode) && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
             }
 
             lastScanTime = now;
 
             // V režime NÁKUP pri EAN kóde najprv otvoríme potvrdzovacie okno namiesto okamžitého pripočítania
-            if (activeMode === 'IN' && !overrideMode && !code.startsWith('BEZ-EAN-')) {
+            if (activeMode === 'IN' && !overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
                 playBeep('IN');
-                openPurchaseModal(code);
+                openPurchaseModal(scannedCode);
                 return;
             }
 
@@ -1024,7 +1123,8 @@
 
             playBeep(activeMode);
 
-            let resolvedName = presetName || (existing && existing.name) || productCatalog[code];
+            const localMatch = findLocalName(scannedCode);
+            let resolvedName = presetName || (existing && !isPlaceholderName(existing.name, code) ? existing.name : null) || (localMatch ? localMatch.name : null);
             let needsOnlineLookup = false;
 
             if (!resolvedName) {
@@ -1045,7 +1145,14 @@
 
             if (presetName) {
                 inventory[code].name = presetName;
-                productCatalog[code] = presetName;
+            } else if (resolvedName && isPlaceholderName(inventory[code].name, code)) {
+                inventory[code].name = resolvedName;
+            }
+
+            if (saveToCatalog(code, inventory[code].name)) {
+                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+            }
+            if (scannedCode !== code && saveToCatalog(scannedCode, inventory[code].name)) {
                 localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
             }
 
@@ -1100,17 +1207,21 @@
             }
         }
 
-        function openPurchaseModal(code) {
+        function openPurchaseModal(rawCode) {
             pauseModeTimer();
             stopOcrCamera();
 
+            const scannedCode = normalizeCode(rawCode);
+            const matchedInvKey = findInventoryKey(scannedCode);
+            const code = matchedInvKey || scannedCode;
+
+            purchaseRawEan = scannedCode;
             purchaseEan = code;
             purchaseSessionId++;
             const sessionId = purchaseSessionId;
-            purchaseSuggestions = [];
             purchaseNameManuallyEdited = false;
 
-            document.getElementById('buy-ean-label').innerText = code;
+            document.getElementById('buy-ean-label').innerText = scannedCode !== code ? `${scannedCode} (v inventári: ${code})` : code;
 
             const existing = inventory[code];
             const statusEl = document.getElementById('buy-current-status');
@@ -1125,16 +1236,21 @@
                 statusEl.innerHTML = `🆕 <strong>Nová položka</strong> (zatiaľ nie je v chladničke)`;
             }
 
-            const fallbackName = `Produkt (${code})`;
-            if (existing && existing.name && existing.name !== fallbackName) {
-                purchaseSuggestions.push({ source: 'Chladnička (inventár)', name: existing.name });
-            }
-            if (productCatalog[code] && productCatalog[code] !== fallbackName) {
-                purchaseSuggestions.push({ source: 'Lokálny katalóg', name: productCatalog[code] });
-            }
+            const localMatch = findLocalName(scannedCode);
+            purchaseDbRows = [
+                {
+                    id: 'local',
+                    label: '💾 Lokálna pamäť (Inventár / Katalóg)',
+                    status: localMatch ? 'found' : 'not_found',
+                    name: localMatch ? localMatch.name : ''
+                },
+                { id: 'off', label: '🍎 OpenFoodFacts', status: 'searching', name: '' },
+                { id: 'obf', label: '💄 OpenBeautyFacts', status: 'searching', name: '' },
+                { id: 'opf', label: '📦 OpenProductsFacts', status: 'searching', name: '' }
+            ];
 
             const nameInput = document.getElementById('buy-name-input');
-            nameInput.value = purchaseSuggestions.length > 0 ? purchaseSuggestions[0].name : '';
+            nameInput.value = localMatch ? localMatch.name : '';
 
             document.getElementById('buy-qty-input').value = '1';
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
@@ -1144,9 +1260,9 @@
 
             renderPurchaseSuggestions();
             document.getElementById('buy-modal').style.display = 'flex';
-            updateStatus(`🟢 Nákup: ${code}`, 'Potvrď názov, počet a spotrebu');
+            updateStatus(`🟢 Nákup: ${scannedCode}`, 'Potvrď názov, počet a spotrebu');
 
-            fetchPurchaseDatabaseNames(code, sessionId);
+            fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
 
         function onBuyNameManualInput() {
@@ -1155,10 +1271,10 @@
         }
 
         function selectPurchaseSuggestion(idx) {
-            const item = purchaseSuggestions[idx];
-            if (!item) return;
+            const row = purchaseDbRows[idx];
+            if (!row || row.status !== 'found' || !row.name) return;
             purchaseNameManuallyEdited = true;
-            document.getElementById('buy-name-input').value = item.name;
+            document.getElementById('buy-name-input').value = row.name;
             renderPurchaseSuggestions();
         }
 
@@ -1167,19 +1283,35 @@
             const currentVal = document.getElementById('buy-name-input').value.trim();
             listEl.innerHTML = '';
 
-            purchaseSuggestions.forEach((item, idx) => {
+            purchaseDbRows.forEach((row, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'name-suggestion-btn' + (currentVal === item.name ? ' selected' : '');
-                btn.onclick = () => selectPurchaseSuggestion(idx);
+
+                let statusClass = row.status === 'not_found' ? 'not-found' : row.status;
+                if (row.status === 'found' && currentVal === row.name) {
+                    statusClass += ' selected';
+                }
+                btn.className = `name-suggestion-btn ${statusClass}`;
+
+                if (row.status === 'found') {
+                    btn.onclick = () => selectPurchaseSuggestion(idx);
+                } else {
+                    btn.disabled = true;
+                }
 
                 const srcSpan = document.createElement('span');
                 srcSpan.className = 'name-suggestion-src';
-                srcSpan.innerText = item.source;
+                srcSpan.innerText = row.label;
 
                 const valSpan = document.createElement('span');
                 valSpan.className = 'name-suggestion-val';
-                valSpan.innerText = item.name;
+                if (row.status === 'searching') {
+                    valSpan.innerText = '⏳ Hľadám...';
+                } else if (row.status === 'found') {
+                    valSpan.innerText = row.name;
+                } else {
+                    valSpan.innerText = '❌ Nenájdené';
+                }
 
                 btn.appendChild(srcSpan);
                 btn.appendChild(valSpan);
@@ -1189,45 +1321,63 @@
 
         async function fetchPurchaseDatabaseNames(ean, sessionId) {
             const endpoints = [
-                { source: 'OpenFoodFacts', url: `https://world.openfoodfacts.org/api/v0/product/${ean}.json` },
-                { source: 'OpenBeautyFacts', url: `https://world.openbeautyfacts.org/api/v0/product/${ean}.json` },
-                { source: 'OpenProductsFacts', url: `https://world.openproductsfacts.org/api/v0/product/${ean}.json` }
+                { id: 'off', url: `https://world.openfoodfacts.org/api/v0/product/${ean}.json` },
+                { id: 'obf', url: `https://world.openbeautyfacts.org/api/v0/product/${ean}.json` },
+                { id: 'opf', url: `https://world.openproductsfacts.org/api/v0/product/${ean}.json` }
             ];
 
             await Promise.allSettled(endpoints.map(async (ep) => {
+                const row = purchaseDbRows.find(r => r.id === ep.id);
+                if (!row) return;
+
                 try {
                     const res = await fetch(ep.url);
                     const data = await res.json();
                     if (sessionId !== purchaseSessionId) return;
 
+                    let resolved = '';
                     if (data && data.status === 1 && data.product) {
                         const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
                         if (rawName && rawName.trim()) {
-                            let resolved = rawName.trim();
+                            resolved = rawName.trim();
                             const brand = (data.product.brands || '').split(',')[0].trim();
                             if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
                                 resolved = `${brand} ${resolved}`;
                             }
-
-                            purchaseSuggestions.push({ source: ep.source, name: resolved });
-
-                            const nameInput = document.getElementById('buy-name-input');
-                            if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
-                                nameInput.value = resolved;
-                            }
-                            renderPurchaseSuggestions();
                         }
                     }
-                } catch (e) {}
+
+                    if (resolved) {
+                        row.status = 'found';
+                        row.name = resolved;
+
+                        const nameInput = document.getElementById('buy-name-input');
+                        if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
+                            nameInput.value = resolved;
+                        }
+                    } else {
+                        row.status = 'not_found';
+                        row.name = '';
+                    }
+                } catch (e) {
+                    if (sessionId !== purchaseSessionId) return;
+                    row.status = 'not_found';
+                    row.name = '';
+                }
+
+                if (sessionId === purchaseSessionId) {
+                    renderPurchaseSuggestions();
+                }
             }));
 
             if (sessionId !== purchaseSessionId) return;
 
+            const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
             const dbStatusEl = document.getElementById('buy-db-status');
-            if (purchaseSuggestions.length === 0) {
-                dbStatusEl.innerText = 'ℹ️ Názov sa nenašiel v lokálnej pamäti ani v online databázach – zadaj ho ručne.';
+            if (foundCount === 0) {
+                dbStatusEl.innerText = 'ℹ️ Názov sa nenašiel ani v jednom zo 4 zdrojov – zadaj ho ručne.';
             } else {
-                dbStatusEl.innerText = `✅ Nájdené návrhy (${purchaseSuggestions.length}) – kliknutím vyber alebo uprav text vyššie:`;
+                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/4 zdrojoch) – kliknutím vyber názov alebo uprav ručne:`;
             }
         }
 
@@ -1238,10 +1388,18 @@
         }
 
         function closePurchaseModal() {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+            window.scrollTo(0, 0);
+
             stopOcrCamera();
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
+            purchaseRawEan = null;
             purchaseSessionId++;
+            candidateCode = null;
+            candidateCount = 0;
             lastScanTime = Date.now();
             if (currentMode === 'IN') {
                 setMode('IN');
@@ -1252,11 +1410,17 @@
         function confirmPurchaseModal() {
             if (!purchaseEan) return;
             const code = purchaseEan;
+            const rawCode = purchaseRawEan || code;
             const rawName = document.getElementById('buy-name-input').value.trim();
             const finalName = rawName || `Produkt (${code})`;
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
             const newExp = document.getElementById('buy-exp-input').value;
             const isOpened = document.getElementById('buy-opened-check').checked;
+
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+            window.scrollTo(0, 0);
 
             const existing = inventory[code];
             const currentQty = existing ? (Number(existing.qty) || 0) : 0;
@@ -1279,8 +1443,9 @@
             inventory[code].updatedAt = Date.now();
             inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
-            if (rawName) {
-                productCatalog[code] = rawName;
+            if (!isPlaceholderName(rawName, code)) {
+                saveToCatalog(code, rawName);
+                if (rawCode !== code) saveToCatalog(rawCode, rawName);
                 localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
             }
 
@@ -1292,7 +1457,10 @@
             stopOcrCamera();
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
+            purchaseRawEan = null;
             purchaseSessionId++;
+            candidateCode = null;
+            candidateCount = 0;
             lastScanTime = Date.now();
 
             playBeep('IN');
@@ -1348,7 +1516,7 @@
             if (found) {
                 if (inventory[ean]) {
                     inventory[ean].name = found;
-                    productCatalog[ean] = found;
+                    saveToCatalog(ean, found);
                     localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
                     saveAndRender();
 
@@ -1414,6 +1582,7 @@
             if (!confirm('Naozaj chceš vyprázdniť celú chladničku?\n(Naučené názvy produktov ostanú uložené v katalógu pre budúce skenovanie.)')) {
                 return;
             }
+            syncInventoryToCatalog();
             inventory = {};
             saveAndRender();
             const bar = document.getElementById('last-scanned-bar');
@@ -1468,6 +1637,7 @@
         }
 
         function saveAndRender() {
+            syncInventoryToCatalog();
             localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
             renderInventory();
             pushToCloud();
@@ -1794,8 +1964,9 @@
 
             if (newName) {
                 inventory[editingEan].name = newName;
-                productCatalog[editingEan] = newName;
-                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                if (saveToCatalog(editingEan, newName)) {
+                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                }
             }
             inventory[editingEan].qty = newQty;
             inventory[editingEan].expiry = newExp;
@@ -1923,6 +2094,7 @@
         }
 
         function exportBackup() {
+            syncInventoryToCatalog();
             const payload = { inventory, productCatalog, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1942,6 +2114,7 @@
                     const data = JSON.parse(e.target.result);
                     if (data.inventory) inventory = data.inventory;
                     if (data.productCatalog) productCatalog = data.productCatalog;
+                    syncInventoryToCatalog();
                     localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
                     saveAndRender();
                     updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
@@ -2013,8 +2186,9 @@
                     inventory = data.inventory;
                     if (data.productCatalog) {
                         productCatalog = { ...productCatalog, ...data.productCatalog };
-                        localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
                     }
+                    syncInventoryToCatalog();
+                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
                     localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
                     renderInventory();
                 }
@@ -2033,6 +2207,7 @@
             cloudPollTimer = setInterval(pullFromCloud, 4000);
         }
 
+        syncInventoryToCatalog();
         renderInventory();
         startCloudSync();
     </script>
