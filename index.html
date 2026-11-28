@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v34</title>
+    <title>Chladnička Kiosk v35</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -378,6 +378,7 @@
             cursor: pointer;
         }
         .badge-open { background: var(--color-ret); color: #000; }
+        .badge-open-note { background: #1e3a8a; color: #dbeafe; }
         .badge-exp-ok { background: #27272a; color: #d4d4d8; }
         .badge-exp-soon { background: var(--color-warn); color: #000; }
         .badge-exp-dead { background: var(--color-out); color: #fff; }
@@ -562,9 +563,19 @@
         }
 
         .name-suggestion-btn.searching,
-        .name-suggestion-btn.not-found {
-            cursor: default;
+        .name-suggestion-btn.retrying {
+            cursor: wait;
             opacity: 0.78;
+        }
+
+        .name-suggestion-btn.not-found {
+            cursor: pointer;
+            opacity: 0.88;
+        }
+
+        .name-suggestion-btn.not-found:hover {
+            border-color: #71717a;
+            background: #18181b;
         }
 
         .name-suggestion-src {
@@ -574,7 +585,8 @@
             letter-spacing: 0.02em;
         }
 
-        .name-suggestion-btn.searching .name-suggestion-src {
+        .name-suggestion-btn.searching .name-suggestion-src,
+        .name-suggestion-btn.retrying .name-suggestion-src {
             color: #fbbf24;
         }
 
@@ -588,7 +600,8 @@
             word-break: break-word;
         }
 
-        .name-suggestion-btn.searching .name-suggestion-val {
+        .name-suggestion-btn.searching .name-suggestion-val,
+        .name-suggestion-btn.retrying .name-suggestion-val {
             color: #fde68a;
             font-weight: 500;
         }
@@ -647,7 +660,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v34</span>
+                        <span class="ver-badge">v35</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -697,13 +710,14 @@
             <label>Počet kusov na vloženie</label>
             <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
 
-            <label>Dátum spotreby (voliteľné)</label>
+            <label>Po otvorení spotrebovať do:</label>
             <div class="quick-days">
                 <button type="button" onclick="setBuyQuickExpiry(2)">+2 dni</button>
                 <button type="button" onclick="setBuyQuickExpiry(5)">+5 dní</button>
                 <button type="button" onclick="setBuyQuickExpiry(14)">+2 týž.</button>
                 <button type="button" onclick="setBuyQuickExpiry(30)">+1 mes.</button>
             </div>
+            <input type="text" id="buy-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
             <input type="date" id="buy-exp-input">
 
             <div class="ocr-box">
@@ -742,13 +756,14 @@
             <label>Počet kusov na vloženie</label>
             <input type="number" id="no-ean-qty-input" min="1" value="1" inputmode="numeric">
 
-            <label>Dátum spotreby (voliteľné)</label>
+            <label>Po otvorení spotrebovať do:</label>
             <div class="quick-days">
                 <button type="button" onclick="setNoEanQuickExpiry(2)">+2 dni</button>
                 <button type="button" onclick="setNoEanQuickExpiry(5)">+5 dní</button>
                 <button type="button" onclick="setNoEanQuickExpiry(14)">+2 týž.</button>
                 <button type="button" onclick="setNoEanQuickExpiry(30)">+1 mes.</button>
             </div>
+            <input type="text" id="no-ean-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
             <input type="date" id="no-ean-exp-input">
 
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
@@ -772,13 +787,14 @@
             <label>Počet kusov v chladničke</label>
             <input type="number" id="edit-qty-input" min="0" inputmode="numeric">
 
-            <label>Dátum spotreby (voliteľné)</label>
+            <label>Po otvorení spotrebovať do:</label>
             <div class="quick-days">
                 <button type="button" onclick="setQuickExpiry(2)">+2 dni</button>
                 <button type="button" onclick="setQuickExpiry(5)">+5 dní</button>
                 <button type="button" onclick="setQuickExpiry(14)">+2 týž.</button>
                 <button type="button" onclick="setQuickExpiry(30)">+1 mes.</button>
             </div>
+            <input type="text" id="edit-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
             <input type="date" id="edit-exp-input">
 
             <div class="ocr-box">
@@ -856,6 +872,7 @@
         let ocrStream = null;
         let ocrUseFront = true;
         let activeOcrPrefix = 'edit';
+        let resumeMainCameraAfterOcr = false;
 
         let purchaseEan = null;
         let purchaseRawEan = null;
@@ -888,6 +905,15 @@
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
         }
         let cloudPollTimer = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function isAnyModalOpen() {
             const buyModal = document.getElementById('buy-modal');
@@ -1083,7 +1109,7 @@
             }
         }
 
-        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null) {
+        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenNote = null) {
             const scannedCode = normalizeCode(rawCode);
             if (!scannedCode) return;
 
@@ -1098,7 +1124,6 @@
 
             lastScanTime = now;
 
-            // V režime NÁKUP pri EAN kóde najprv otvoríme potvrdzovacie okno namiesto okamžitého pripočítania
             if (activeMode === 'IN' && !overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
                 playBeep('IN');
                 openPurchaseModal(scannedCode);
@@ -1138,6 +1163,7 @@
                     qty: 0,
                     opened: false,
                     expiry: '',
+                    afterOpenNote: '',
                     updatedAt: Date.now(),
                     updatedTime: ''
                 };
@@ -1158,6 +1184,10 @@
 
             if (customExp) {
                 inventory[code].expiry = customExp;
+            }
+
+            if (customAfterOpenNote !== null && customAfterOpenNote !== '') {
+                inventory[code].afterOpenNote = customAfterOpenNote;
             }
 
             inventory[code].updatedAt = Date.now();
@@ -1209,7 +1239,7 @@
 
         function openPurchaseModal(rawCode) {
             pauseModeTimer();
-            stopOcrCamera();
+            stopOcrCamera(true);
 
             const scannedCode = normalizeCode(rawCode);
             const matchedInvKey = findInventoryKey(scannedCode);
@@ -1246,17 +1276,19 @@
                 },
                 { id: 'off', label: '🍎 OpenFoodFacts', status: 'searching', name: '' },
                 { id: 'obf', label: '💄 OpenBeautyFacts', status: 'searching', name: '' },
-                { id: 'opf', label: '📦 OpenProductsFacts', status: 'searching', name: '' }
+                { id: 'opf', label: '📦 OpenProductsFacts', status: 'searching', name: '' },
+                { id: 'fda', label: '💊 Lieky (OpenFDA / Med)', status: 'searching', name: '' }
             ];
 
             const nameInput = document.getElementById('buy-name-input');
             nameInput.value = localMatch ? localMatch.name : '';
 
             document.getElementById('buy-qty-input').value = '1';
+            document.getElementById('buy-after-open-input').value = (existing && existing.afterOpenNote) ? existing.afterOpenNote : '';
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-ocr-status').innerText = '';
-            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam OpenFoodFacts, OpenBeautyFacts a OpenProductsFacts...';
+            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts a OpenFDA...';
 
             renderPurchaseSuggestions();
             document.getElementById('buy-modal').style.display = 'flex';
@@ -1270,12 +1302,122 @@
             renderPurchaseSuggestions();
         }
 
-        function selectPurchaseSuggestion(idx) {
+        function handlePurchaseRowClick(idx) {
             const row = purchaseDbRows[idx];
-            if (!row || row.status !== 'found' || !row.name) return;
-            purchaseNameManuallyEdited = true;
-            document.getElementById('buy-name-input').value = row.name;
+            if (!row) return;
+            if (row.status === 'searching' || row.status === 'retrying') return;
+
+            if (row.status === 'found' && row.name) {
+                purchaseNameManuallyEdited = true;
+                document.getElementById('buy-name-input').value = row.name;
+                renderPurchaseSuggestions();
+                return;
+            }
+
+            if (row.status === 'not_found') {
+                retrySingleDatabase(idx);
+            }
+        }
+
+        async function querySingleDatabase(dbId, ean) {
+            if (dbId === 'local') {
+                const match = findLocalName(ean);
+                return match ? match.name : '';
+            }
+
+            if (dbId === 'fda') {
+                try {
+                    const url = `https://api.fda.gov/drug/ndc.json?search=openfda.upc:%22${encodeURIComponent(ean)}%22+OR+packaging.package_ndc:%22${encodeURIComponent(ean)}%22&limit=1`;
+                    const res = await fetch(url);
+                    if (!res.ok) return '';
+                    const data = await res.json();
+                    if (data && Array.isArray(data.results) && data.results.length > 0) {
+                        const drug = data.results[0];
+                        const brand = (drug.brand_name || '').trim();
+                        const generic = (drug.generic_name || '').trim();
+                        if (brand && generic && brand.toLowerCase() !== generic.toLowerCase()) {
+                            return `${brand} (${generic})`;
+                        }
+                        return brand || generic || '';
+                    }
+                } catch (e) {}
+                return '';
+            }
+
+            const urlMap = {
+                off: `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`,
+                obf: `https://world.openbeautyfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`,
+                opf: `https://world.openproductsfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`
+            };
+
+            const url = urlMap[dbId];
+            if (!url) return '';
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return '';
+                const data = await res.json();
+                if (data && data.status === 1 && data.product) {
+                    const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
+                    if (rawName && rawName.trim()) {
+                        let resolved = rawName.trim();
+                        const brand = (data.product.brands || '').split(',')[0].trim();
+                        if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
+                            resolved = `${brand} ${resolved}`;
+                        }
+                        return resolved;
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        async function retrySingleDatabase(idx) {
+            const row = purchaseDbRows[idx];
+            if (!row) return;
+            const sessionId = purchaseSessionId;
+            const variants = getCodeVariants(purchaseRawEan);
+
+            row.status = 'retrying';
+            row.name = '';
             renderPurchaseSuggestions();
+
+            let resolved = '';
+            for (const variant of variants) {
+                resolved = await querySingleDatabase(row.id, variant);
+                if (sessionId !== purchaseSessionId) return;
+                if (resolved) break;
+            }
+
+            if (sessionId !== purchaseSessionId) return;
+
+            if (resolved) {
+                row.status = 'found';
+                row.name = resolved;
+                const nameInput = document.getElementById('buy-name-input');
+                nameInput.value = resolved;
+                purchaseNameManuallyEdited = true;
+            } else {
+                row.status = 'not_found';
+                row.name = '';
+            }
+
+            updateBuyDbSummary();
+            renderPurchaseSuggestions();
+        }
+
+        function updateBuyDbSummary() {
+            const stillSearching = purchaseDbRows.some(r => r.status === 'searching' || r.status === 'retrying');
+            if (stillSearching) return;
+
+            const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
+            const totalSources = purchaseDbRows.length;
+            const dbStatusEl = document.getElementById('buy-db-status');
+            if (foundCount === 0) {
+                dbStatusEl.innerText = `ℹ️ Názov sa nenašiel ani v jednom z ${totalSources} zdrojov – zadaj ho ručne alebo ťukni na zdroj pre zopakovanie.`;
+            } else {
+                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/${totalSources} zdrojoch) – kliknutím vyber názov alebo uprav ručne:`;
+            }
         }
 
         function renderPurchaseSuggestions() {
@@ -1292,12 +1434,8 @@
                     statusClass += ' selected';
                 }
                 btn.className = `name-suggestion-btn ${statusClass}`;
-
-                if (row.status === 'found') {
-                    btn.onclick = () => selectPurchaseSuggestion(idx);
-                } else {
-                    btn.disabled = true;
-                }
+                btn.disabled = (row.status === 'searching' || row.status === 'retrying');
+                btn.onclick = () => handlePurchaseRowClick(idx);
 
                 const srcSpan = document.createElement('span');
                 srcSpan.className = 'name-suggestion-src';
@@ -1307,10 +1445,12 @@
                 valSpan.className = 'name-suggestion-val';
                 if (row.status === 'searching') {
                     valSpan.innerText = '⏳ Hľadám...';
+                } else if (row.status === 'retrying') {
+                    valSpan.innerText = '⏳ Znova hľadám...';
                 } else if (row.status === 'found') {
                     valSpan.innerText = row.name;
                 } else {
-                    valSpan.innerText = '❌ Nenájdené';
+                    valSpan.innerText = '❌ Nenájdené (ťukni pre zopakovanie)';
                 }
 
                 btn.appendChild(srcSpan);
@@ -1320,47 +1460,24 @@
         }
 
         async function fetchPurchaseDatabaseNames(ean, sessionId) {
-            const endpoints = [
-                { id: 'off', url: `https://world.openfoodfacts.org/api/v0/product/${ean}.json` },
-                { id: 'obf', url: `https://world.openbeautyfacts.org/api/v0/product/${ean}.json` },
-                { id: 'opf', url: `https://world.openproductsfacts.org/api/v0/product/${ean}.json` }
-            ];
+            const onlineIds = ['off', 'obf', 'opf', 'fda'];
 
-            await Promise.allSettled(endpoints.map(async (ep) => {
-                const row = purchaseDbRows.find(r => r.id === ep.id);
+            await Promise.allSettled(onlineIds.map(async (dbId) => {
+                const row = purchaseDbRows.find(r => r.id === dbId);
                 if (!row) return;
 
-                try {
-                    const res = await fetch(ep.url);
-                    const data = await res.json();
-                    if (sessionId !== purchaseSessionId) return;
+                const resolved = await querySingleDatabase(dbId, ean);
+                if (sessionId !== purchaseSessionId) return;
 
-                    let resolved = '';
-                    if (data && data.status === 1 && data.product) {
-                        const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
-                        if (rawName && rawName.trim()) {
-                            resolved = rawName.trim();
-                            const brand = (data.product.brands || '').split(',')[0].trim();
-                            if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
-                                resolved = `${brand} ${resolved}`;
-                            }
-                        }
+                if (resolved) {
+                    row.status = 'found';
+                    row.name = resolved;
+
+                    const nameInput = document.getElementById('buy-name-input');
+                    if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
+                        nameInput.value = resolved;
                     }
-
-                    if (resolved) {
-                        row.status = 'found';
-                        row.name = resolved;
-
-                        const nameInput = document.getElementById('buy-name-input');
-                        if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
-                            nameInput.value = resolved;
-                        }
-                    } else {
-                        row.status = 'not_found';
-                        row.name = '';
-                    }
-                } catch (e) {
-                    if (sessionId !== purchaseSessionId) return;
+                } else {
                     row.status = 'not_found';
                     row.name = '';
                 }
@@ -1371,14 +1488,7 @@
             }));
 
             if (sessionId !== purchaseSessionId) return;
-
-            const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
-            const dbStatusEl = document.getElementById('buy-db-status');
-            if (foundCount === 0) {
-                dbStatusEl.innerText = 'ℹ️ Názov sa nenašiel ani v jednom zo 4 zdrojov – zadaj ho ručne.';
-            } else {
-                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/4 zdrojoch) – kliknutím vyber názov alebo uprav ručne:`;
-            }
+            updateBuyDbSummary();
         }
 
         function setBuyQuickExpiry(days) {
@@ -1393,7 +1503,7 @@
             }
             window.scrollTo(0, 0);
 
-            stopOcrCamera();
+            stopOcrCamera(true);
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
@@ -1415,6 +1525,7 @@
             const finalName = rawName || `Produkt (${code})`;
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
             const newExp = document.getElementById('buy-exp-input').value;
+            const afterOpenNote = document.getElementById('buy-after-open-input').value.trim();
             const isOpened = document.getElementById('buy-opened-check').checked;
 
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -1431,6 +1542,7 @@
                     qty: 0,
                     opened: false,
                     expiry: '',
+                    afterOpenNote: '',
                     updatedAt: Date.now(),
                     updatedTime: ''
                 };
@@ -1439,6 +1551,7 @@
             inventory[code].name = finalName;
             inventory[code].qty = currentQty + qtyDelta;
             inventory[code].expiry = newExp;
+            inventory[code].afterOpenNote = afterOpenNote;
             inventory[code].opened = isOpened;
             inventory[code].updatedAt = Date.now();
             inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
@@ -1454,7 +1567,7 @@
             highlightedCode = code;
             clearTimeout(highlightTimer);
 
-            stopOcrCamera();
+            stopOcrCamera(true);
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
@@ -1665,7 +1778,9 @@
             const filteredKeys = allKeys.filter(k => {
                 if (!query) return true;
                 const item = inventory[k];
-                return (item.name || '').toLowerCase().includes(query) || k.toLowerCase().includes(query);
+                return (item.name || '').toLowerCase().includes(query) ||
+                    (item.afterOpenNote || '').toLowerCase().includes(query) ||
+                    k.toLowerCase().includes(query);
             });
 
             filteredKeys.sort((a, b) => {
@@ -1696,24 +1811,26 @@
                 const item = inventory[code];
                 const qty = Number(item.qty) || 0;
                 const expState = getExpiryState(item.expiry);
+                const safeCode = escapeHtml(code);
 
                 const div = document.createElement('div');
                 div.dataset.code = code;
                 div.className = `inv-item ${item.opened ? 'opened' : ''} ${expState !== 'ok' ? expState : ''} ${qty === 0 ? 'empty' : ''} ${code === highlightedCode ? 'just-scanned' : ''}`;
                 div.innerHTML = `
-                    <div class="item-info" onclick="openEditModal('${code}')">
-                        <div class="item-name">${item.name}</div>
+                    <div class="item-info" onclick="openEditModal('${safeCode}')">
+                        <div class="item-name">${escapeHtml(item.name)}</div>
                         <div class="item-meta">
                             ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
+                            ${item.afterOpenNote ? `<span class="badge badge-open-note">⏱️ ${escapeHtml(item.afterOpenNote)}</span>` : ''}
                             ${getExpiryBadgeHtml(item.expiry)}
-                            <span>${item.updatedTime || ''}</span>
+                            <span>${escapeHtml(item.updatedTime || '')}</span>
                         </div>
                     </div>
                     <div class="item-controls">
-                        <button class="edit-btn" onclick="openEditModal('${code}')" title="Upraviť">✏️</button>
-                        <button class="ctrl-btn" onclick="adjustQty('${code}', -1)">-</button>
+                        <button class="edit-btn" onclick="openEditModal('${safeCode}')" title="Upraviť">✏️</button>
+                        <button class="ctrl-btn" onclick="adjustQty('${safeCode}', -1)">-</button>
                         <div class="qty-badge">${qty}</div>
-                        <button class="ctrl-btn" onclick="adjustQty('${code}', 1)">+</button>
+                        <button class="ctrl-btn" onclick="adjustQty('${safeCode}', 1)">+</button>
                     </div>
                 `;
                 listEl.appendChild(div);
@@ -1723,6 +1840,7 @@
         function openNoEanModal() {
             document.getElementById('no-ean-name-input').value = '';
             document.getElementById('no-ean-qty-input').value = '1';
+            document.getElementById('no-ean-after-open-input').value = '';
             document.getElementById('no-ean-exp-input').value = '';
             document.getElementById('no-ean-opened-check').checked = false;
             document.getElementById('no-ean-modal').style.display = 'flex';
@@ -1745,6 +1863,7 @@
             if (!rawName) return;
 
             const qty = Math.max(1, parseInt(document.getElementById('no-ean-qty-input').value, 10) || 1);
+            const afterOpenNote = document.getElementById('no-ean-after-open-input').value.trim();
             const exp = document.getElementById('no-ean-exp-input').value;
             const opened = document.getElementById('no-ean-opened-check').checked;
 
@@ -1752,7 +1871,7 @@
             const code = `BEZ-EAN-${slug}`;
 
             closeNoEanModal();
-            processProductCode(code, rawName, false, qty, exp, opened, 'IN');
+            processProductCode(code, rawName, false, qty, exp, opened, 'IN', afterOpenNote);
         }
 
         function stopTurboDecoder() {
@@ -1907,7 +2026,7 @@
             }
         }
 
-        async function stopCamera() {
+        async function stopCamera(silent = false) {
             stopTurboDecoder();
             if (html5QrCode && isCameraRunning) {
                 try {
@@ -1916,7 +2035,9 @@
                 isCameraRunning = false;
             }
             document.getElementById('start-cam-overlay').style.display = 'flex';
-            updateStatus('⏹ Kamera vypnutá', 'Šetrí sa batéria tabletu');
+            if (!silent) {
+                updateStatus('⏹ Kamera vypnutá', 'Šetrí sa batéria tabletu');
+            }
         }
 
         function switchCamera() {
@@ -1936,6 +2057,7 @@
             document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
             document.getElementById('edit-name-input').value = item.name || '';
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
+            document.getElementById('edit-after-open-input').value = item.afterOpenNote || '';
             document.getElementById('edit-exp-input').value = item.expiry || '';
             document.getElementById('edit-opened-check').checked = !!item.opened;
             document.getElementById('edit-ocr-status').innerText = '';
@@ -1943,7 +2065,7 @@
         }
 
         function closeEditModal() {
-            stopOcrCamera();
+            stopOcrCamera(true);
             document.getElementById('edit-modal').style.display = 'none';
             editingEan = null;
             lastScanTime = Date.now();
@@ -1959,6 +2081,7 @@
             if (!editingEan || !inventory[editingEan]) return;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
+            const afterOpenNote = document.getElementById('edit-after-open-input').value.trim();
             const newExp = document.getElementById('edit-exp-input').value;
             const isOpened = document.getElementById('edit-opened-check').checked;
 
@@ -1969,6 +2092,7 @@
                 }
             }
             inventory[editingEan].qty = newQty;
+            inventory[editingEan].afterOpenNote = afterOpenNote;
             inventory[editingEan].expiry = newExp;
             inventory[editingEan].opened = newQty > 0 ? isOpened : false;
             inventory[editingEan].updatedAt = Date.now();
@@ -1985,12 +2109,18 @@
         }
 
         async function startOcrCamera(prefix = 'edit') {
-            stopOcrCamera();
+            await stopOcrCamera(false);
             activeOcrPrefix = prefix;
             const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
             const video = document.getElementById(`${prefix}-ocr-video`);
             const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
             const st = document.getElementById(`${prefix}-ocr-status`);
+
+            if (isCameraRunning) {
+                resumeMainCameraAfterOcr = true;
+                st.innerText = 'Pozastavujem hlavnú čítačku a zapínam OCR kameru...';
+                await stopCamera(true);
+            }
 
             wrap.style.display = 'block';
             capBtn.style.display = 'block';
@@ -2012,7 +2142,7 @@
             if (ocrStream) startOcrCamera(activeOcrPrefix);
         }
 
-        function stopOcrCamera() {
+        async function stopOcrCamera(resumeMain = true) {
             if (ocrStream) {
                 ocrStream.getTracks().forEach(t => t.stop());
                 ocrStream = null;
@@ -2020,9 +2150,15 @@
             ['edit', 'buy'].forEach(prefix => {
                 const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
                 const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
+                const video = document.getElementById(`${prefix}-ocr-video`);
+                if (video) video.srcObject = null;
                 if (wrap) wrap.style.display = 'none';
                 if (capBtn) capBtn.style.display = 'none';
             });
+            if (resumeMain && resumeMainCameraAfterOcr) {
+                resumeMainCameraAfterOcr = false;
+                await startSelectedCamera();
+            }
         }
 
         async function captureAndReadDate(prefix = 'edit') {
@@ -2031,7 +2167,7 @@
             const st = document.getElementById(`${prefix}-ocr-status`);
             if (!video || !video.videoWidth) return;
 
-            st.innerText = '⏳ Čítam číslice z obalu...';
+            st.innerText = '⏳ Čítam dátum z obalu...';
 
             const vw = video.videoWidth;
             const vh = video.videoHeight;
@@ -2040,56 +2176,105 @@
             const cropX = Math.floor((vw - cropW) / 2);
             const cropY = Math.floor((vh - cropH) / 2);
 
-            canvas.width = cropW;
-            canvas.height = cropH;
+            const scale = 2;
+            canvas.width = cropW * scale;
+            canvas.height = cropH * scale;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.filter = 'contrast(140%) grayscale(100%)';
+            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
+            ctx.filter = 'none';
 
-            const imgData = ctx.getImageData(0, 0, cropW, cropH);
-            const data = imgData.data;
-            for (let i = 0; i < data.length; i += 4) {
-                const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                const val = gray > 125 ? 255 : 0;
-                data[i] = data[i + 1] = data[i + 2] = val;
-            }
-            ctx.putImageData(imgData, 0, 0);
-
+            let worker = null;
             try {
-                const res = await Tesseract.recognize(canvas, 'eng', {
-                    tessedit_char_whitelist: '0123456789./- '
+                worker = await Tesseract.createWorker('eng');
+                await worker.setParameters({
+                    tessedit_pageseg_mode: '6'
                 });
+                const res = await worker.recognize(canvas);
                 const parsed = parseDetectedDate(res.data.text);
                 if (parsed) {
                     document.getElementById(`${prefix}-exp-input`).value = parsed;
                     playBeep('IN');
                     st.innerText = `✅ Prečítaný dátum: ${parsed}`;
-                    stopOcrCamera();
+                    await stopOcrCamera(true);
                 } else {
                     st.innerText = `❌ Nenašiel som dátum (prečítané: "${res.data.text.trim()}")`;
                 }
             } catch (err) {
                 st.innerText = '⚠️ Chyba OCR čítania';
+            } finally {
+                if (worker) {
+                    try { await worker.terminate(); } catch (e) {}
+                }
             }
         }
 
         function parseDetectedDate(text) {
-            const clean = text.replace(/\s+/g, ' ').trim();
-            let m = clean.match(/(\d{1,2})[.\-\/\s](\d{1,2})[.\-\/\s](20\d{2}|\d{2})/);
+            const clean = String(text || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!clean) return null;
+
+            const isValidYMD = (y, m, d) => {
+                if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+                const dt = new Date(y, m - 1, d);
+                return dt.getFullYear() === y && dt.getMonth() === (m - 1) && dt.getDate() === d;
+            };
+
+            // 1. YYYY-MM-DD / YYYY.MM.DD / YYYY/MM/DD / YYYY MM DD
+            let m = clean.match(/(?:^|[^\d])(20\d{2})\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(0?[1-9]|[12]\d|3[01])(?:[^\d]|$)/);
             if (m) {
-                let day = m[1].padStart(2, '0');
-                let month = m[2].padStart(2, '0');
-                let year = m[3].length === 2 ? '20' + m[3] : m[3];
-                if (Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= 31) {
-                    return `${year}-${month}-${day}`;
+                const year = Number(m[1]);
+                const month = Number(m[2]);
+                const day = Number(m[3]);
+                if (isValidYMD(year, month, day)) {
+                    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 }
             }
-            let m2 = clean.match(/(0?[1-9]|1[0-2])[.\-\/\s](20\d{2}|\d{2})/);
-            if (m2) {
-                let month = Number(m2[1]);
-                let year = Number(m2[2].length === 2 ? '20' + m2[2] : m2[2]);
+
+            // 2. DD.MM.YYYY / DD/MM/YYYY / DD-MM-YYYY / DD MM YYYY
+            m = clean.match(/(?:^|[^\d])(0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2})(?:[^\d]|$)/);
+            if (m) {
+                const day = Number(m[1]);
+                const month = Number(m[2]);
+                const year = Number(m[3]);
+                if (isValidYMD(year, month, day)) {
+                    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                }
+            }
+
+            // 3. DD.MM.YY / DD/MM/YY / DD-MM-YY / DD MM YY
+            m = clean.match(/(?:^|[^\d])(0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(\d{2})(?:[^\d]|$)/);
+            if (m) {
+                const day = Number(m[1]);
+                const month = Number(m[2]);
+                const year = 2000 + Number(m[3]);
+                if (isValidYMD(year, month, day)) {
+                    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                }
+            }
+
+            // 4. MM/YYYY / MM.YYYY / MM-YYYY / MM YYYY
+            m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2})(?:[^\d]|$)/);
+            if (m) {
+                const month = Number(m[1]);
+                const year = Number(m[2]);
                 const lastDay = new Date(year, month, 0).getDate();
                 return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
             }
+
+            // 5. MM/YY / MM.YY / MM-YY (príp. MM YY pre roky 2020-2045)
+            m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s*[.\-\/]\s*(\d{2})(?:[^\d]|$)/);
+            if (!m) {
+                m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s+(2\d|3\d|4[0-5])(?:[^\d]|$)/);
+            }
+            if (m) {
+                const month = Number(m[1]);
+                const year = 2000 + Number(m[2]);
+                const lastDay = new Date(year, month, 0).getDate();
+                return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+            }
+
             return null;
         }
 
