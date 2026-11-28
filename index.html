@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v35</title>
+    <title>Chladnička Kiosk v36</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -451,23 +451,6 @@
             user-select: text;
         }
 
-        .quick-days {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
-        }
-
-        .quick-days button {
-            background: #27272a;
-            color: white;
-            border: 1px solid #3f3f46;
-            padding: 8px 4px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
         .ocr-box {
             background: #121214;
             border: 1px solid #3f3f46;
@@ -660,7 +643,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v35</span>
+                        <span class="ver-badge">v36</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -710,14 +693,8 @@
             <label>Počet kusov na vloženie</label>
             <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
 
-            <label>Po otvorení spotrebovať do:</label>
-            <div class="quick-days">
-                <button type="button" onclick="setBuyQuickExpiry(2)">+2 dni</button>
-                <button type="button" onclick="setBuyQuickExpiry(5)">+5 dní</button>
-                <button type="button" onclick="setBuyQuickExpiry(14)">+2 týž.</button>
-                <button type="button" onclick="setBuyQuickExpiry(30)">+1 mes.</button>
-            </div>
-            <input type="text" id="buy-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
+            <label for="buy-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+            <input type="number" id="buy-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('buy')">
             <input type="date" id="buy-exp-input">
 
             <div class="ocr-box">
@@ -756,14 +733,8 @@
             <label>Počet kusov na vloženie</label>
             <input type="number" id="no-ean-qty-input" min="1" value="1" inputmode="numeric">
 
-            <label>Po otvorení spotrebovať do:</label>
-            <div class="quick-days">
-                <button type="button" onclick="setNoEanQuickExpiry(2)">+2 dni</button>
-                <button type="button" onclick="setNoEanQuickExpiry(5)">+5 dní</button>
-                <button type="button" onclick="setNoEanQuickExpiry(14)">+2 týž.</button>
-                <button type="button" onclick="setNoEanQuickExpiry(30)">+1 mes.</button>
-            </div>
-            <input type="text" id="no-ean-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
+            <label for="no-ean-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+            <input type="number" id="no-ean-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('no-ean')">
             <input type="date" id="no-ean-exp-input">
 
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
@@ -787,14 +758,8 @@
             <label>Počet kusov v chladničke</label>
             <input type="number" id="edit-qty-input" min="0" inputmode="numeric">
 
-            <label>Po otvorení spotrebovať do:</label>
-            <div class="quick-days">
-                <button type="button" onclick="setQuickExpiry(2)">+2 dni</button>
-                <button type="button" onclick="setQuickExpiry(5)">+5 dní</button>
-                <button type="button" onclick="setQuickExpiry(14)">+2 týž.</button>
-                <button type="button" onclick="setQuickExpiry(30)">+1 mes.</button>
-            </div>
-            <input type="text" id="edit-after-open-input" placeholder="Ručne napíš (napr. do 3 dní, v chladničke...)">
+            <label for="edit-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+            <input type="number" id="edit-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('edit')">
             <input type="date" id="edit-exp-input">
 
             <div class="ocr-box">
@@ -913,6 +878,57 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function parseAfterOpenDays(rawVal) {
+            const str = String(rawVal ?? '').trim();
+            if (str === '') return null;
+            const num = Number(str);
+            if (!Number.isFinite(num) || num < 0) return null;
+            return Math.floor(num);
+        }
+
+        function formatLocalDate(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function onAfterOpenDaysInput(prefix) {
+            const daysInput = document.getElementById(`${prefix}-after-open-input`);
+            const expInput = document.getElementById(`${prefix}-exp-input`);
+            if (!daysInput || !expInput) return;
+            const days = parseAfterOpenDays(daysInput.value);
+            if (days !== null) {
+                const d = new Date();
+                d.setHours(0, 0, 0, 0);
+                d.setDate(d.getDate() + days);
+                expInput.value = formatLocalDate(d);
+            }
+        }
+
+        function getStoredAfterOpenDays(item) {
+            if (!item || item.afterOpenDays === undefined || item.afterOpenDays === null || item.afterOpenDays === '') {
+                return '';
+            }
+            const parsed = parseAfterOpenDays(item.afterOpenDays);
+            return parsed !== null ? parsed : '';
+        }
+
+        function getAfterOpenBadgeHtml(item) {
+            if (!item) return '';
+            const days = getStoredAfterOpenDays(item);
+            if (days !== '') {
+                const label = days === 0
+                    ? '⏱️ Po otvorení: 0 dní (dnes)'
+                    : `⏱️ Po otvorení: ${days} dní`;
+                return `<span class="badge badge-open-note">${label}</span>`;
+            }
+            if (item.afterOpenNote) {
+                return `<span class="badge badge-open-note">⏱️ ${escapeHtml(item.afterOpenNote)}</span>`;
+            }
+            return '';
         }
 
         function isAnyModalOpen() {
@@ -1109,7 +1125,7 @@
             }
         }
 
-        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenNote = null) {
+        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenDays = null) {
             const scannedCode = normalizeCode(rawCode);
             if (!scannedCode) return;
 
@@ -1163,7 +1179,7 @@
                     qty: 0,
                     opened: false,
                     expiry: '',
-                    afterOpenNote: '',
+                    afterOpenDays: null,
                     updatedAt: Date.now(),
                     updatedTime: ''
                 };
@@ -1186,8 +1202,10 @@
                 inventory[code].expiry = customExp;
             }
 
-            if (customAfterOpenNote !== null && customAfterOpenNote !== '') {
-                inventory[code].afterOpenNote = customAfterOpenNote;
+            const parsedCustomDays = parseAfterOpenDays(customAfterOpenDays);
+            if (parsedCustomDays !== null) {
+                inventory[code].afterOpenDays = parsedCustomDays;
+                delete inventory[code].afterOpenNote;
             }
 
             inventory[code].updatedAt = Date.now();
@@ -1284,7 +1302,7 @@
             nameInput.value = localMatch ? localMatch.name : '';
 
             document.getElementById('buy-qty-input').value = '1';
-            document.getElementById('buy-after-open-input').value = (existing && existing.afterOpenNote) ? existing.afterOpenNote : '';
+            document.getElementById('buy-after-open-input').value = getStoredAfterOpenDays(existing);
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-ocr-status').innerText = '';
@@ -1491,12 +1509,6 @@
             updateBuyDbSummary();
         }
 
-        function setBuyQuickExpiry(days) {
-            const d = new Date();
-            d.setDate(d.getDate() + days);
-            document.getElementById('buy-exp-input').value = d.toISOString().split('T')[0];
-        }
-
         function closePurchaseModal() {
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
@@ -1525,7 +1537,7 @@
             const finalName = rawName || `Produkt (${code})`;
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
             const newExp = document.getElementById('buy-exp-input').value;
-            const afterOpenNote = document.getElementById('buy-after-open-input').value.trim();
+            const afterOpenDays = parseAfterOpenDays(document.getElementById('buy-after-open-input').value);
             const isOpened = document.getElementById('buy-opened-check').checked;
 
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -1542,7 +1554,7 @@
                     qty: 0,
                     opened: false,
                     expiry: '',
-                    afterOpenNote: '',
+                    afterOpenDays: null,
                     updatedAt: Date.now(),
                     updatedTime: ''
                 };
@@ -1551,7 +1563,8 @@
             inventory[code].name = finalName;
             inventory[code].qty = currentQty + qtyDelta;
             inventory[code].expiry = newExp;
-            inventory[code].afterOpenNote = afterOpenNote;
+            inventory[code].afterOpenDays = afterOpenDays;
+            delete inventory[code].afterOpenNote;
             inventory[code].opened = isOpened;
             inventory[code].updatedAt = Date.now();
             inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
@@ -1778,7 +1791,10 @@
             const filteredKeys = allKeys.filter(k => {
                 if (!query) return true;
                 const item = inventory[k];
+                const storedDays = getStoredAfterOpenDays(item);
+                const daysStr = storedDays !== '' ? `po otvorení ${storedDays} dní` : '';
                 return (item.name || '').toLowerCase().includes(query) ||
+                    daysStr.includes(query) ||
                     (item.afterOpenNote || '').toLowerCase().includes(query) ||
                     k.toLowerCase().includes(query);
             });
@@ -1821,7 +1837,7 @@
                         <div class="item-name">${escapeHtml(item.name)}</div>
                         <div class="item-meta">
                             ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
-                            ${item.afterOpenNote ? `<span class="badge badge-open-note">⏱️ ${escapeHtml(item.afterOpenNote)}</span>` : ''}
+                            ${getAfterOpenBadgeHtml(item)}
                             ${getExpiryBadgeHtml(item.expiry)}
                             <span>${escapeHtml(item.updatedTime || '')}</span>
                         </div>
@@ -1852,18 +1868,12 @@
             lastScanTime = Date.now();
         }
 
-        function setNoEanQuickExpiry(days) {
-            const d = new Date();
-            d.setDate(d.getDate() + days);
-            document.getElementById('no-ean-exp-input').value = d.toISOString().split('T')[0];
-        }
-
         function submitNoEanModal() {
             const rawName = document.getElementById('no-ean-name-input').value.trim();
             if (!rawName) return;
 
             const qty = Math.max(1, parseInt(document.getElementById('no-ean-qty-input').value, 10) || 1);
-            const afterOpenNote = document.getElementById('no-ean-after-open-input').value.trim();
+            const afterOpenDays = parseAfterOpenDays(document.getElementById('no-ean-after-open-input').value);
             const exp = document.getElementById('no-ean-exp-input').value;
             const opened = document.getElementById('no-ean-opened-check').checked;
 
@@ -1871,7 +1881,7 @@
             const code = `BEZ-EAN-${slug}`;
 
             closeNoEanModal();
-            processProductCode(code, rawName, false, qty, exp, opened, 'IN', afterOpenNote);
+            processProductCode(code, rawName, false, qty, exp, opened, 'IN', afterOpenDays);
         }
 
         function stopTurboDecoder() {
@@ -2057,7 +2067,7 @@
             document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
             document.getElementById('edit-name-input').value = item.name || '';
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
-            document.getElementById('edit-after-open-input').value = item.afterOpenNote || '';
+            document.getElementById('edit-after-open-input').value = getStoredAfterOpenDays(item);
             document.getElementById('edit-exp-input').value = item.expiry || '';
             document.getElementById('edit-opened-check').checked = !!item.opened;
             document.getElementById('edit-ocr-status').innerText = '';
@@ -2071,17 +2081,11 @@
             lastScanTime = Date.now();
         }
 
-        function setQuickExpiry(days) {
-            const d = new Date();
-            d.setDate(d.getDate() + days);
-            document.getElementById('edit-exp-input').value = d.toISOString().split('T')[0];
-        }
-
         function saveEditModal() {
             if (!editingEan || !inventory[editingEan]) return;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
-            const afterOpenNote = document.getElementById('edit-after-open-input').value.trim();
+            const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
             const newExp = document.getElementById('edit-exp-input').value;
             const isOpened = document.getElementById('edit-opened-check').checked;
 
@@ -2092,7 +2096,8 @@
                 }
             }
             inventory[editingEan].qty = newQty;
-            inventory[editingEan].afterOpenNote = afterOpenNote;
+            inventory[editingEan].afterOpenDays = afterOpenDays;
+            delete inventory[editingEan].afterOpenNote;
             inventory[editingEan].expiry = newExp;
             inventory[editingEan].opened = newQty > 0 ? isOpened : false;
             inventory[editingEan].updatedAt = Date.now();
