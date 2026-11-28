@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v30</title>
+    <title>Chladnička Kiosk v31</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -348,6 +348,7 @@
         .inv-item.exp-soon { border-left-color: var(--color-warn); background: #1c1510; }
         .inv-item.expired { border-left-color: var(--color-out); background: #1f1214; }
         .inv-item.empty { opacity: 0.45; }
+        .inv-item.just-scanned { outline: 2px solid #3b82f6; background: #172554 !important; }
 
         .item-info { flex: 1; min-width: 0; }
         .item-name {
@@ -550,6 +551,11 @@
                 <div class="status-sub">Ťukni na ZAPNÚŤ KAMERU alebo pridaj položku</div>
             </div>
 
+            <div id="last-scanned-bar" onclick="if(lastScannedCode && inventory[lastScannedCode]) openEditModal(lastScannedCode)" style="display:none; background:#18181b; border:1px solid #3f3f46; border-left:4px solid #3b82f6; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                <div style="color:#a0a0ab; font-size:0.7rem;">Posledná akcia (klikni pre úpravu):</div>
+                <div id="last-scanned-text" style="font-weight:800; color:#ffffff; margin-top:1px;">—</div>
+            </div>
+
             <div class="manual-input">
                 <input type="text" id="manual-ean" placeholder="EAN kód..." inputmode="numeric">
                 <button onclick="manualScan()">OK</button>
@@ -561,7 +567,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v30</span>
+                        <span class="ver-badge">v31</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -697,6 +703,9 @@
 
         let lastScannedCode = null;
         let lastScanTime = 0;
+        let lastActionState = null;
+        let highlightedCode = null;
+        let highlightTimer = null;
         let candidateCode = null;
         let candidateCount = 0;
         const SAME_CODE_COOLDOWN_MS = 4500;
@@ -803,6 +812,15 @@
             btn.classList.toggle('active-toggle', askExpiryOnScan);
         }
 
+        function updateLastScannedBar(code, actionText, colorHex) {
+            const bar = document.getElementById('last-scanned-bar');
+            const txt = document.getElementById('last-scanned-text');
+            if (!bar || !txt) return;
+            bar.style.display = 'block';
+            bar.style.borderLeftColor = colorHex;
+            txt.innerText = actionText;
+        }
+
         function onCameraFrameDecoded(rawText) {
             const code = normalizeCode(rawText);
             if (!isValidEanChecksum(code)) return;
@@ -895,24 +913,43 @@
             inventory[code].updatedAt = Date.now();
             inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
+            lastActionState = { code, mode: activeMode, qtyDelta };
+
             if (activeMode === 'IN') {
                 inventory[code].qty = currentQty + qtyDelta;
                 inventory[code].opened = customOpened !== null ? customOpened : false;
                 updateStatus(`✅ +${qtyDelta} ks: ${inventory[code].name}`, `Spolu: ${inventory[code].qty} ks`, true);
+                updateLastScannedBar(code, `✅ +${qtyDelta} ks: ${inventory[code].name} (Spolu: ${inventory[code].qty} ks)`, '#22c55e');
             } else if (activeMode === 'OUT') {
                 inventory[code].qty = Math.max(0, currentQty - qtyDelta);
                 if (inventory[code].qty === 0) inventory[code].opened = false;
                 updateStatus(`🔴 -${qtyDelta} ks: ${inventory[code].name}`, `Zostáva: ${inventory[code].qty} ks`, true);
+                updateLastScannedBar(code, `🔴 -${qtyDelta} ks: ${inventory[code].name} (Zostáva: ${inventory[code].qty} ks)`, '#ef4444');
             } else if (activeMode === 'RET') {
                 inventory[code].qty = currentQty === 0 ? qtyDelta : currentQty;
                 inventory[code].opened = true;
                 updateStatus(`🟡 Vrátené: ${inventory[code].name}`, 'Označené ako otvorené', true);
+                updateLastScannedBar(code, `🟡 Vrátené: ${inventory[code].name} (Otvorené)`, '#eab308');
             }
+
+            highlightedCode = code;
+            clearTimeout(highlightTimer);
 
             saveAndRender();
 
+            const listEl = document.getElementById('inv-list');
+            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === code);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            highlightTimer = setTimeout(() => {
+                highlightedCode = null;
+                document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
+            }, 4000);
+
             if (needsOnlineLookup) {
-                fetchProductNameBackground(code);
+                fetchProductNameBackground(code, activeMode);
             }
 
             if (!code.startsWith('BEZ-EAN-') && askExpiryOnScan && (activeMode === 'IN' || activeMode === 'RET')) {
@@ -920,20 +957,75 @@
             }
         }
 
-        async function fetchProductNameBackground(ean) {
+        async function fetchProductNameBackground(ean, activeMode) {
+            let found = null;
+
             try {
                 const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${ean}.json`);
                 const data = await res.json();
-                if (data.status === 1 && data.product) {
-                    const found = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
-                    if (found && inventory[ean]) {
-                        inventory[ean].name = found.trim();
-                        productCatalog[ean] = found.trim();
-                        localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
-                        saveAndRender();
+                if (data && data.status === 1 && data.product) {
+                    const name = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
+                    if (name && name.trim()) {
+                        found = name.trim();
                     }
                 }
             } catch (e) {}
+
+            if (!found) {
+                try {
+                    const res2 = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${ean}`);
+                    const data2 = await res2.json();
+                    if (data2 && Array.isArray(data2.items) && data2.items.length > 0 && data2.items[0].title) {
+                        const title = String(data2.items[0].title).trim();
+                        if (title) {
+                            found = title;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (found) {
+                if (inventory[ean]) {
+                    inventory[ean].name = found;
+                    productCatalog[ean] = found;
+                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                    saveAndRender();
+
+                    if (lastScannedCode === ean) {
+                        const textEl = document.getElementById('last-scanned-text');
+                        if (lastActionState && lastActionState.code === ean) {
+                            if (lastActionState.mode === 'IN') {
+                                textEl.innerText = `✅ +${lastActionState.qtyDelta} ks: ${found} (Spolu: ${inventory[ean].qty} ks)`;
+                            } else if (lastActionState.mode === 'OUT') {
+                                textEl.innerText = `🔴 -${lastActionState.qtyDelta} ks: ${found} (Zostáva: ${inventory[ean].qty} ks)`;
+                            } else if (lastActionState.mode === 'RET') {
+                                textEl.innerText = `🟡 Vrátené: ${found} (Otvorené)`;
+                            }
+                        } else {
+                            textEl.innerText = found;
+                        }
+                    }
+
+                    if (editingEan === ean) {
+                        const nameInp = document.getElementById('edit-name-input');
+                        if (nameInp && nameInp.value === `Produkt (${ean})`) {
+                            nameInp.value = found;
+                            document.getElementById('edit-modal-title').innerText = `Upraviť: ${found}`;
+                        }
+                    }
+                }
+            } else if (activeMode === 'IN' && inventory[ean]) {
+                if (editingEan !== ean) {
+                    openEditModal(ean);
+                }
+                setTimeout(() => {
+                    const nameInp = document.getElementById('edit-name-input');
+                    if (nameInp) {
+                        nameInp.focus();
+                        nameInp.select();
+                    }
+                }, 50);
+            }
         }
 
         function manualScan() {
@@ -1064,7 +1156,8 @@
                 const expState = getExpiryState(item.expiry);
 
                 const div = document.createElement('div');
-                div.className = `inv-item ${item.opened ? 'opened' : ''} ${expState !== 'ok' ? expState : ''} ${qty === 0 ? 'empty' : ''}`;
+                div.dataset.code = code;
+                div.className = `inv-item ${item.opened ? 'opened' : ''} ${expState !== 'ok' ? expState : ''} ${qty === 0 ? 'empty' : ''} ${code === highlightedCode ? 'just-scanned' : ''}`;
                 div.innerHTML = `
                     <div class="item-info" onclick="openEditModal('${code}')">
                         <div class="item-name">${item.name}</div>
