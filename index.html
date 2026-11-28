@@ -1,9 +1,14 @@
+Tu je kompletný aktualizovaný súbor chladnicka_v37.html pripravený na uloženie a
+používanie (verzia aktualizovaná na v37, pridaná trieda .form-block s 3 blokmi
+vo všetkých troch modálnych oknách a upravené predvolené správanie poľa pre
+počet dní po otvorení na 0).
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v36</title>
+    <title>Chladnička Kiosk v37</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -431,6 +436,16 @@
             gap: 10px;
         }
 
+        .form-block {
+            background: #16161a;
+            border: 1px solid #2e2e36;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .modal-content label {
             font-size: 0.78rem;
             color: var(--text-muted);
@@ -643,7 +658,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v36</span>
+                        <span class="ver-badge">v37</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -684,35 +699,41 @@
 
             <div class="buy-status-banner" id="buy-current-status"></div>
 
-            <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
-            <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
+            <div class="form-block">
+                <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
+                <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
 
-            <div class="buy-db-status" id="buy-db-status">⏳ Prehľadávam databázy...</div>
-            <div class="name-suggestions" id="buy-suggestions-list"></div>
-
-            <label>Počet kusov na vloženie</label>
-            <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
-
-            <label for="buy-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-            <input type="number" id="buy-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('buy')">
-            <input type="date" id="buy-exp-input">
-
-            <div class="ocr-box">
-                <div style="display:flex; gap:6px;">
-                    <button type="button" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('buy')">📷 Prečítať dátum kamerou</button>
-                    <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
-                </div>
-                <div class="ocr-video-wrap" id="buy-ocr-video-wrap">
-                    <video id="buy-ocr-video" autoplay playsinline></video>
-                    <div class="ocr-guide"></div>
-                </div>
-                <button type="button" id="buy-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('buy')">📸 ODFOTIŤ A PREČÍTAŤ</button>
-                <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                <div class="buy-db-status" id="buy-db-status">⏳ Prehľadávam databázy...</div>
+                <div class="name-suggestions" id="buy-suggestions-list"></div>
             </div>
 
-            <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                <input type="checkbox" id="buy-opened-check" style="width:18px; height:18px;">
-                <label for="buy-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+            <div class="form-block">
+                <label>Počet kusov na vloženie</label>
+                <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
+            </div>
+
+            <div class="form-block">
+                <label for="buy-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+                <input type="number" id="buy-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
+                <input type="date" id="buy-exp-input">
+
+                <div class="ocr-box">
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('buy')">📷 Prečítať dátum kamerou</button>
+                        <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
+                    </div>
+                    <div class="ocr-video-wrap" id="buy-ocr-video-wrap">
+                        <video id="buy-ocr-video" autoplay playsinline></video>
+                        <div class="ocr-guide"></div>
+                    </div>
+                    <button type="button" id="buy-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('buy')">📸 ODFOTIŤ A PREČÍTAŤ</button>
+                    <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                    <input type="checkbox" id="buy-opened-check" style="width:18px; height:18px;">
+                    <label for="buy-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -727,19 +748,25 @@
             <h3>🍎 Vložiť položku bez EAN</h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Položka sa vždy vloží do chladničky (pripočíta sa k zásobám).</p>
 
-            <label>Názov produktu</label>
-            <input type="text" id="no-ean-name-input" placeholder="Napr. Jablká, Chlieb, Nedeľný vývar...">
+            <div class="form-block">
+                <label>Názov produktu</label>
+                <input type="text" id="no-ean-name-input" placeholder="Napr. Jablká, Chlieb, Nedeľný vývar...">
+            </div>
 
-            <label>Počet kusov na vloženie</label>
-            <input type="number" id="no-ean-qty-input" min="1" value="1" inputmode="numeric">
+            <div class="form-block">
+                <label>Počet kusov na vloženie</label>
+                <input type="number" id="no-ean-qty-input" min="1" value="1" inputmode="numeric">
+            </div>
 
-            <label for="no-ean-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-            <input type="number" id="no-ean-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('no-ean')">
-            <input type="date" id="no-ean-exp-input">
+            <div class="form-block">
+                <label for="no-ean-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+                <input type="number" id="no-ean-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('no-ean')">
+                <input type="date" id="no-ean-exp-input">
 
-            <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                <input type="checkbox" id="no-ean-opened-check" style="width:18px; height:18px;">
-                <label for="no-ean-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                    <input type="checkbox" id="no-ean-opened-check" style="width:18px; height:18px;">
+                    <label for="no-ean-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -752,32 +779,39 @@
     <div class="modal" id="edit-modal">
         <div class="modal-content">
             <h3 id="edit-modal-title">Upraviť položku</h3>
-            <label>Názov produktu</label>
-            <input type="text" id="edit-name-input" placeholder="Zadaj názov">
 
-            <label>Počet kusov v chladničke</label>
-            <input type="number" id="edit-qty-input" min="0" inputmode="numeric">
-
-            <label for="edit-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-            <input type="number" id="edit-after-open-input" min="0" step="1" inputmode="numeric" placeholder="Počet dní (napr. 0, 3, 14...)" oninput="onAfterOpenDaysInput('edit')">
-            <input type="date" id="edit-exp-input">
-
-            <div class="ocr-box">
-                <div style="display:flex; gap:6px;">
-                    <button type="button" id="btn-start-ocr" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('edit')">📷 Prečítať dátum kamerou</button>
-                    <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
-                </div>
-                <div class="ocr-video-wrap" id="edit-ocr-video-wrap">
-                    <video id="edit-ocr-video" autoplay playsinline></video>
-                    <div class="ocr-guide"></div>
-                </div>
-                <button type="button" id="edit-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('edit')">📸 ODFOTIŤ A PREČÍTAŤ</button>
-                <div id="edit-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+            <div class="form-block">
+                <label>Názov produktu</label>
+                <input type="text" id="edit-name-input" placeholder="Zadaj názov">
             </div>
 
-            <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                <input type="checkbox" id="edit-opened-check" style="width:18px; height:18px;">
-                <label for="edit-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+            <div class="form-block">
+                <label>Počet kusov v chladničke</label>
+                <input type="number" id="edit-qty-input" min="0" inputmode="numeric">
+            </div>
+
+            <div class="form-block">
+                <label for="edit-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
+                <input type="number" id="edit-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
+                <input type="date" id="edit-exp-input">
+
+                <div class="ocr-box">
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" id="btn-start-ocr" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('edit')">📷 Prečítať dátum kamerou</button>
+                        <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
+                    </div>
+                    <div class="ocr-video-wrap" id="edit-ocr-video-wrap">
+                        <video id="edit-ocr-video" autoplay playsinline></video>
+                        <div class="ocr-guide"></div>
+                    </div>
+                    <button type="button" id="edit-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('edit')">📸 ODFOTIŤ A PREČÍTAŤ</button>
+                    <div id="edit-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                    <input type="checkbox" id="edit-opened-check" style="width:18px; height:18px;">
+                    <label for="edit-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -900,7 +934,7 @@
             const expInput = document.getElementById(`${prefix}-exp-input`);
             if (!daysInput || !expInput) return;
             const days = parseAfterOpenDays(daysInput.value);
-            if (days !== null) {
+            if (days !== null && days > 0) {
                 const d = new Date();
                 d.setHours(0, 0, 0, 0);
                 d.setDate(d.getDate() + days);
@@ -1302,7 +1336,8 @@
             nameInput.value = localMatch ? localMatch.name : '';
 
             document.getElementById('buy-qty-input').value = '1';
-            document.getElementById('buy-after-open-input').value = getStoredAfterOpenDays(existing);
+            const storedDays = getStoredAfterOpenDays(existing);
+            document.getElementById('buy-after-open-input').value = storedDays !== '' ? storedDays : 0;
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-ocr-status').innerText = '';
@@ -1856,7 +1891,7 @@
         function openNoEanModal() {
             document.getElementById('no-ean-name-input').value = '';
             document.getElementById('no-ean-qty-input').value = '1';
-            document.getElementById('no-ean-after-open-input').value = '';
+            document.getElementById('no-ean-after-open-input').value = '0';
             document.getElementById('no-ean-exp-input').value = '';
             document.getElementById('no-ean-opened-check').checked = false;
             document.getElementById('no-ean-modal').style.display = 'flex';
@@ -2067,7 +2102,8 @@
             document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
             document.getElementById('edit-name-input').value = item.name || '';
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
-            document.getElementById('edit-after-open-input').value = getStoredAfterOpenDays(item);
+            const storedDays = getStoredAfterOpenDays(item);
+            document.getElementById('edit-after-open-input').value = storedDays !== '' ? storedDays : 0;
             document.getElementById('edit-exp-input').value = item.expiry || '';
             document.getElementById('edit-opened-check').checked = !!item.opened;
             document.getElementById('edit-ocr-status').innerText = '';
@@ -2403,3 +2439,19 @@
     </script>
 </body>
 </html>
+
+Prehľad vykonaných zmien oproti v36:
+
+1.  Verzia: <title> a odznak .ver-badge zmenené na v37.
+2.  Pole pre počet dní po otvorení (#buy-after-open-input,
+    #no-ean-after-open-input, #edit-after-open-input):
+      - Odstránený atribút placeholder a pridané value="0".
+      - Pri otvorení #buy-modal a #edit-modal sa nastaví uložený počet dní alebo
+        0; pri otvorení #no-ean-modal sa nastaví '0'.
+      - Vo funkcii onAfterOpenDaysInput(prefix) sa dátum spotreby prepočíta iba
+        vtedy, keď platí days !== null && days > 0 (hodnota 0 dátum neprepíše).
+3.  Vizuálne členenie do 3 blokov (.form-block):
+      - Pridané CSS pravidlo .form-block a všetky tri modálne okná (#buy-modal,
+        #no-ean-modal, #edit-modal) sú rozdelené na Blok 1 (názov produktu + pri
+        nákupe aj databázy), Blok 2 (počet kusov) a Blok 3 (spotreba: dni po
+        otvorení, dátum spotreby, kamerové OCR a zaškrtávacie políčko Otvorené).
