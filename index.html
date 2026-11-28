@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v28</title>
+    <title>Chladnička Kiosk v29</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -101,7 +101,7 @@
         .camera-wrapper {
             position: relative;
             width: 100%;
-            height: 135px;
+            height: 175px;
             background: #000;
             border-radius: 10px;
             overflow: hidden;
@@ -118,7 +118,7 @@
         #reader video {
             width: 100% !important;
             height: 100% !important;
-            object-fit: contain !important;
+            object-fit: cover !important;
             transition: transform 0.2s ease;
         }
 
@@ -561,7 +561,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v28</span>
+                        <span class="ver-badge">v29</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -1142,6 +1142,7 @@
 
             if (!html5QrCode) {
                 html5QrCode = new Html5Qrcode("reader", {
+                    useBarCodeDetectorIfSupported: true,
                     formatsToSupport: [
                         Html5QrcodeSupportedFormats.EAN_13,
                         Html5QrcodeSupportedFormats.EAN_8,
@@ -1158,12 +1159,11 @@
                 await html5QrCode.start(
                     cam.id,
                     {
-                        fps: 15,
-                        qrbox: (viewfinderWidth, viewfinderHeight) => ({ width: Math.floor(viewfinderWidth * 0.85), height: Math.max(60, Math.floor(viewfinderHeight * 0.5)) }),
+                        fps: 20,
+                        qrbox: (viewfinderWidth, viewfinderHeight) => ({ width: Math.min(280, Math.floor(viewfinderWidth * 0.88)), height: 95 }),
+                        disableFlip: false,
                         videoConstraints: {
-                            deviceId: { exact: cam.id },
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 }
+                            deviceId: { exact: cam.id }
                         }
                     },
                     (decodedText) => {
@@ -1180,7 +1180,10 @@
                 const vid = document.querySelector('#reader video');
                 if (vid) vid.classList.toggle('mirrored', isFrontCamera);
 
-                updateStatus('✅ Kamera beží', cam.label || `Kamera ${currentCameraIndex + 1}`);
+                updateStatus(
+                    '✅ Kamera beží',
+                    isFrontCamera ? 'Predná kamera: drž kód cca 30–40 cm od kamery' : (cam.label || `Kamera ${currentCameraIndex + 1}`)
+                );
             } catch (err) {
                 updateStatus('⚠️ Chyba spustenia kamery', String(err));
             }
