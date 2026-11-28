@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v29</title>
+    <title>Chladnička Kiosk v30</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -561,7 +561,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v29</span>
+                        <span class="ver-badge">v30</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -708,6 +708,10 @@
         let html5QrCode = null;
         let isCameraRunning = false;
 
+        let turboInterval = null;
+        let nativeDetector = null;
+        let isTurboDetecting = false;
+
         let editingEan = null;
         let ocrStream = null;
         let ocrUseFront = true;
@@ -755,7 +759,6 @@
             return calc === checkDigit;
         }
 
-
         function playBeep(type) {
             try {
                 // Krátke vstavané pípnutia (fungujú na iPade aj v tichom režime)
@@ -767,7 +770,7 @@
                 audio.play().catch(() => {});
             } catch (e) {}
         }
-  
+
         function setMode(mode) {
             unlockAudio();
             currentMode = mode;
@@ -1116,7 +1119,64 @@
             processProductCode(code, rawName, false, qty, exp, opened, 'IN');
         }
 
+        function stopTurboDecoder() {
+            if (turboInterval) {
+                clearInterval(turboInterval);
+                turboInterval = null;
+            }
+            isTurboDetecting = false;
+        }
 
+        function startTurboDecoder() {
+            stopTurboDecoder();
+            if (!('BarcodeDetector' in window)) return;
+
+            if (!nativeDetector) {
+                try {
+                    nativeDetector = new window.BarcodeDetector({
+                        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+                    });
+                } catch (e) {
+                    return;
+                }
+            }
+
+            const turboCanvas = document.createElement('canvas');
+            const ctx = turboCanvas.getContext('2d', { willReadFrequently: true });
+
+            turboInterval = setInterval(async () => {
+                if (!isCameraRunning || isTurboDetecting) return;
+                const video = document.querySelector('#reader video');
+                if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+                isTurboDetecting = true;
+                try {
+                    const vw = video.videoWidth;
+                    const vh = video.videoHeight;
+                    const cropH = Math.floor(vh * 0.5);
+                    const cropY = Math.floor((vh - cropH) / 2);
+
+                    turboCanvas.width = vw;
+                    turboCanvas.height = cropH;
+                    ctx.filter = 'contrast(165%) grayscale(100%)';
+                    ctx.drawImage(video, 0, cropY, vw, cropH, 0, 0, vw, cropH);
+
+                    const barcodes = await nativeDetector.detect(turboCanvas);
+                    if (barcodes && barcodes.length > 0) {
+                        for (const bc of barcodes) {
+                            const code = normalizeCode(bc.rawValue);
+                            if (isValidEanChecksum(code)) {
+                                processProductCode(code, null, true, 1);
+                                break;
+                            }
+                        }
+                    }
+                } catch (e) {
+                } finally {
+                    isTurboDetecting = false;
+                }
+            }, 250);
+        }
 
         async function initCameras() {
             updateStatus('🔍 Zapínam kameru...', 'Povoľ fotoaparát v prehliadači');
@@ -1140,6 +1200,8 @@
             isFrontCamera = /front|user|predn|čelní|facetime/i.test(cam.label || '');
             ocrUseFront = isFrontCamera;
 
+            stopTurboDecoder();
+
             if (!html5QrCode) {
                 html5QrCode = new Html5Qrcode("reader", {
                     useBarCodeDetectorIfSupported: true,
@@ -1160,7 +1222,10 @@
                     cam.id,
                     {
                         fps: 20,
-                        qrbox: (viewfinderWidth, viewfinderHeight) => ({ width: Math.min(280, Math.floor(viewfinderWidth * 0.88)), height: 95 }),
+                        qrbox: (viewfinderWidth, viewfinderHeight) => ({
+                            width: Math.floor(viewfinderWidth * 0.94),
+                            height: Math.floor(viewfinderHeight * 0.72)
+                        }),
                         disableFlip: false,
                         videoConstraints: {
                             deviceId: { exact: cam.id }
@@ -1178,7 +1243,22 @@
                 document.getElementById('start-cam-overlay').style.display = 'none';
 
                 const vid = document.querySelector('#reader video');
-                if (vid) vid.classList.toggle('mirrored', isFrontCamera);
+                if (vid) {
+                    vid.classList.toggle('mirrored', isFrontCamera);
+                    if (isFrontCamera && vid.srcObject) {
+                        const track = vid.srcObject.getVideoTracks()[0];
+                        if (track && track.getCapabilities) {
+                            const caps = track.getCapabilities();
+                            if (caps && caps.zoom) {
+                                track.applyConstraints({
+                                    advanced: [{ zoom: Math.min(1.4, caps.zoom.max) }]
+                                }).catch(() => {});
+                            }
+                        }
+                    }
+                }
+
+                startTurboDecoder();
 
                 updateStatus(
                     '✅ Kamera beží',
@@ -1190,6 +1270,7 @@
         }
 
         async function stopCamera() {
+            stopTurboDecoder();
             if (html5QrCode && isCameraRunning) {
                 try {
                     await html5QrCode.stop();
@@ -1463,7 +1544,7 @@
                     renderInventory();
                 }
                 document.getElementById('sync-dot').classList.add('online');
-               } catch (e) {
+            } catch (e) {
                 document.getElementById('sync-dot').classList.remove('online');
                 const fullUrl = `${cloudConfig.url}/fridges/${cloudConfig.room}.json`;
                 updateStatus(`❌ Cloud chyba: ${e.message}`, fullUrl);
