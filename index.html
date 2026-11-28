@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v32</title>
+    <title>Chladnička Kiosk v33</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -420,7 +420,7 @@
             padding: 18px;
             border-radius: 16px;
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
             max-height: 92dvh;
             overflow-y: auto;
             display: flex;
@@ -445,6 +445,7 @@
             background: #121214;
             color: white;
             width: 100%;
+            user-select: text;
         }
 
         .quick-days {
@@ -517,6 +518,60 @@
             font-size: 0.92rem;
             cursor: pointer;
         }
+
+        .buy-status-banner {
+            background: #121214;
+            border: 1px solid #3f3f46;
+            border-left: 4px solid var(--color-in);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+
+        .buy-db-status {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .name-suggestions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .name-suggestion-btn {
+            background: #121214;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 8px 10px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .name-suggestion-btn.selected {
+            border-color: var(--color-in);
+            background: #0f2918;
+        }
+
+        .name-suggestion-src {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #4ade80;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .name-suggestion-val {
+            font-size: 0.88rem;
+            font-weight: 600;
+            word-break: break-word;
+        }
     </style>
 </head>
 <body>
@@ -567,7 +622,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v32</span>
+                        <span class="ver-badge">v33</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -598,6 +653,56 @@
             </div>
 
             <div class="inv-list" id="inv-list"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="buy-modal">
+        <div class="modal-content">
+            <h3>🟢 Potvrdenie nákupu</h3>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px;">EAN: <span id="buy-ean-label">—</span></div>
+
+            <div class="buy-status-banner" id="buy-current-status"></div>
+
+            <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
+            <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
+
+            <div class="buy-db-status" id="buy-db-status">⏳ Prehľadávam databázy...</div>
+            <div class="name-suggestions" id="buy-suggestions-list"></div>
+
+            <label>Počet kusov na vloženie</label>
+            <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
+
+            <label>Dátum spotreby (voliteľné)</label>
+            <div class="quick-days">
+                <button type="button" onclick="setBuyQuickExpiry(2)">+2 dni</button>
+                <button type="button" onclick="setBuyQuickExpiry(5)">+5 dní</button>
+                <button type="button" onclick="setBuyQuickExpiry(14)">+2 týž.</button>
+                <button type="button" onclick="setBuyQuickExpiry(30)">+1 mes.</button>
+            </div>
+            <input type="date" id="buy-exp-input">
+
+            <div class="ocr-box">
+                <div style="display:flex; gap:6px;">
+                    <button type="button" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('buy')">📷 Prečítať dátum kamerou</button>
+                    <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
+                </div>
+                <div class="ocr-video-wrap" id="buy-ocr-video-wrap">
+                    <video id="buy-ocr-video" autoplay playsinline></video>
+                    <div class="ocr-guide"></div>
+                </div>
+                <button type="button" id="buy-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('buy')">📸 ODFOTIŤ A PREČÍTAŤ</button>
+                <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                <input type="checkbox" id="buy-opened-check" style="width:18px; height:18px;">
+                <label for="buy-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()">❌ Zrušiť</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Vložiť do chladničky</button>
+            </div>
         </div>
     </div>
 
@@ -653,15 +758,15 @@
 
             <div class="ocr-box">
                 <div style="display:flex; gap:6px;">
-                    <button type="button" id="btn-start-ocr" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera()">📷 Prečítať dátum kamerou</button>
+                    <button type="button" id="btn-start-ocr" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('edit')">📷 Prečítať dátum kamerou</button>
                     <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
                 </div>
-                <div class="ocr-video-wrap" id="ocr-video-wrap">
-                    <video id="ocr-video" autoplay playsinline></video>
+                <div class="ocr-video-wrap" id="edit-ocr-video-wrap">
+                    <video id="edit-ocr-video" autoplay playsinline></video>
                     <div class="ocr-guide"></div>
                 </div>
-                <button type="button" id="btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate()">📸 ODFOTIŤ A PREČÍTAŤ</button>
-                <div id="ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                <button type="button" id="edit-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('edit')">📸 ODFOTIŤ A PREČÍTAŤ</button>
+                <div id="edit-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
             </div>
 
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
@@ -725,6 +830,12 @@
         let editingEan = null;
         let ocrStream = null;
         let ocrUseFront = true;
+        let activeOcrPrefix = 'edit';
+
+        let purchaseEan = null;
+        let purchaseSessionId = 0;
+        let purchaseSuggestions = [];
+        let purchaseNameManuallyEdited = false;
 
         let sharedAudioCtx = null;
 
@@ -753,10 +864,12 @@
         let cloudPollTimer = null;
 
         function isAnyModalOpen() {
+            const buyModal = document.getElementById('buy-modal');
             const editModal = document.getElementById('edit-modal');
             const noEanModal = document.getElementById('no-ean-modal');
             const cloudModal = document.getElementById('cloud-modal');
             return (
+                (buyModal && buyModal.style.display === 'flex') ||
                 (editModal && editModal.style.display === 'flex') ||
                 (noEanModal && noEanModal.style.display === 'flex') ||
                 (cloudModal && cloudModal.style.display === 'flex')
@@ -782,7 +895,6 @@
 
         function playBeep(type) {
             try {
-                // Krátke vstavané pípnutia (fungujú na iPade aj v tichom režime)
                 const wavOk = "data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" + "tvT18A".repeat(12);
                 const wavErr = "data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" + "AA//8A".repeat(18);
                 
@@ -790,6 +902,16 @@
                 audio.volume = 1.0;
                 audio.play().catch(() => {});
             } catch (e) {}
+        }
+
+        function pauseModeTimer() {
+            clearTimeout(resetTimer);
+            clearInterval(countdownInterval);
+            if (currentMode === 'IN') {
+                document.getElementById('timer-in').innerText = 'Pozastavené (nákup)';
+            } else if (currentMode === 'RET') {
+                document.getElementById('timer-ret').innerText = 'Pozastavené';
+            }
         }
 
         function setMode(mode) {
@@ -834,6 +956,7 @@
         }
 
         function onCameraFrameDecoded(rawText) {
+            if (isAnyModalOpen()) return;
             const code = normalizeCode(rawText);
             if (!isValidEanChecksum(code)) return;
 
@@ -874,8 +997,16 @@
                 if (code === lastScannedCode && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
             }
 
-            lastScannedCode = code;
             lastScanTime = now;
+
+            // V režime NÁKUP pri EAN kóde najprv otvoríme potvrdzovacie okno namiesto okamžitého pripočítania
+            if (activeMode === 'IN' && !overrideMode && !code.startsWith('BEZ-EAN-')) {
+                playBeep('IN');
+                openPurchaseModal(code);
+                return;
+            }
+
+            lastScannedCode = code;
 
             if (!overrideMode && currentMode !== 'OUT') setMode(currentMode);
 
@@ -964,8 +1095,225 @@
                 fetchProductNameBackground(code, activeMode);
             }
 
-            if (!code.startsWith('BEZ-EAN-') && askExpiryOnScan && (activeMode === 'IN' || activeMode === 'RET')) {
+            if (!code.startsWith('BEZ-EAN-') && askExpiryOnScan && activeMode === 'RET') {
                 openEditModal(code);
+            }
+        }
+
+        function openPurchaseModal(code) {
+            pauseModeTimer();
+            stopOcrCamera();
+
+            purchaseEan = code;
+            purchaseSessionId++;
+            const sessionId = purchaseSessionId;
+            purchaseSuggestions = [];
+            purchaseNameManuallyEdited = false;
+
+            document.getElementById('buy-ean-label').innerText = code;
+
+            const existing = inventory[code];
+            const statusEl = document.getElementById('buy-current-status');
+            if (existing) {
+                const curQty = Number(existing.qty) || 0;
+                const expText = existing.expiry
+                    ? new Date(existing.expiry + 'T00:00:00').toLocaleDateString('sk-SK')
+                    : 'bez dátumu spotreby';
+                const openText = existing.opened ? ' • <strong style="color:#eab308;">otvorené</strong>' : '';
+                statusEl.innerHTML = `📦 V chladničke už je: <strong>${curQty} ks</strong><br>📅 Spotreba: <strong>${expText}</strong>${openText}`;
+            } else {
+                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> (zatiaľ nie je v chladničke)`;
+            }
+
+            const fallbackName = `Produkt (${code})`;
+            if (existing && existing.name && existing.name !== fallbackName) {
+                purchaseSuggestions.push({ source: 'Chladnička (inventár)', name: existing.name });
+            }
+            if (productCatalog[code] && productCatalog[code] !== fallbackName) {
+                purchaseSuggestions.push({ source: 'Lokálny katalóg', name: productCatalog[code] });
+            }
+
+            const nameInput = document.getElementById('buy-name-input');
+            nameInput.value = purchaseSuggestions.length > 0 ? purchaseSuggestions[0].name : '';
+
+            document.getElementById('buy-qty-input').value = '1';
+            document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
+            document.getElementById('buy-opened-check').checked = false;
+            document.getElementById('buy-ocr-status').innerText = '';
+            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam OpenFoodFacts, OpenBeautyFacts a OpenProductsFacts...';
+
+            renderPurchaseSuggestions();
+            document.getElementById('buy-modal').style.display = 'flex';
+            updateStatus(`🟢 Nákup: ${code}`, 'Potvrď názov, počet a spotrebu');
+
+            fetchPurchaseDatabaseNames(code, sessionId);
+        }
+
+        function onBuyNameManualInput() {
+            purchaseNameManuallyEdited = true;
+            renderPurchaseSuggestions();
+        }
+
+        function selectPurchaseSuggestion(idx) {
+            const item = purchaseSuggestions[idx];
+            if (!item) return;
+            purchaseNameManuallyEdited = true;
+            document.getElementById('buy-name-input').value = item.name;
+            renderPurchaseSuggestions();
+        }
+
+        function renderPurchaseSuggestions() {
+            const listEl = document.getElementById('buy-suggestions-list');
+            const currentVal = document.getElementById('buy-name-input').value.trim();
+            listEl.innerHTML = '';
+
+            purchaseSuggestions.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'name-suggestion-btn' + (currentVal === item.name ? ' selected' : '');
+                btn.onclick = () => selectPurchaseSuggestion(idx);
+
+                const srcSpan = document.createElement('span');
+                srcSpan.className = 'name-suggestion-src';
+                srcSpan.innerText = item.source;
+
+                const valSpan = document.createElement('span');
+                valSpan.className = 'name-suggestion-val';
+                valSpan.innerText = item.name;
+
+                btn.appendChild(srcSpan);
+                btn.appendChild(valSpan);
+                listEl.appendChild(btn);
+            });
+        }
+
+        async function fetchPurchaseDatabaseNames(ean, sessionId) {
+            const endpoints = [
+                { source: 'OpenFoodFacts', url: `https://world.openfoodfacts.org/api/v0/product/${ean}.json` },
+                { source: 'OpenBeautyFacts', url: `https://world.openbeautyfacts.org/api/v0/product/${ean}.json` },
+                { source: 'OpenProductsFacts', url: `https://world.openproductsfacts.org/api/v0/product/${ean}.json` }
+            ];
+
+            await Promise.allSettled(endpoints.map(async (ep) => {
+                try {
+                    const res = await fetch(ep.url);
+                    const data = await res.json();
+                    if (sessionId !== purchaseSessionId) return;
+
+                    if (data && data.status === 1 && data.product) {
+                        const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
+                        if (rawName && rawName.trim()) {
+                            let resolved = rawName.trim();
+                            const brand = (data.product.brands || '').split(',')[0].trim();
+                            if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
+                                resolved = `${brand} ${resolved}`;
+                            }
+
+                            purchaseSuggestions.push({ source: ep.source, name: resolved });
+
+                            const nameInput = document.getElementById('buy-name-input');
+                            if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
+                                nameInput.value = resolved;
+                            }
+                            renderPurchaseSuggestions();
+                        }
+                    }
+                } catch (e) {}
+            }));
+
+            if (sessionId !== purchaseSessionId) return;
+
+            const dbStatusEl = document.getElementById('buy-db-status');
+            if (purchaseSuggestions.length === 0) {
+                dbStatusEl.innerText = 'ℹ️ Názov sa nenašiel v lokálnej pamäti ani v online databázach – zadaj ho ručne.';
+            } else {
+                dbStatusEl.innerText = `✅ Nájdené návrhy (${purchaseSuggestions.length}) – kliknutím vyber alebo uprav text vyššie:`;
+            }
+        }
+
+        function setBuyQuickExpiry(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            document.getElementById('buy-exp-input').value = d.toISOString().split('T')[0];
+        }
+
+        function closePurchaseModal() {
+            stopOcrCamera();
+            document.getElementById('buy-modal').style.display = 'none';
+            purchaseEan = null;
+            purchaseSessionId++;
+            lastScanTime = Date.now();
+            if (currentMode === 'IN') {
+                setMode('IN');
+            }
+            updateStatus('❌ Nákup zrušený', 'Položka nebola pridaná do chladničky', true);
+        }
+
+        function confirmPurchaseModal() {
+            if (!purchaseEan) return;
+            const code = purchaseEan;
+            const rawName = document.getElementById('buy-name-input').value.trim();
+            const finalName = rawName || `Produkt (${code})`;
+            const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
+            const newExp = document.getElementById('buy-exp-input').value;
+            const isOpened = document.getElementById('buy-opened-check').checked;
+
+            const existing = inventory[code];
+            const currentQty = existing ? (Number(existing.qty) || 0) : 0;
+
+            if (!inventory[code]) {
+                inventory[code] = {
+                    name: finalName,
+                    qty: 0,
+                    opened: false,
+                    expiry: '',
+                    updatedAt: Date.now(),
+                    updatedTime: ''
+                };
+            }
+
+            inventory[code].name = finalName;
+            inventory[code].qty = currentQty + qtyDelta;
+            inventory[code].expiry = newExp;
+            inventory[code].opened = isOpened;
+            inventory[code].updatedAt = Date.now();
+            inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+
+            if (rawName) {
+                productCatalog[code] = rawName;
+                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+            }
+
+            lastScannedCode = code;
+            lastActionState = { code, mode: 'IN', qtyDelta };
+            highlightedCode = code;
+            clearTimeout(highlightTimer);
+
+            stopOcrCamera();
+            document.getElementById('buy-modal').style.display = 'none';
+            purchaseEan = null;
+            purchaseSessionId++;
+            lastScanTime = Date.now();
+
+            playBeep('IN');
+            updateStatus(`✅ +${qtyDelta} ks: ${finalName}`, `Spolu: ${inventory[code].qty} ks`, true);
+            updateLastScannedBar(code, `✅ +${qtyDelta} ks: ${finalName} (Spolu: ${inventory[code].qty} ks)`, '#22c55e');
+
+            saveAndRender();
+
+            const listEl = document.getElementById('inv-list');
+            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === code);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            highlightTimer = setTimeout(() => {
+                highlightedCode = null;
+                document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
+            }, 4000);
+
+            if (currentMode === 'IN') {
+                setMode('IN');
             }
         }
 
@@ -1420,7 +1768,7 @@
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
             document.getElementById('edit-exp-input').value = item.expiry || '';
             document.getElementById('edit-opened-check').checked = !!item.opened;
-            document.getElementById('ocr-status').innerText = '';
+            document.getElementById('edit-ocr-status').innerText = '';
             document.getElementById('edit-modal').style.display = 'flex';
         }
 
@@ -1465,12 +1813,13 @@
             closeEditModal();
         }
 
-        async function startOcrCamera() {
+        async function startOcrCamera(prefix = 'edit') {
             stopOcrCamera();
-            const wrap = document.getElementById('ocr-video-wrap');
-            const video = document.getElementById('ocr-video');
-            const capBtn = document.getElementById('btn-capture-ocr');
-            const st = document.getElementById('ocr-status');
+            activeOcrPrefix = prefix;
+            const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
+            const video = document.getElementById(`${prefix}-ocr-video`);
+            const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
+            const st = document.getElementById(`${prefix}-ocr-status`);
 
             wrap.style.display = 'block';
             capBtn.style.display = 'block';
@@ -1489,7 +1838,7 @@
 
         function toggleOcrCameraSide() {
             ocrUseFront = !ocrUseFront;
-            if (ocrStream) startOcrCamera();
+            if (ocrStream) startOcrCamera(activeOcrPrefix);
         }
 
         function stopOcrCamera() {
@@ -1497,15 +1846,19 @@
                 ocrStream.getTracks().forEach(t => t.stop());
                 ocrStream = null;
             }
-            document.getElementById('ocr-video-wrap').style.display = 'none';
-            document.getElementById('btn-capture-ocr').style.display = 'none';
+            ['edit', 'buy'].forEach(prefix => {
+                const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
+                const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
+                if (wrap) wrap.style.display = 'none';
+                if (capBtn) capBtn.style.display = 'none';
+            });
         }
 
-        async function captureAndReadDate() {
-            const video = document.getElementById('ocr-video');
+        async function captureAndReadDate(prefix = 'edit') {
+            const video = document.getElementById(`${prefix}-ocr-video`);
             const canvas = document.getElementById('ocr-canvas');
-            const st = document.getElementById('ocr-status');
-            if (!video.videoWidth) return;
+            const st = document.getElementById(`${prefix}-ocr-status`);
+            if (!video || !video.videoWidth) return;
 
             st.innerText = '⏳ Čítam číslice z obalu...';
 
@@ -1536,7 +1889,7 @@
                 });
                 const parsed = parseDetectedDate(res.data.text);
                 if (parsed) {
-                    document.getElementById('edit-exp-input').value = parsed;
+                    document.getElementById(`${prefix}-exp-input`).value = parsed;
                     playBeep('IN');
                     st.innerText = `✅ Prečítaný dátum: ${parsed}`;
                     stopOcrCamera();
