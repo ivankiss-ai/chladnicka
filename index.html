@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v43</title>
+    <title>Chladnička Kiosk v44</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -712,7 +712,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v43</span>
+                        <span class="ver-badge">v44</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
@@ -920,7 +920,7 @@
 
         let editingEan = null;
         let ocrStream = null;
-        let ocrUseFront = true;
+        let ocrUseFront = false;
         let activeOcrPrefix = 'edit';
         let resumeMainCameraAfterOcr = false;
         let ocrWorker = null;
@@ -1362,6 +1362,7 @@
 
         function openPurchaseModal(rawCode) {
             pauseModeTimer();
+            ocrUseFront = false;
             stopOcrCamera(true);
 
             const scannedCode = normalizeCode(rawCode);
@@ -2221,6 +2222,8 @@
 
         function openEditModal(code) {
             if (!inventory[code]) return;
+            ocrUseFront = false;
+            stopOcrCamera(true);
             editingEan = code;
             const item = inventory[code];
             document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
@@ -2321,6 +2324,24 @@
                     video: { facingMode: ocrUseFront ? 'user' : 'environment', width: { ideal: 1280 } }
                 });
                 video.srcObject = ocrStream;
+
+                const track = ocrStream.getVideoTracks()[0];
+                if (track && track.getCapabilities) {
+                    const caps = track.getCapabilities();
+                    if (caps && caps.focusMode) {
+                        track.applyConstraints({
+                            advanced: [{ focusMode: 'continuous' }]
+                        }).catch(() => {});
+                    }
+                    if (caps && caps.zoom) {
+                        const maxZoom = caps.zoom.max !== undefined ? caps.zoom.max : 1.5;
+                        const minZoom = caps.zoom.min !== undefined ? caps.zoom.min : 1;
+                        track.applyConstraints({
+                            advanced: [{ zoom: Math.max(minZoom, Math.min(1.5, maxZoom)) }]
+                        }).catch(() => {});
+                    }
+                }
+
                 updateOcrToggleButton(prefix, true);
                 resetCameraInactivityTimer();
             } catch (e) {
@@ -2357,8 +2378,8 @@
             if (!ocrWorker) {
                 ocrWorker = await Tesseract.createWorker('eng');
                 await ocrWorker.setParameters({
-                    tessedit_pageseg_mode: '6',
-                    tessedit_char_whitelist: '0123456789./- '
+                    tessedit_pageseg_mode: '7',
+                    tessedit_char_whitelist: '0123456789./-: '
                 });
             }
             return ocrWorker;
@@ -2381,30 +2402,71 @@
             const cropY = Math.floor((vh - cropH) / 2);
 
             const scale = 2;
-            canvas.width = cropW * scale;
-            canvas.height = cropH * scale;
+            const targetW = cropW * scale;
+            const targetH = cropH * scale;
+
+            const frameCanvas = document.createElement('canvas');
+            frameCanvas.width = targetW;
+            frameCanvas.height = targetH;
+            const fCtx = frameCanvas.getContext('2d');
+            fCtx.setTransform(1, 0, 0, 1, 0, 0);
+            fCtx.imageSmoothingEnabled = true;
+            fCtx.imageSmoothingQuality = 'high';
+            fCtx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
+
+            canvas.width = targetW;
+            canvas.height = targetH;
             const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.filter = 'contrast(140%) grayscale(100%)';
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-            ctx.filter = 'none';
 
             try {
                 const worker = await getOcrWorker();
+
+                // Pokus 1: prirodzený šedý odtieň a jeden riadok textu (PSM 7)
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, targetW, targetH);
+                ctx.filter = 'grayscale(100%) contrast(120%)';
+                ctx.drawImage(frameCanvas, 0, 0);
+                ctx.filter = 'none';
+
                 await worker.setParameters({
-                    tessedit_pageseg_mode: '6',
-                    tessedit_char_whitelist: '0123456789./- '
+                    tessedit_pageseg_mode: '7',
+                    tessedit_char_whitelist: '0123456789./-: '
                 });
-                const res = await worker.recognize(canvas);
-                const parsed = parseDetectedDate(res.data.text);
+                const res1 = await worker.recognize(canvas);
+                const text1 = (res1.data.text || '').trim();
+                let parsed = parseDetectedDate(text1);
+
+                if (parsed) {
+                    document.getElementById(`${prefix}-exp-input`).value = parsed;
+                    playBeep('IN');
+                    st.innerText = `✅ Prečítaný dátum: ${parsed}`;
+                    await stopOcrCamera(true);
+                    return;
+                }
+
+                // Pokus 2: vysoký kontrast a riedky text na obale (PSM 11)
+                st.innerText = '⏳ Skúšam vysoký kontrast...';
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, targetW, targetH);
+                ctx.filter = 'grayscale(100%) contrast(210%) brightness(110%)';
+                ctx.drawImage(frameCanvas, 0, 0);
+                ctx.filter = 'none';
+
+                await worker.setParameters({
+                    tessedit_pageseg_mode: '11',
+                    tessedit_char_whitelist: '0123456789./-: '
+                });
+                const res2 = await worker.recognize(canvas);
+                const text2 = (res2.data.text || '').trim();
+                parsed = parseDetectedDate(text2);
+
                 if (parsed) {
                     document.getElementById(`${prefix}-exp-input`).value = parsed;
                     playBeep('IN');
                     st.innerText = `✅ Prečítaný dátum: ${parsed}`;
                     await stopOcrCamera(true);
                 } else {
-                    st.innerText = `❌ Nenašiel som dátum (prečítané: "${res.data.text.trim()}")`;
+                    st.innerText = `❌ Nenašiel som dátum (Pokus 1: "${text1}" | Pokus 2: "${text2}")`;
                 }
             } catch (err) {
                 st.innerText = '⚠️ Chyba OCR čítania';
@@ -2446,7 +2508,7 @@
             };
 
             consumeMatches(
-                /(?:^|[^\d])((20\d{2})\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(0?[1-9]|[12]\d|3[01]))(?=[^\d]|$)/,
+                /(?:^|[^\d])((20\d{2})\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(0?[1-9]|[12]\d|3[01]))(?=[^\d]|$)/,
                 (m) => {
                     const year = Number(m[2]);
                     const month = Number(m[3]);
@@ -2459,7 +2521,7 @@
             );
 
             consumeMatches(
-                /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2}))(?=[^\d]|$)/,
+                /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/,
                 (m) => {
                     const day = Number(m[2]);
                     const month = Number(m[3]);
@@ -2472,7 +2534,7 @@
             );
 
             consumeMatches(
-                /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(\d{2}))(?=[^\d]|$)/,
+                /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(\d{2}))(?=[^\d]|$)/,
                 (m) => {
                     const day = Number(m[2]);
                     const month = Number(m[3]);
@@ -2485,7 +2547,7 @@
             );
 
             consumeMatches(
-                /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2}))(?=[^\d]|$)/,
+                /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/,
                 (m) => {
                     const month = Number(m[2]);
                     const year = Number(m[3]);
@@ -2498,7 +2560,7 @@
             );
 
             consumeMatches(
-                /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/]\s*(\d{2}))(?=[^\d]|$)/,
+                /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:]\s*(\d{2}))(?=[^\d]|$)/,
                 (m) => {
                     const month = Number(m[2]);
                     const year = 2000 + Number(m[3]);
