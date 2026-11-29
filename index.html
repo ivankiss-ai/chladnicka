@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v37</title>
+    <title>Chladnička Kiosk v38</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -98,6 +98,30 @@
             flex-shrink: 0;
         }
 
+        .camera-block {
+            background: #16161a;
+            border: 1px solid #2e2e36;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .camera-controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .camera-controls-row .tool-btn {
+            justify-content: center;
+            text-align: center;
+            padding: 7px 6px;
+            font-size: 0.74rem;
+            line-height: 1.15;
+        }
+
         .camera-wrapper {
             position: relative;
             width: 100%;
@@ -182,6 +206,7 @@
             padding: 7px 8px;
             border-radius: 8px;
             font-size: 0.88rem;
+            user-select: text;
         }
         .manual-input button {
             background: #3f3f46;
@@ -265,14 +290,9 @@
             gap: 3px;
         }
 
-        .tool-btn.active-toggle {
+        .tool-btn.start-cam-btn {
             background: #1d4ed8;
-            border-color: #60a5fa;
-        }
-
-        .tool-btn.no-ean-btn {
-            background: #15803d;
-            border-color: #22c55e;
+            border-color: #3b82f6;
         }
 
         .tool-btn.stop-btn {
@@ -302,6 +322,7 @@
             padding: 7px 26px 7px 10px;
             border-radius: 8px;
             font-size: 0.85rem;
+            user-select: text;
         }
 
         .clear-search {
@@ -445,6 +466,23 @@
             font-size: 0.78rem;
             color: var(--text-muted);
             margin-bottom: -6px;
+        }
+
+        .spotreba-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .spotreba-grid label {
+            margin-bottom: 0;
+        }
+
+        .spotreba-grid input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            justify-self: start;
         }
 
         .modal-content input[type="text"],
@@ -624,17 +662,24 @@
 
     <div class="main-layout">
         <div class="scanner-panel">
-            <div class="camera-wrapper">
-                <div id="reader"></div>
-                <div class="laser-line"></div>
-                <div id="start-cam-overlay">
-                    <button class="big-start-btn" onclick="initCameras()">📷 ZAPNÚŤ KAMERU</button>
+            <div class="camera-block">
+                <div class="camera-wrapper">
+                    <div id="reader"></div>
+                    <div class="laser-line"></div>
+                    <div id="start-cam-overlay">
+                        <button class="big-start-btn" onclick="initCameras()">📷 ZAPNÚŤ KAMERU</button>
+                    </div>
                 </div>
-            </div>
 
-            <div class="status-box" id="status-box">
-                <div class="status-title">Pripravený</div>
-                <div class="status-sub">Ťukni na ZAPNÚŤ KAMERU alebo pridaj položku</div>
+                <div class="status-box" id="status-box">
+                    <div class="status-title">Pripravený</div>
+                    <div class="status-sub">Ťukni na ZAPNÚŤ KAMERU alebo pridaj položku</div>
+                </div>
+
+                <div class="camera-controls-row">
+                    <button type="button" id="btn-toggle-cam" class="tool-btn start-cam-btn" onclick="toggleCamera()">📷 Zapnúť kameru</button>
+                    <button type="button" class="tool-btn" onclick="switchCamera()">🔄 Predná / Zadná</button>
+                </div>
             </div>
 
             <div id="last-scanned-bar" onclick="if(lastScannedCode && inventory[lastScannedCode]) openEditModal(lastScannedCode)" style="display:none; background:#18181b; border:1px solid #3f3f46; border-left:4px solid #3b82f6; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:0.8rem;">
@@ -643,8 +688,13 @@
             </div>
 
             <div class="manual-input">
-                <input type="text" id="manual-ean" placeholder="EAN kód..." inputmode="numeric">
+                <input type="text" id="manual-ean" placeholder="EAN kód..." inputmode="numeric" onkeydown="if(event.key==='Enter') manualScan()">
                 <button onclick="manualScan()">OK</button>
+            </div>
+
+            <div class="manual-input">
+                <input type="text" id="manual-no-ean" placeholder="Názov ..." onkeydown="if(event.key==='Enter') manualNoEan()">
+                <button onclick="manualNoEan()">OK</button>
             </div>
         </div>
 
@@ -653,19 +703,15 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v37</span>
+                        <span class="ver-badge">v38</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
+                    <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
                 </div>
                 <div class="toolbar-btns">
-                    <button class="tool-btn no-ean-btn" onclick="openNoEanModal()">🍎 + Bez EAN</button>
-                    <button class="tool-btn" id="btn-ask-exp" onclick="toggleAskExpiry()">📅 Spotreba: VYP</button>
-                    <button class="tool-btn" onclick="switchCamera()">🔄 Kamera</button>
-                    <button class="tool-btn stop-btn" onclick="stopCamera()">⏹ Vypnúť</button>
                     <button class="tool-btn" onclick="openCloudModal()">☁️ Cloud</button>
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
-                    <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
                 </div>
             </div>
@@ -708,8 +754,12 @@
             </div>
 
             <div class="form-block">
-                <label for="buy-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-                <input type="number" id="buy-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
+                <div class="spotreba-grid">
+                    <label for="buy-after-open-input">Spotreba po otvorení</label>
+                    <label for="buy-opened-check">Otvorené</label>
+                    <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
+                    <input type="checkbox" id="buy-opened-check">
+                </div>
                 <input type="date" id="buy-exp-input">
 
                 <div class="ocr-box">
@@ -723,11 +773,6 @@
                     </div>
                     <button type="button" id="buy-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('buy')">📸 ODFOTIŤ A PREČÍTAŤ</button>
                     <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
-                </div>
-
-                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                    <input type="checkbox" id="buy-opened-check" style="width:18px; height:18px;">
-                    <label for="buy-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
                 </div>
             </div>
 
@@ -754,14 +799,13 @@
             </div>
 
             <div class="form-block">
-                <label for="no-ean-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-                <input type="number" id="no-ean-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('no-ean')">
-                <input type="date" id="no-ean-exp-input">
-
-                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                    <input type="checkbox" id="no-ean-opened-check" style="width:18px; height:18px;">
-                    <label for="no-ean-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
+                <div class="spotreba-grid">
+                    <label for="no-ean-after-open-input">Spotreba po otvorení</label>
+                    <label for="no-ean-opened-check">Otvorené</label>
+                    <input type="number" id="no-ean-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('no-ean')">
+                    <input type="checkbox" id="no-ean-opened-check">
                 </div>
+                <input type="date" id="no-ean-exp-input">
             </div>
 
             <div class="modal-actions">
@@ -786,8 +830,12 @@
             </div>
 
             <div class="form-block">
-                <label for="edit-after-open-input">Po otvorení spotrebovať do (počet dní):</label>
-                <input type="number" id="edit-after-open-input" min="0" step="1" value="0" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
+                <div class="spotreba-grid">
+                    <label for="edit-after-open-input">Spotreba po otvorení</label>
+                    <label for="edit-opened-check">Otvorené</label>
+                    <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
+                    <input type="checkbox" id="edit-opened-check">
+                </div>
                 <input type="date" id="edit-exp-input">
 
                 <div class="ocr-box">
@@ -801,11 +849,6 @@
                     </div>
                     <button type="button" id="edit-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('edit')">📸 ODFOTIŤ A PREČÍTAŤ</button>
                     <div id="edit-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
-                </div>
-
-                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                    <input type="checkbox" id="edit-opened-check" style="width:18px; height:18px;">
-                    <label for="edit-opened-check" style="margin:0; font-size:0.88rem; color:white;">Označiť ako otvorené (skorá spotreba)</label>
                 </div>
             </div>
 
@@ -837,7 +880,6 @@
 
     <script>
         let currentMode = 'OUT';
-        let askExpiryOnScan = false;
         let resetTimer = null;
         let countdownInterval = null;
         let statusClearTimer = null;
@@ -1107,13 +1149,6 @@
             }
         }
 
-        function toggleAskExpiry() {
-            askExpiryOnScan = !askExpiryOnScan;
-            const btn = document.getElementById('btn-ask-exp');
-            btn.innerText = askExpiryOnScan ? '📅 Spotreba: ZAP' : '📅 Spotreba: VYP';
-            btn.classList.toggle('active-toggle', askExpiryOnScan);
-        }
-
         function updateLastScannedBar(code, actionText, colorHex) {
             const bar = document.getElementById('last-scanned-bar');
             const txt = document.getElementById('last-scanned-text');
@@ -1278,10 +1313,6 @@
             if (needsOnlineLookup) {
                 fetchProductNameBackground(code, activeMode);
             }
-
-            if (!code.startsWith('BEZ-EAN-') && askExpiryOnScan && activeMode === 'RET') {
-                openEditModal(code);
-            }
         }
 
         function openPurchaseModal(rawCode) {
@@ -1332,7 +1363,7 @@
 
             document.getElementById('buy-qty-input').value = '1';
             const storedDays = getStoredAfterOpenDays(existing);
-            document.getElementById('buy-after-open-input').value = storedDays !== '' ? storedDays : 0;
+            document.getElementById('buy-after-open-input').value = storedDays !== '' ? storedDays : '';
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-ocr-status').innerText = '';
@@ -1723,6 +1754,14 @@
             }
         }
 
+        function manualNoEan() {
+            unlockAudio();
+            const inp = document.getElementById('manual-no-ean');
+            const val = inp.value.trim();
+            inp.value = '';
+            openNoEanModal(val);
+        }
+
         function adjustQty(code, delta) {
             unlockAudio();
             if (!inventory[code]) return;
@@ -1883,14 +1922,21 @@
             });
         }
 
-        function openNoEanModal() {
-            document.getElementById('no-ean-name-input').value = '';
+        function openNoEanModal(prefillName = '') {
+            const cleanName = typeof prefillName === 'string' ? prefillName.trim() : '';
+            document.getElementById('no-ean-name-input').value = cleanName;
             document.getElementById('no-ean-qty-input').value = '1';
-            document.getElementById('no-ean-after-open-input').value = '0';
+            document.getElementById('no-ean-after-open-input').value = '';
             document.getElementById('no-ean-exp-input').value = '';
             document.getElementById('no-ean-opened-check').checked = false;
             document.getElementById('no-ean-modal').style.display = 'flex';
-            setTimeout(() => document.getElementById('no-ean-name-input').focus(), 50);
+            setTimeout(() => {
+                if (!cleanName) {
+                    document.getElementById('no-ean-name-input').focus();
+                } else {
+                    document.getElementById('no-ean-qty-input').focus();
+                }
+            }, 50);
         }
 
         function closeNoEanModal() {
@@ -1974,6 +2020,29 @@
             }, 250);
         }
 
+        function updateCameraToggleButton() {
+            const btn = document.getElementById('btn-toggle-cam');
+            if (!btn) return;
+            if (isCameraRunning) {
+                btn.innerText = '⏹ Vypnúť kameru';
+                btn.classList.add('stop-btn');
+                btn.classList.remove('start-cam-btn');
+            } else {
+                btn.innerText = '📷 Zapnúť kameru';
+                btn.classList.remove('stop-btn');
+                btn.classList.add('start-cam-btn');
+            }
+        }
+
+        function toggleCamera() {
+            unlockAudio();
+            if (isCameraRunning) {
+                stopCamera();
+            } else {
+                initCameras();
+            }
+        }
+
         async function initCameras() {
             updateStatus('🔍 Zapínam kameru...', 'Povoľ fotoaparát v prehliadači');
             try {
@@ -2011,6 +2080,7 @@
             } else if (isCameraRunning) {
                 await html5QrCode.stop();
                 isCameraRunning = false;
+                updateCameraToggleButton();
             }
 
             try {
@@ -2037,6 +2107,7 @@
                     () => {}
                 );
                 isCameraRunning = true;
+                updateCameraToggleButton();
                 document.getElementById('start-cam-overlay').style.display = 'none';
 
                 const vid = document.querySelector('#reader video');
@@ -2062,6 +2133,8 @@
                     isFrontCamera ? 'Predná kamera: drž kód cca 30–40 cm od kamery' : (cam.label || `Kamera ${currentCameraIndex + 1}`)
                 );
             } catch (err) {
+                isCameraRunning = false;
+                updateCameraToggleButton();
                 updateStatus('⚠️ Chyba spustenia kamery', String(err));
             }
         }
@@ -2074,6 +2147,7 @@
                 } catch (e) {}
                 isCameraRunning = false;
             }
+            updateCameraToggleButton();
             document.getElementById('start-cam-overlay').style.display = 'flex';
             if (!silent) {
                 updateStatus('⏹ Kamera vypnutá', 'Šetrí sa batéria tabletu');
@@ -2098,7 +2172,7 @@
             document.getElementById('edit-name-input').value = item.name || '';
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
             const storedDays = getStoredAfterOpenDays(item);
-            document.getElementById('edit-after-open-input').value = storedDays !== '' ? storedDays : 0;
+            document.getElementById('edit-after-open-input').value = storedDays !== '' ? storedDays : '';
             document.getElementById('edit-exp-input').value = item.expiry || '';
             document.getElementById('edit-opened-check').checked = !!item.opened;
             document.getElementById('edit-ocr-status').innerText = '';
@@ -2257,7 +2331,6 @@
                 return dt.getFullYear() === y && dt.getMonth() === (m - 1) && dt.getDate() === d;
             };
 
-            // 1. YYYY-MM-DD / YYYY.MM.DD / YYYY/MM/DD / YYYY MM DD
             let m = clean.match(/(?:^|[^\d])(20\d{2})\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(0?[1-9]|[12]\d|3[01])(?:[^\d]|$)/);
             if (m) {
                 const year = Number(m[1]);
@@ -2268,7 +2341,6 @@
                 }
             }
 
-            // 2. DD.MM.YYYY / DD/MM/YYYY / DD-MM-YYYY / DD MM YYYY
             m = clean.match(/(?:^|[^\d])(0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2})(?:[^\d]|$)/);
             if (m) {
                 const day = Number(m[1]);
@@ -2279,7 +2351,6 @@
                 }
             }
 
-            // 3. DD.MM.YY / DD/MM/YY / DD-MM-YY / DD MM YY
             m = clean.match(/(?:^|[^\d])(0?[1-9]|[12]\d|3[01])\s*[.\-\/\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(\d{2})(?:[^\d]|$)/);
             if (m) {
                 const day = Number(m[1]);
@@ -2290,7 +2361,6 @@
                 }
             }
 
-            // 4. MM/YYYY / MM.YYYY / MM-YYYY / MM YYYY
             m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s*[.\-\/\s]\s*(20\d{2})(?:[^\d]|$)/);
             if (m) {
                 const month = Number(m[1]);
@@ -2299,7 +2369,6 @@
                 return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
             }
 
-            // 5. MM/YY / MM.YY / MM-YY (príp. MM YY pre roky 2020-2045)
             m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s*[.\-\/]\s*(\d{2})(?:[^\d]|$)/);
             if (!m) {
                 m = clean.match(/(?:^|[^\d])(0?[1-9]|1[0-2])\s+(2\d|3\d|4[0-5])(?:[^\d]|$)/);
@@ -2434,4 +2503,3 @@
     </script>
 </body>
 </html>
-
