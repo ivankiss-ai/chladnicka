@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v53</title>
+    <title>Chladnička Kiosk v54</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -742,7 +742,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v53</span>
+                        <span class="ver-badge">v54</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
@@ -2225,6 +2225,12 @@
         }
 
         function exportFridgeStatus() {
+            const reportWin = window.open('', '_blank');
+            if (!reportWin) {
+                updateStatus('⚠️ Povoľ vyskakovacie okná', 'Prehliadač zablokoval otvorenie novej karty', true);
+                return;
+            }
+
             const roomId = getCurrentRoomId();
             const rooms = getRoomsList();
             const roomObj = rooms.find(r => r.id === roomId);
@@ -2257,7 +2263,7 @@
                 return isNaN(dt.getTime()) ? String(expiryStr) : dt.toLocaleDateString('sk-SK');
             };
 
-            const formatRow = (code) => {
+            const formatCsvRow = (code) => {
                 const item = inventory[code];
                 const name = item.name || `Produkt (${code})`;
                 const qty = Number(item.qty) || 0;
@@ -2276,7 +2282,7 @@
             };
 
             const nowStr = new Date().toLocaleString('sk-SK');
-            const lines = [
+            const csvLines = [
                 `${csvCell('Chladnička:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
                 `${csvCell('Spolu druhov:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
                 '',
@@ -2290,19 +2296,257 @@
                 ].join(';')
             ];
 
-            activeKeys.forEach(k => lines.push(formatRow(k)));
-            emptyKeys.forEach(k => lines.push(formatRow(k)));
+            activeKeys.forEach(k => csvLines.push(formatCsvRow(k)));
+            emptyKeys.forEach(k => csvLines.push(formatCsvRow(k)));
 
-            const content = '\uFEFF' + lines.join('\r\n');
-            const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+            const csvContent = '\uFEFF' + csvLines.join('\r\n');
+            const csvFileName = `stav-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
+
+            const renderHtmlRows = (keys) => {
+                if (!keys.length) {
+                    return `<tr><td colspan="5" class="empty-msg">Žiadne položky</td></tr>`;
+                }
+                return keys.map(code => {
+                    const item = inventory[code];
+                    const name = item.name || `Produkt (${code})`;
+                    const qty = Number(item.qty) || 0;
+                    const expText = formatExpiryText(item.expiry);
+                    const expState = getExpiryState(item.expiry);
+                    const isExpired = expState === 'expired';
+                    const isOpened = !!item.opened;
+                    const days = getStoredAfterOpenDays(item);
+
+                    let stateLabel = isOpened ? 'OTVORENÉ' : 'Zatvorené';
+                    if (days !== '') {
+                        stateLabel += ` (po otvorení ${days} dní)`;
+                    } else if (item.afterOpenNote) {
+                        stateLabel += ` (${item.afterOpenNote})`;
+                    }
+
+                    const rowClass = isOpened ? ' class="opened-row"' : '';
+                    const expClass = isExpired ? ' class="expired-date"' : '';
+
+                    return `<tr${rowClass}>
+                        <td>${escapeHtml(name)}</td>
+                        <td class="num-col">${escapeHtml(String(qty))} ks</td>
+                        <td${expClass}>${escapeHtml(expText || '—')}</td>
+                        <td>${escapeHtml(stateLabel)}</td>
+                        <td class="ean-col">${escapeHtml(code)}</td>
+                    </tr>`;
+                }).join('');
+            };
+
+            const activeRowsHtml = renderHtmlRows(activeKeys);
+            const emptySectionHtml = emptyKeys.length > 0 ? `
+                <h2 class="sub-heading">Minuté položky (0 ks)</h2>
+                <div class="table-wrap">
+                    <table class="empty-table">
+                        <thead>
+                            <tr>
+                                <th>Názov produktu</th>
+                                <th>Počet</th>
+                                <th>Spotreba</th>
+                                <th>Stav</th>
+                                <th>EAN kód</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${renderHtmlRows(emptyKeys)}
+                        </tbody>
+                    </table>
+                </div>
+            ` : '';
+
+            const safeJsonCsv = JSON.stringify(csvContent).replace(/<\/script/gi, '<\\/script');
+            const safeJsonFilename = JSON.stringify(csvFileName).replace(/<\/script/gi, '<\\/script');
+
+            const reportHtml = `<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stav chladničky: ${escapeHtml(fridgeName)}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #ffffff;
+            color: #111111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.4;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .no-print {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .action-btn {
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #111111;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .action-btn.primary {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+        .action-btn.secondary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .report-header {
+            margin-bottom: 18px;
+        }
+        .report-header h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.45rem;
+            letter-spacing: 0.01em;
+        }
+        .report-meta {
+            color: #374151;
+            font-size: 0.95rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 20px;
+        }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.92rem;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f3f4f6;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) td {
+            background: #fafafa;
+        }
+        .opened-row td {
+            font-weight: 700;
+        }
+        .expired-date {
+            color: #dc2626;
+            font-weight: 700;
+        }
+        .num-col {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .ean-col {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.84rem;
+            color: #4b5563;
+            word-break: break-all;
+        }
+        .empty-msg {
+            text-align: center;
+            color: #6b7280;
+            padding: 16px;
+        }
+        .sub-heading {
+            margin: 26px 0 10px 0;
+            font-size: 1.1rem;
+            color: #374151;
+        }
+        .empty-table {
+            opacity: 0.8;
+        }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            th, td { padding: 6px 8px; font-size: 0.84rem; }
+            .action-btn { width: 100%; }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; }
+            th { background: #eeeeee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="no-print">
+            <button type="button" class="action-btn primary" onclick="window.print()">🖨️ Uložiť ako PDF / Tlačiť</button>
+            <button type="button" class="action-btn secondary" onclick="downloadExcelCsv()">📊 Stiahnuť pre Excel (.csv)</button>
+        </div>
+
+        <div class="report-header">
+            <h1>STAV CHLADNIČKY: ${escapeHtml(fridgeName)}</h1>
+            <div class="report-meta">
+                <span><strong>Vygenerované:</strong> ${escapeHtml(nowStr)}</span>
+                <span><strong>Súhrn:</strong> Spolu druhov: ${activeTypes} • Spolu kusov: ${totalPieces}</span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Názov produktu</th>
+                        <th>Počet</th>
+                        <th>Spotreba</th>
+                        <th>Stav</th>
+                        <th>EAN kód</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${activeRowsHtml}
+                </tbody>
+            </table>
+        </div>
+
+        ${emptySectionHtml}
+    </div>
+
+    <script>
+        const _csvContent = ${safeJsonCsv};
+        const _csvFileName = ${safeJsonFilename};
+        function downloadExcelCsv() {
+            const blob = new Blob([_csvContent], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `stav-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = _csvFileName;
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
+        }
+    <\/script>
+</body>
+</html>`;
 
-            updateStatus('📋 Export pre Excel hotový', 'Súbor .csv so stavom chladničky bol stiahnutý', true);
+            reportWin.document.open();
+            reportWin.document.write(reportHtml);
+            reportWin.document.close();
+
+            updateStatus('📋 Stav otvorený v novej karte', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
 
         function openNoEanModal(prefillName = '') {
