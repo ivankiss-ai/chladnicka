@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v51</title>
+    <title>Chladnička Kiosk v52</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -276,8 +276,9 @@
 
         .toolbar-btns {
             display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 4px;
         }
 
         .tool-btn {
@@ -292,6 +293,13 @@
             display: flex;
             align-items: center;
             gap: 3px;
+        }
+
+        .toolbar-btns .tool-btn {
+            padding: 5px 6px;
+            font-size: 0.72rem;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .tool-btn.start-cam-btn {
@@ -734,7 +742,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v51</span>
+                        <span class="ver-badge">v52</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
@@ -744,8 +752,9 @@
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
-                    <button class="tool-btn stop-btn" onclick="emptyFridge()">Produkty</button>
-                    <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">Katalóg</button>
+                    <button class="tool-btn" onclick="exportFridgeStatus()">📋 Stav</button>
+                    <button class="tool-btn stop-btn" onclick="emptyFridge()">🗑 Produkty</button>
+                    <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
                 </div>
             </div>
 
@@ -2128,6 +2137,29 @@
             pushToCloud();
         }
 
+        function compareInventoryKeys(a, b, sortBy) {
+            const itemA = inventory[a];
+            const itemB = inventory[b];
+
+            if (sortBy === 'alpha') {
+                return (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
+            }
+            if (sortBy === 'natural') {
+                return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
+            }
+            if (sortBy === 'exp-desc') {
+                if (!itemA.expiry && !itemB.expiry) return 0;
+                if (!itemA.expiry) return 1;
+                if (!itemB.expiry) return -1;
+                return itemB.expiry.localeCompare(itemA.expiry);
+            }
+            if (itemA.opened !== itemB.opened) return itemB.opened ? 1 : -1;
+            if (!itemA.expiry && !itemB.expiry) return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
+            if (!itemA.expiry) return 1;
+            if (!itemB.expiry) return -1;
+            return itemA.expiry.localeCompare(itemB.expiry);
+        }
+
         function renderInventory() {
             const listEl = document.getElementById('inv-list');
             const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -2158,28 +2190,7 @@
                     k.toLowerCase().includes(query);
             });
 
-            filteredKeys.sort((a, b) => {
-                const itemA = inventory[a];
-                const itemB = inventory[b];
-
-                if (sortBy === 'alpha') {
-                    return (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
-                }
-                if (sortBy === 'natural') {
-                    return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
-                }
-                if (sortBy === 'exp-desc') {
-                    if (!itemA.expiry && !itemB.expiry) return 0;
-                    if (!itemA.expiry) return 1;
-                    if (!itemB.expiry) return -1;
-                    return itemB.expiry.localeCompare(itemA.expiry);
-                }
-                if (itemA.opened !== itemB.opened) return itemB.opened ? 1 : -1;
-                if (!itemA.expiry && !itemB.expiry) return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
-                if (!itemA.expiry) return 1;
-                if (!itemB.expiry) return -1;
-                return itemA.expiry.localeCompare(itemB.expiry);
-            });
+            filteredKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
 
             listEl.innerHTML = '';
             filteredKeys.forEach(code => {
@@ -2209,6 +2220,81 @@
                 `;
                 listEl.appendChild(div);
             });
+        }
+
+        function exportFridgeStatus() {
+            const roomId = getCurrentRoomId();
+            const rooms = getRoomsList();
+            const roomObj = rooms.find(r => r.id === roomId);
+            const fridgeName = (roomObj && roomObj.label) ? roomObj.label : roomId;
+
+            const sortBy = document.getElementById('sort-select').value;
+            const allKeys = Object.keys(inventory);
+
+            let totalPieces = 0;
+            let activeTypes = 0;
+            allKeys.forEach(k => {
+                const q = Number(inventory[k].qty) || 0;
+                totalPieces += q;
+                if (q > 0) activeTypes++;
+            });
+
+            const activeKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) > 0);
+            const emptyKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) <= 0);
+
+            activeKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
+            emptyKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
+
+            const formatExpiryText = (expiryStr) => {
+                if (!expiryStr) return 'neuvedená';
+                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(expiryStr).trim());
+                if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+                const dt = new Date(expiryStr);
+                return isNaN(dt.getTime()) ? String(expiryStr) : dt.toLocaleDateString('sk-SK');
+            };
+
+            const formatLine = (code) => {
+                const item = inventory[code];
+                const name = item.name || `Produkt (${code})`;
+                const qty = Number(item.qty) || 0;
+                const expText = formatExpiryText(item.expiry);
+                const stateText = item.opened ? 'OTVORENÉ' : 'zatvorené';
+                const days = getStoredAfterOpenDays(item);
+                const afterOpenPart = days !== '' ? ` (po otvorení ${days} dní)` : '';
+                return `- ${name}: ${qty} ks | Spotreba: ${expText} | Stav: ${stateText}${afterOpenPart}`;
+            };
+
+            const nowStr = new Date().toLocaleString('sk-SK');
+            const lines = [
+                `STAV CHLADNIČKY: ${fridgeName}`,
+                `Vygenerované: ${nowStr}`,
+                `Celkom: ${activeTypes} druhov • ${totalPieces} ks`,
+                '==================================================',
+                ''
+            ];
+
+            if (activeKeys.length === 0) {
+                lines.push('(Chladnička je momentálne prázdna)');
+            } else {
+                activeKeys.forEach(k => lines.push(formatLine(k)));
+            }
+
+            if (emptyKeys.length > 0) {
+                lines.push('');
+                lines.push('--- MINUTÉ (0 ks) ---');
+                emptyKeys.forEach(k => lines.push(formatLine(k)));
+            }
+
+            const content = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `stav-${roomId}-${new Date().toISOString().slice(0, 10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            updateStatus('📋 Zoznam uložený', 'Súbor so stavom chladničky bol stiahnutý', true);
         }
 
         function openNoEanModal(prefillName = '') {
