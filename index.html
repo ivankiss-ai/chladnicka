@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v48</title>
+    <title>Chladnička Kiosk v49</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -574,8 +574,19 @@
         }
 
         .buy-db-status {
-            font-size: 0.76rem;
-            color: var(--text-muted);
+            font-size: 0.78rem;
+            color: #d4d4d8;
+            background: #121214;
+            border: 1px solid #3f3f46;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .buy-db-status:hover {
+            border-color: #52525b;
+            background: #18181b;
         }
 
         .name-suggestions {
@@ -713,7 +724,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v48</span>
+                        <span class="ver-badge">v49</span>
                         <select id="fridge-switcher" class="sort-select" style="max-width:140px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
@@ -756,8 +767,7 @@
                 <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
                 <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
 
-                <div class="buy-db-status" id="buy-db-status">⏳ Prehľadávam databázy...</div>
-                <div class="name-suggestions" id="buy-suggestions-list"></div>
+                <div class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">⏳ Prehľadávam databázy...</div>
             </div>
 
             <div class="form-block">
@@ -792,6 +802,16 @@
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()">❌ Zrušiť</button>
                 <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Vložiť do chladničky</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="sources-modal" style="z-index: 120;">
+        <div class="modal-content">
+            <h3>🔍 Zdroje názvu produktu</h3>
+            <div class="name-suggestions" id="buy-suggestions-list"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeSourcesModal()">Zavrieť</button>
             </div>
         </div>
     </div>
@@ -880,13 +900,13 @@
             <h3>☁️ Cloud synchronizácia (Firebase)</h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Prepoj tablet pri chladničke s mobilom v obchode cez bezplatnú Firebase Realtime Database.</p>
             <label>URL databázy Firebase</label>
-            <input type="url" id="cloud-url-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com">
+            <input type="url" id="cloud-url-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off">
             <label>Názov domácnosti (tajný kód - automaticky malé písmená)</label>
-            <input type="text" id="cloud-room-input" placeholder="Napr. ivan2026" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <input type="text" id="cloud-room-input" placeholder="Napr. ivan2026" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <label>Tajný kľúč databázy (Firebase Database Secret)</label>
-            <input type="password" id="cloud-secret-input" placeholder="Voliteľné heslo / secret kľúč..." autocapitalize="none" autocorrect="off" spellcheck="false">
+            <input type="text" id="cloud-secret-input" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Voliteľné heslo / secret kľúč..." autocapitalize="none" autocorrect="off" spellcheck="false">
             <label>Gemini API kľúč (pre čítanie dátumu z obalu)</label>
-            <input type="text" id="cloud-gemini-key-input" placeholder="AIzaSy..." autocapitalize="none" autocorrect="off" spellcheck="false">
+            <input type="text" id="cloud-gemini-key-input" placeholder="AIzaSy..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <div class="modal-actions">
                 <button style="background:#7f1d1d; color:white;" onclick="disconnectCloud()">Odpojiť</button>
                 <button style="background:#3f3f46; color:white;" onclick="closeCloudModal()">Zavrieť</button>
@@ -1248,11 +1268,13 @@
 
         function isAnyModalOpen() {
             const buyModal = document.getElementById('buy-modal');
+            const sourcesModal = document.getElementById('sources-modal');
             const editModal = document.getElementById('edit-modal');
             const noEanModal = document.getElementById('no-ean-modal');
             const cloudModal = document.getElementById('cloud-modal');
             return (
                 (buyModal && buyModal.style.display === 'flex') ||
+                (sourcesModal && sourcesModal.style.display === 'flex') ||
                 (editModal && editModal.style.display === 'flex') ||
                 (noEanModal && noEanModal.style.display === 'flex') ||
                 (cloudModal && cloudModal.style.display === 'flex')
@@ -1552,10 +1574,18 @@
             }
         }
 
+        function openSourcesModal() {
+            renderPurchaseSuggestions();
+            document.getElementById('sources-modal').style.display = 'flex';
+        }
+
+        function closeSourcesModal() {
+            document.getElementById('sources-modal').style.display = 'none';
+        }
+
         function openPurchaseModal(rawCode) {
             pauseModeTimer();
             ocrUseFront = false;
-            stopOcrCamera(true);
 
             const scannedCode = normalizeCode(rawCode);
             const matchedInvKey = findInventoryKey(scannedCode);
@@ -1605,11 +1635,12 @@
             document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-ocr-status').innerText = '';
-            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts a OpenFDA...';
+            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam databázy... (ťukni pre zobrazenie zdrojov)';
 
             renderPurchaseSuggestions();
             document.getElementById('buy-modal').style.display = 'flex';
             updateStatus(`🟢 Nákup: ${scannedCode}`, 'Potvrď názov, počet a spotrebu');
+            startOcrCamera('buy');
 
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
@@ -1628,6 +1659,7 @@
                 purchaseNameManuallyEdited = true;
                 document.getElementById('buy-name-input').value = row.name;
                 renderPurchaseSuggestions();
+                closeSourcesModal();
                 return;
             }
 
@@ -1731,9 +1763,9 @@
             const totalSources = purchaseDbRows.length;
             const dbStatusEl = document.getElementById('buy-db-status');
             if (foundCount === 0) {
-                dbStatusEl.innerText = `ℹ️ Názov sa nenašiel ani v jednom z ${totalSources} zdrojov – zadaj ho ručne alebo ťukni na zdroj pre zopakovanie.`;
+                dbStatusEl.innerText = `ℹ️ Názov sa nenašiel (0/${totalSources} zdrojov) – zadaj ručne alebo ťukni pre zopakovanie`;
             } else {
-                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/${totalSources} zdrojoch) – kliknutím vyber názov alebo uprav ručne:`;
+                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/${totalSources} zdrojoch) – ťukni pre výber`;
             }
         }
 
@@ -1814,6 +1846,7 @@
             }
             window.scrollTo(0, 0);
 
+            closeSourcesModal();
             stopOcrCamera(true);
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
@@ -1879,6 +1912,7 @@
             highlightedCode = code;
             clearTimeout(highlightTimer);
 
+            closeSourcesModal();
             stopOcrCamera(true);
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
@@ -2419,7 +2453,6 @@
         function openEditModal(code) {
             if (!inventory[code]) return;
             ocrUseFront = false;
-            stopOcrCamera(true);
             editingEan = code;
             const item = inventory[code];
             document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
@@ -2431,6 +2464,7 @@
             document.getElementById('edit-opened-check').checked = !!item.opened;
             document.getElementById('edit-ocr-status').innerText = '';
             document.getElementById('edit-modal').style.display = 'flex';
+            startOcrCamera('edit');
         }
 
         function closeEditModal() {
