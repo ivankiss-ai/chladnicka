@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v47</title>
+    <title>Chladnička Kiosk v48</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -252,6 +252,7 @@
         .inv-title-wrap {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 6px;
         }
 
@@ -712,7 +713,8 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v47</span>
+                        <span class="ver-badge">v48</span>
+                        <select id="fridge-switcher" class="sort-select" style="max-width:140px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
@@ -721,6 +723,7 @@
                     <button class="tool-btn" onclick="openCloudModal()">☁️ Cloud</button>
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
+                    <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
                 </div>
             </div>
@@ -973,8 +976,6 @@
         document.addEventListener('touchstart', unlockAudio, { passive: true });
         document.addEventListener('click', unlockAudio, { passive: true });
 
-        let inventory = JSON.parse(localStorage.getItem('fridge_inventory')) || {};
-        let productCatalog = JSON.parse(localStorage.getItem('fridge_catalog')) || {};
         let cloudConfig = JSON.parse(localStorage.getItem('fridge_cloud')) || { url: '', room: '', geminiKey: '', secret: '' };
         if (cloudConfig.geminiKey === undefined) {
             cloudConfig.geminiKey = '';
@@ -986,16 +987,190 @@
             cloudConfig.room = cloudConfig.room.toLowerCase();
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
         }
-        let lastLocalUpdate = Number(localStorage.getItem('fridge_last_update')) || 0;
+
+        function getCurrentRoomId() {
+            const r = (cloudConfig.room || '').trim().toLowerCase();
+            return r || 'default';
+        }
+
+        function getStorageKeys(roomId = getCurrentRoomId()) {
+            return {
+                inventory: `fridge_inventory_${roomId}`,
+                catalog: `fridge_catalog_${roomId}`,
+                lastUpdate: `fridge_last_update_${roomId}`
+            };
+        }
+
+        function getRoomsList() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('fridge_rooms_list'));
+                if (Array.isArray(parsed)) {
+                    return parsed.filter(r => r && typeof r.id === 'string' && r.id.trim() !== '');
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function saveRoomsList(list) {
+            localStorage.setItem('fridge_rooms_list', JSON.stringify(list));
+        }
+
+        function ensureRoomInList(roomId, preferredLabel = '') {
+            const id = (roomId || '').trim().toLowerCase() || 'default';
+            const list = getRoomsList();
+            const existing = list.find(r => r.id === id);
+            if (!existing) {
+                const defaultLabel = list.length === 0 ? 'Hlavná chladnička' : id;
+                list.push({
+                    id,
+                    label: (preferredLabel || '').trim() || defaultLabel
+                });
+                saveRoomsList(list);
+            }
+            return list;
+        }
+
+        function migrateLegacyStorageIfNeeded(roomId) {
+            const keys = getStorageKeys(roomId);
+            if (localStorage.getItem(keys.inventory) === null && localStorage.getItem('fridge_inventory') !== null) {
+                localStorage.setItem(keys.inventory, localStorage.getItem('fridge_inventory'));
+            }
+            if (localStorage.getItem(keys.catalog) === null && localStorage.getItem('fridge_catalog') !== null) {
+                localStorage.setItem(keys.catalog, localStorage.getItem('fridge_catalog'));
+            }
+            if (localStorage.getItem(keys.lastUpdate) === null && localStorage.getItem('fridge_last_update') !== null) {
+                localStorage.setItem(keys.lastUpdate, localStorage.getItem('fridge_last_update'));
+            }
+        }
+
+        let inventory = {};
+        let productCatalog = {};
+        let lastLocalUpdate = 0;
+
+        function loadRoomData(roomId = getCurrentRoomId()) {
+            const keys = getStorageKeys(roomId);
+            try {
+                inventory = JSON.parse(localStorage.getItem(keys.inventory)) || {};
+            } catch (e) {
+                inventory = {};
+            }
+            try {
+                productCatalog = JSON.parse(localStorage.getItem(keys.catalog)) || {};
+            } catch (e) {
+                productCatalog = {};
+            }
+            lastLocalUpdate = Number(localStorage.getItem(keys.lastUpdate)) || 0;
+        }
+
+        function saveCatalogLocal() {
+            localStorage.setItem(getStorageKeys().catalog, JSON.stringify(productCatalog));
+        }
+
+        function saveInventoryLocal() {
+            localStorage.setItem(getStorageKeys().inventory, JSON.stringify(inventory));
+        }
+
+        function saveLastUpdateLocal() {
+            localStorage.setItem(getStorageKeys().lastUpdate, String(lastLocalUpdate));
+        }
+
+        migrateLegacyStorageIfNeeded(getCurrentRoomId());
+        ensureRoomInList(getCurrentRoomId());
+        loadRoomData(getCurrentRoomId());
+
         let isPushingToCloud = false;
         let cloudPollTimer = null;
 
         function buildCloudUrl() {
-            const base = `${cloudConfig.url}/fridges/${cloudConfig.room}.json`;
+            const room = getCurrentRoomId();
+            const base = `${cloudConfig.url}/fridges/${room}.json`;
             if (cloudConfig.secret) {
                 return `${base}?auth=${encodeURIComponent(cloudConfig.secret)}`;
             }
             return base;
+        }
+
+        function renderFridgeSwitcher() {
+            const select = document.getElementById('fridge-switcher');
+            if (!select) return;
+            const currentId = getCurrentRoomId();
+            const rooms = ensureRoomInList(currentId);
+            select.innerHTML = '';
+            rooms.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.id;
+                opt.textContent = r.label || r.id;
+                if (r.id === currentId) opt.selected = true;
+                select.appendChild(opt);
+            });
+            const newOpt = document.createElement('option');
+            newOpt.value = '__NEW__';
+            newOpt.textContent = '+ Nová chladnička...';
+            select.appendChild(newOpt);
+            select.value = currentId;
+        }
+
+        function sanitizeRoomId(rawName) {
+            return String(rawName || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        function onFridgeSwitch(selectedId) {
+            const currentId = getCurrentRoomId();
+            let targetId = selectedId;
+
+            if (selectedId === '__NEW__') {
+                const rawInput = prompt('Zadaj názov novej chladničky (napr. Mraznička alebo Chalupa):');
+                if (!rawInput || !rawInput.trim()) {
+                    renderFridgeSwitcher();
+                    return;
+                }
+                const cleanLabel = rawInput.trim();
+                let slug = sanitizeRoomId(cleanLabel);
+                if (!slug) {
+                    slug = 'chladnicka-' + Date.now();
+                }
+                targetId = slug;
+                ensureRoomInList(targetId, cleanLabel);
+            }
+
+            if (targetId === currentId) {
+                renderFridgeSwitcher();
+                return;
+            }
+
+            clearInterval(cloudPollTimer);
+            document.getElementById('sync-dot').classList.remove('online');
+
+            cloudConfig.room = targetId;
+            localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
+
+            lastScannedCode = null;
+            lastActionState = null;
+            highlightedCode = null;
+            clearTimeout(highlightTimer);
+            const bar = document.getElementById('last-scanned-bar');
+            if (bar) bar.style.display = 'none';
+
+            loadRoomData(targetId);
+            renderFridgeSwitcher();
+            renderInventory();
+            const switchedRoom = getRoomsList().find(r => r.id === targetId);
+            updateStatus(`🧊 ${switchedRoom ? switchedRoom.label : targetId}`, 'Prepnutá chladnička', true);
+            startCloudSync();
+        }
+
+        function clearCurrentCatalog() {
+            if (!confirm('Naozaj chceš vymazať katalóg naučených názvov pre túto chladničku?')) {
+                return;
+            }
+            productCatalog = {};
+            saveAndRender(false);
+            updateStatus('🗑 Katalóg tejto chladničky bol vymazaný', 'Naučené názvy produktov boli odstránené', true);
         }
 
         function escapeHtml(str) {
@@ -1130,7 +1305,7 @@
                 }
             });
             if (changed) {
-                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                saveCatalogLocal();
             }
         }
 
@@ -1314,10 +1489,10 @@
             }
 
             if (saveToCatalog(code, inventory[code].name)) {
-                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                saveCatalogLocal();
             }
             if (scannedCode !== code && saveToCatalog(scannedCode, inventory[code].name)) {
-                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                saveCatalogLocal();
             }
 
             if (customExp) {
@@ -1696,7 +1871,7 @@
             if (!isPlaceholderName(rawName, code)) {
                 saveToCatalog(code, rawName);
                 if (rawCode !== code) saveToCatalog(rawCode, rawName);
-                localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                saveCatalogLocal();
             }
 
             lastScannedCode = code;
@@ -1768,7 +1943,7 @@
                 if (inventory[ean]) {
                     inventory[ean].name = found;
                     saveToCatalog(ean, found);
-                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                    saveCatalogLocal();
                     saveAndRender();
 
                     if (lastScannedCode === ean) {
@@ -1895,11 +2070,15 @@
             renderInventory();
         }
 
-        function saveAndRender() {
-            syncInventoryToCatalog();
+        function saveAndRender(shouldSyncCatalog = true) {
+            if (shouldSyncCatalog) {
+                syncInventoryToCatalog();
+            } else {
+                saveCatalogLocal();
+            }
             lastLocalUpdate = Date.now();
-            localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
-            localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
+            saveLastUpdateLocal();
+            saveInventoryLocal();
             renderInventory();
             pushToCloud();
         }
@@ -2272,7 +2451,7 @@
             if (newName) {
                 inventory[editingEan].name = newName;
                 if (saveToCatalog(editingEan, newName)) {
-                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                    saveCatalogLocal();
                 }
             }
             inventory[editingEan].qty = newQty;
@@ -2604,12 +2783,12 @@
 
         function exportBackup() {
             syncInventoryToCatalog();
-            const payload = { inventory, productCatalog, exportedAt: new Date().toISOString() };
+            const payload = { inventory, productCatalog, room: getCurrentRoomId(), exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `chladnicka-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `chladnicka-${getCurrentRoomId()}-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
         }
@@ -2624,7 +2803,7 @@
                     if (data.inventory) inventory = data.inventory;
                     if (data.productCatalog) productCatalog = data.productCatalog;
                     syncInventoryToCatalog();
-                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
+                    saveCatalogLocal();
                     saveAndRender();
                     updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
                 } catch (err) {
@@ -2648,12 +2827,30 @@
         }
 
         async function saveCloudConfig() {
+            const prevRoom = getCurrentRoomId();
             const url = document.getElementById('cloud-url-input').value.trim().replace(/\/+$/, '');
             const room = document.getElementById('cloud-room-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
             const secret = document.getElementById('cloud-secret-input').value.trim();
             const geminiKey = document.getElementById('cloud-gemini-key-input').value.trim();
             cloudConfig = { url, room, geminiKey, secret };
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
+
+            const nextRoom = getCurrentRoomId();
+            ensureRoomInList(nextRoom);
+
+            if (prevRoom !== nextRoom) {
+                const nextKeys = getStorageKeys(nextRoom);
+                if (prevRoom === 'default' && localStorage.getItem(nextKeys.inventory) === null && Object.keys(inventory).length > 0) {
+                    saveInventoryLocal();
+                    saveCatalogLocal();
+                    saveLastUpdateLocal();
+                } else {
+                    loadRoomData(nextRoom);
+                    renderInventory();
+                }
+            }
+
+            renderFridgeSwitcher();
             closeCloudModal();
 
             if (!url || !room) return;
@@ -2664,7 +2861,7 @@
                 if (!data) {
                     if (Object.keys(inventory).length > 0 || geminiKey) {
                         lastLocalUpdate = Date.now();
-                        localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
+                        saveLastUpdateLocal();
                         await pushToCloud();
                     }
                 } else {
@@ -2674,15 +2871,15 @@
                             productCatalog = { ...productCatalog, ...data.productCatalog };
                         }
                         lastLocalUpdate = data.updatedAt;
-                        localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
+                        saveLastUpdateLocal();
                         syncInventoryToCatalog();
-                        localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
-                        localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
+                        saveCatalogLocal();
+                        saveInventoryLocal();
                         renderInventory();
                     }
                     if (geminiKey && geminiKey !== (data.geminiKey || '')) {
                         lastLocalUpdate = Date.now();
-                        localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
+                        saveLastUpdateLocal();
                         await pushToCloud();
                     } else if (!geminiKey && data.geminiKey) {
                         cloudConfig.geminiKey = data.geminiKey;
@@ -2695,7 +2892,7 @@
         }
 
         function disconnectCloud() {
-            cloudConfig = { url: '', room: '', geminiKey: cloudConfig.geminiKey || '', secret: '' };
+            cloudConfig = { url: '', room: cloudConfig.room || '', geminiKey: cloudConfig.geminiKey || '', secret: '' };
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
             document.getElementById('sync-dot').classList.remove('online');
             clearInterval(cloudPollTimer);
@@ -2727,11 +2924,12 @@
         async function pullFromCloud() {
             if (document.visibilityState === 'hidden') return;
             if (!cloudConfig.url || !cloudConfig.room || isPushingToCloud) return;
+            const requestRoom = getCurrentRoomId();
             try {
                 const res = await fetch(buildCloudUrl());
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                if (isPushingToCloud) return;
+                if (isPushingToCloud || requestRoom !== getCurrentRoomId()) return;
                 if (data && data.updatedAt && data.updatedAt > lastLocalUpdate) {
                     inventory = data.inventory || {};
                     if (data.productCatalog) {
@@ -2742,10 +2940,10 @@
                         localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
                     }
                     lastLocalUpdate = data.updatedAt;
-                    localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
+                    saveLastUpdateLocal();
                     syncInventoryToCatalog();
-                    localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
-                    localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
+                    saveCatalogLocal();
+                    saveInventoryLocal();
                     renderInventory();
                 } else if (data && typeof data.geminiKey === 'string' && data.geminiKey && !cloudConfig.geminiKey) {
                     cloudConfig.geminiKey = data.geminiKey;
@@ -2754,7 +2952,7 @@
                 document.getElementById('sync-dot').classList.add('online');
             } catch (e) {
                 document.getElementById('sync-dot').classList.remove('online');
-                const safeUrl = `${cloudConfig.url}/fridges/${cloudConfig.room}.json`;
+                const safeUrl = `${cloudConfig.url}/fridges/${getCurrentRoomId()}.json`;
                 updateStatus(`❌ Cloud chyba: ${e.message}`, safeUrl);
             }
         }
@@ -2781,9 +2979,9 @@
         }
 
         syncInventoryToCatalog();
+        renderFridgeSwitcher();
         renderInventory();
         startCloudSync();
     </script>
 </body>
 </html>
-
