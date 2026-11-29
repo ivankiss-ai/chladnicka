@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v40</title>
+    <title>Chladnička Kiosk v41</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -707,7 +707,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v40</span>
+                        <span class="ver-badge">v41</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
@@ -903,6 +903,8 @@
         let isFrontCamera = true;
         let html5QrCode = null;
         let isCameraRunning = false;
+        let cameraInactivityTimer = null;
+        const CAM_INACTIVITY_TIMEOUT_MS = 120000;
 
         let turboInterval = null;
         let nativeDetector = null;
@@ -922,6 +924,23 @@
         let purchaseNameManuallyEdited = false;
 
         let sharedAudioCtx = null;
+
+        function resetCameraInactivityTimer() {
+            clearTimeout(cameraInactivityTimer);
+            if (isCameraRunning) {
+                cameraInactivityTimer = setTimeout(async () => {
+                    if (isCameraRunning) {
+                        await stopCamera(true);
+                        updateStatus('⏹ Kamera vypnutá (nečinnosť)', 'Šetrí sa batéria tabletu');
+                    }
+                }, CAM_INACTIVITY_TIMEOUT_MS);
+            }
+        }
+
+        function clearCameraInactivityTimer() {
+            clearTimeout(cameraInactivityTimer);
+            cameraInactivityTimer = null;
+        }
 
         function unlockAudio() {
             try {
@@ -1211,6 +1230,7 @@
             }
 
             lastScanTime = now;
+            resetCameraInactivityTimer();
 
             if (activeMode === 'IN' && !overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
                 playBeep('IN');
@@ -1661,6 +1681,7 @@
             candidateCode = null;
             candidateCount = 0;
             lastScanTime = Date.now();
+            resetCameraInactivityTimer();
 
             playBeep('IN');
             updateStatus(`✅ +${qtyDelta} ks: ${finalName}`, `Spolu: ${inventory[code].qty} ks`, true);
@@ -2031,7 +2052,7 @@
                 } finally {
                     isTurboDetecting = false;
                 }
-            }, 250);
+            }, 350);
         }
 
         function updateCameraToggleButton() {
@@ -2094,14 +2115,16 @@
             } else if (isCameraRunning) {
                 await html5QrCode.stop();
                 isCameraRunning = false;
+                clearCameraInactivityTimer();
                 updateCameraToggleButton();
             }
 
             try {
+                const targetFps = ('BarcodeDetector' in window) ? 5 : 12;
                 await html5QrCode.start(
                     cam.id,
                     {
-                        fps: 20,
+                        fps: targetFps,
                         qrbox: (viewfinderWidth, viewfinderHeight) => ({
                             width: Math.floor(viewfinderWidth * 0.94),
                             height: Math.floor(viewfinderHeight * 0.72)
@@ -2121,6 +2144,7 @@
                     () => {}
                 );
                 isCameraRunning = true;
+                resetCameraInactivityTimer();
                 updateCameraToggleButton();
                 document.getElementById('start-cam-overlay').style.display = 'none';
 
@@ -2148,6 +2172,7 @@
                 );
             } catch (err) {
                 isCameraRunning = false;
+                clearCameraInactivityTimer();
                 updateCameraToggleButton();
                 updateStatus('⚠️ Chyba spustenia kamery', String(err));
             }
@@ -2155,6 +2180,7 @@
 
         async function stopCamera(silent = false) {
             stopTurboDecoder();
+            clearCameraInactivityTimer();
             if (html5QrCode && isCameraRunning) {
                 try {
                     await html5QrCode.stop();
@@ -2521,7 +2547,13 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') pullFromCloud();
+            if (document.visibilityState === 'visible') {
+                pullFromCloud();
+            } else if (document.visibilityState === 'hidden') {
+                if (isCameraRunning) {
+                    stopCamera();
+                }
+            }
         });
 
         function startCloudSync() {
