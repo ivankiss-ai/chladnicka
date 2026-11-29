@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v52</title>
+    <title>Chladnička Kiosk v53</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -742,7 +742,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v52</span>
+                        <span class="ver-badge">v53</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
@@ -753,6 +753,8 @@
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
                     <button class="tool-btn" onclick="exportFridgeStatus()">📋 Stav</button>
+                </div>
+                <div class="toolbar-btns" style="margin-top: 2px;">
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🗑 Produkty</button>
                     <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
                 </div>
@@ -2245,56 +2247,62 @@
             activeKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
             emptyKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
 
+            const csvCell = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+
             const formatExpiryText = (expiryStr) => {
-                if (!expiryStr) return 'neuvedená';
+                if (!expiryStr) return '';
                 const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(expiryStr).trim());
                 if (m) return `${m[3]}.${m[2]}.${m[1]}`;
                 const dt = new Date(expiryStr);
                 return isNaN(dt.getTime()) ? String(expiryStr) : dt.toLocaleDateString('sk-SK');
             };
 
-            const formatLine = (code) => {
+            const formatRow = (code) => {
                 const item = inventory[code];
                 const name = item.name || `Produkt (${code})`;
                 const qty = Number(item.qty) || 0;
                 const expText = formatExpiryText(item.expiry);
                 const stateText = item.opened ? 'OTVORENÉ' : 'zatvorené';
                 const days = getStoredAfterOpenDays(item);
-                const afterOpenPart = days !== '' ? ` (po otvorení ${days} dní)` : '';
-                return `- ${name}: ${qty} ks | Spotreba: ${expText} | Stav: ${stateText}${afterOpenPart}`;
+                const afterOpenVal = days !== '' ? days : '';
+                return [
+                    csvCell(name),
+                    qty,
+                    csvCell(expText),
+                    csvCell(stateText),
+                    csvCell(afterOpenVal),
+                    csvCell(code)
+                ].join(';');
             };
 
             const nowStr = new Date().toLocaleString('sk-SK');
             const lines = [
-                `STAV CHLADNIČKY: ${fridgeName}`,
-                `Vygenerované: ${nowStr}`,
-                `Celkom: ${activeTypes} druhov • ${totalPieces} ks`,
-                '==================================================',
-                ''
+                `${csvCell('Chladnička:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Spolu druhov:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
+                '',
+                [
+                    csvCell('Názov produktu'),
+                    csvCell('Počet (ks)'),
+                    csvCell('Spotreba'),
+                    csvCell('Stav'),
+                    csvCell('Po otvorení (dni)'),
+                    csvCell('EAN kód')
+                ].join(';')
             ];
 
-            if (activeKeys.length === 0) {
-                lines.push('(Chladnička je momentálne prázdna)');
-            } else {
-                activeKeys.forEach(k => lines.push(formatLine(k)));
-            }
-
-            if (emptyKeys.length > 0) {
-                lines.push('');
-                lines.push('--- MINUTÉ (0 ks) ---');
-                emptyKeys.forEach(k => lines.push(formatLine(k)));
-            }
+            activeKeys.forEach(k => lines.push(formatRow(k)));
+            emptyKeys.forEach(k => lines.push(formatRow(k)));
 
             const content = '\uFEFF' + lines.join('\r\n');
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `stav-${roomId}-${new Date().toISOString().slice(0, 10)}.txt`;
+            a.download = `stav-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
 
-            updateStatus('📋 Zoznam uložený', 'Súbor so stavom chladničky bol stiahnutý', true);
+            updateStatus('📋 Export pre Excel hotový', 'Súbor .csv so stavom chladničky bol stiahnutý', true);
         }
 
         function openNoEanModal(prefillName = '') {
