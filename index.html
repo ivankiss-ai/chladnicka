@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v38</title>
+    <title>Chladnička Kiosk v40</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -144,6 +144,10 @@
             height: 100% !important;
             object-fit: cover !important;
             transition: transform 0.2s ease;
+        }
+
+        #reader video.mirrored {
+            transform: scaleX(-1);
         }
 
         .laser-line {
@@ -703,7 +707,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v38</span>
+                        <span class="ver-badge">v40</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
@@ -834,7 +838,7 @@
                     <label for="edit-after-open-input">Spotreba po otvorení</label>
                     <label for="edit-opened-check">Otvorené</label>
                     <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
-                    <input type="checkbox" id="edit-opened-check">
+                    <input type="checkbox" id="edit-opened-check" onchange="onEditOpenedToggle()">
                 </div>
                 <input type="date" id="edit-exp-input">
 
@@ -909,6 +913,7 @@
         let ocrUseFront = true;
         let activeOcrPrefix = 'edit';
         let resumeMainCameraAfterOcr = false;
+        let ocrWorker = null;
 
         let purchaseEan = null;
         let purchaseRawEan = null;
@@ -940,6 +945,8 @@
             cloudConfig.room = cloudConfig.room.toLowerCase();
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
         }
+        let lastLocalUpdate = Number(localStorage.getItem('fridge_last_update')) || 0;
+        let isPushingToCloud = false;
         let cloudPollTimer = null;
 
         function escapeHtml(str) {
@@ -966,16 +973,29 @@
             return `${y}-${m}-${d}`;
         }
 
+        function calculateDateAfterDays(days) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + days);
+            return formatLocalDate(d);
+        }
+
         function onAfterOpenDaysInput(prefix) {
             const daysInput = document.getElementById(`${prefix}-after-open-input`);
             const expInput = document.getElementById(`${prefix}-exp-input`);
             if (!daysInput || !expInput) return;
             const days = parseAfterOpenDays(daysInput.value);
             if (days !== null && days > 0) {
-                const d = new Date();
-                d.setHours(0, 0, 0, 0);
-                d.setDate(d.getDate() + days);
-                expInput.value = formatLocalDate(d);
+                expInput.value = calculateDateAfterDays(days);
+            }
+        }
+
+        function onEditOpenedToggle() {
+            const checked = document.getElementById('edit-opened-check').checked;
+            if (!checked) return;
+            const days = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
+            if (days !== null) {
+                document.getElementById('edit-exp-input').value = calculateDateAfterDays(days);
             }
         }
 
@@ -1105,12 +1125,31 @@
 
         function playBeep(type) {
             try {
-                const wavOk = "data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" + "tvT18A".repeat(12);
-                const wavErr = "data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" + "AA//8A".repeat(18);
-                
-                const audio = new Audio(type === 'ERR' ? wavErr : wavOk);
-                audio.volume = 1.0;
-                audio.play().catch(() => {});
+                unlockAudio();
+                if (!sharedAudioCtx) return;
+
+                const now = sharedAudioCtx.currentTime;
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
+
+                osc.connect(gain);
+                gain.connect(sharedAudioCtx.destination);
+
+                if (type === 'ERR') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(type === 'IN' ? 880 : 660, now);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                }
             } catch (e) {}
         }
 
@@ -1156,37 +1195,6 @@
             bar.style.display = 'block';
             bar.style.borderLeftColor = colorHex;
             txt.innerText = actionText;
-        }
-
-        function onCameraFrameDecoded(rawText) {
-            if (isAnyModalOpen()) return;
-            const code = normalizeCode(rawText);
-            if (!isValidEanChecksum(code)) return;
-
-            const now = Date.now();
-            if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) {
-                candidateCode = null;
-                candidateCount = 0;
-                return;
-            }
-            if (code === lastScannedCode && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) {
-                candidateCode = null;
-                candidateCount = 0;
-                return;
-            }
-
-            if (code === candidateCode) {
-                candidateCount++;
-            } else {
-                candidateCode = code;
-                candidateCount = 1;
-            }
-
-            if (candidateCount >= 1) {
-                candidateCode = null;
-                candidateCount = 0;
-                processProductCode(code, null, true, 1);
-            }
         }
 
         function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenDays = null) {
@@ -1290,6 +1298,10 @@
             } else if (activeMode === 'RET') {
                 inventory[code].qty = currentQty === 0 ? qtyDelta : currentQty;
                 inventory[code].opened = true;
+                const openDays = parseAfterOpenDays(inventory[code].afterOpenDays);
+                if (openDays !== null) {
+                    inventory[code].expiry = calculateDateAfterDays(openDays);
+                }
                 updateStatus(`🟡 Vrátené: ${inventory[code].name}`, 'Označené ako otvorené', true);
                 updateLastScannedBar(code, `🟡 Vrátené: ${inventory[code].name} (Otvorené)`, '#eab308');
             }
@@ -1833,6 +1845,8 @@
 
         function saveAndRender() {
             syncInventoryToCatalog();
+            lastLocalUpdate = Date.now();
+            localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
             localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
             renderInventory();
             pushToCloud();
@@ -2271,6 +2285,16 @@
             }
         }
 
+        async function getOcrWorker() {
+            if (!ocrWorker) {
+                ocrWorker = await Tesseract.createWorker('eng');
+                await ocrWorker.setParameters({
+                    tessedit_pageseg_mode: '6'
+                });
+            }
+            return ocrWorker;
+        }
+
         async function captureAndReadDate(prefix = 'edit') {
             const video = document.getElementById(`${prefix}-ocr-video`);
             const canvas = document.getElementById('ocr-canvas');
@@ -2296,12 +2320,8 @@
             ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
             ctx.filter = 'none';
 
-            let worker = null;
             try {
-                worker = await Tesseract.createWorker('eng');
-                await worker.setParameters({
-                    tessedit_pageseg_mode: '6'
-                });
+                const worker = await getOcrWorker();
                 const res = await worker.recognize(canvas);
                 const parsed = parseDetectedDate(res.data.text);
                 if (parsed) {
@@ -2314,12 +2334,15 @@
                 }
             } catch (err) {
                 st.innerText = '⚠️ Chyba OCR čítania';
-            } finally {
-                if (worker) {
-                    try { await worker.terminate(); } catch (e) {}
-                }
             }
         }
+
+        window.addEventListener('beforeunload', () => {
+            if (ocrWorker) {
+                try { ocrWorker.terminate(); } catch (e) {}
+                ocrWorker = null;
+            }
+        });
 
         function parseDetectedDate(text) {
             const clean = String(text || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2456,27 +2479,34 @@
 
         async function pushToCloud() {
             if (!cloudConfig.url || !cloudConfig.room) return;
+            isPushingToCloud = true;
             try {
                 await fetch(`${cloudConfig.url}/fridges/${cloudConfig.room}.json`, {
                     method: 'PUT',
-                    body: JSON.stringify({ inventory, productCatalog, updatedAt: Date.now() })
+                    body: JSON.stringify({ inventory, productCatalog, updatedAt: lastLocalUpdate || Date.now() })
                 });
                 document.getElementById('sync-dot').classList.add('online');
             } catch (e) {
                 document.getElementById('sync-dot').classList.remove('online');
+            } finally {
+                isPushingToCloud = false;
             }
         }
 
         async function pullFromCloud() {
-            if (!cloudConfig.url || !cloudConfig.room) return;
+            if (document.visibilityState === 'hidden') return;
+            if (!cloudConfig.url || !cloudConfig.room || isPushingToCloud) return;
             try {
                 const res = await fetch(`${cloudConfig.url}/fridges/${cloudConfig.room}.json`);
                 const data = await res.json();
-                if (data && data.inventory) {
-                    inventory = data.inventory;
+                if (isPushingToCloud) return;
+                if (data && data.updatedAt && data.updatedAt > lastLocalUpdate) {
+                    inventory = data.inventory || {};
                     if (data.productCatalog) {
                         productCatalog = { ...productCatalog, ...data.productCatalog };
                     }
+                    lastLocalUpdate = data.updatedAt;
+                    localStorage.setItem('fridge_last_update', String(lastLocalUpdate));
                     syncInventoryToCatalog();
                     localStorage.setItem('fridge_catalog', JSON.stringify(productCatalog));
                     localStorage.setItem('fridge_inventory', JSON.stringify(inventory));
@@ -2490,11 +2520,15 @@
             }
         }
 
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') pullFromCloud();
+        });
+
         function startCloudSync() {
             clearInterval(cloudPollTimer);
             if (!cloudConfig.url || !cloudConfig.room) return;
             pullFromCloud();
-            cloudPollTimer = setInterval(pullFromCloud, 4000);
+            cloudPollTimer = setInterval(pullFromCloud, 10000);
         }
 
         syncInventoryToCatalog();
