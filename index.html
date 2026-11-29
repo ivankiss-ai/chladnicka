@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v49</title>
+    <title>Chladnička Kiosk v50</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -456,6 +456,11 @@
             gap: 10px;
         }
 
+        #buy-modal .modal-content {
+            padding: 14px;
+            gap: 8px;
+        }
+
         .form-block {
             background: #16161a;
             border: 1px solid #2e2e36;
@@ -464,6 +469,11 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        #buy-modal .form-block {
+            padding: 8px;
+            gap: 6px;
         }
 
         .modal-content label {
@@ -522,7 +532,7 @@
         .ocr-video-wrap {
             position: relative;
             width: 100%;
-            height: 135px;
+            height: 96px;
             background: #000;
             border-radius: 8px;
             overflow: hidden;
@@ -541,10 +551,10 @@
 
         .ocr-guide {
             position: absolute;
-            left: 6%;
-            right: 6%;
+            left: 8%;
+            right: 8%;
             top: 50%;
-            height: 76px;
+            height: 54px;
             transform: translateY(-50%);
             border: 2px solid #22c55e;
             border-radius: 8px;
@@ -724,17 +734,19 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v49</span>
+                        <span class="ver-badge">v50</span>
                         <select id="fridge-switcher" class="sort-select" style="max-width:140px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
-                    <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
+                        <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
+                    </div>
                 </div>
                 <div class="toolbar-btns">
                     <button class="tool-btn" onclick="openCloudModal()">☁️ Cloud</button>
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
-                    <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
                 </div>
             </div>
@@ -761,18 +773,19 @@
             <h3>🟢 Potvrdenie nákupu</h3>
             <div style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px;">EAN: <span id="buy-ean-label">—</span></div>
 
-            <div class="buy-status-banner" id="buy-current-status"></div>
+            <div style="display:grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: stretch;">
+                <div class="buy-status-banner" id="buy-current-status"></div>
+                <div class="form-block" style="padding: 6px 8px; gap: 4px; justify-content: center;">
+                    <label style="margin-bottom:0;">Počet kusov</label>
+                    <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric" style="padding: 7px 8px; font-weight: 800; text-align: center;">
+                </div>
+            </div>
 
             <div class="form-block">
                 <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
                 <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
 
                 <div class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">⏳ Prehľadávam databázy...</div>
-            </div>
-
-            <div class="form-block">
-                <label>Počet kusov na vloženie</label>
-                <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
             </div>
 
             <div class="form-block">
@@ -1405,7 +1418,7 @@
             if (currentMode === 'IN') {
                 document.getElementById('timer-in').innerText = 'Pozastavené (nákup)';
             } else if (currentMode === 'RET') {
-                document.getElementById('timer-ret').innerText = 'Pozastavené';
+                document.getElementById('timer-ret').innerText = 'Pozastastavené';
             }
         }
 
@@ -1763,9 +1776,9 @@
             const totalSources = purchaseDbRows.length;
             const dbStatusEl = document.getElementById('buy-db-status');
             if (foundCount === 0) {
-                dbStatusEl.innerText = `ℹ️ Názov sa nenašiel (0/${totalSources} zdrojov) – zadaj ručne alebo ťukni pre zopakovanie`;
+                dbStatusEl.innerText = `ℹ️ Produkt som nenašiel (0/${totalSources} zdrojov) – ťukni pre viac informácií`;
             } else {
-                dbStatusEl.innerText = `✅ Kontrola dokončená (nájdené v ${foundCount}/${totalSources} zdrojoch) – ťukni pre výber`;
+                dbStatusEl.innerText = `✅ Produkt som našiel v ${foundCount}/${totalSources} zdrojoch – ťukni pre viac informácií`;
             }
         }
 
