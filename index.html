@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v41</title>
+    <title>Chladnička Kiosk v42</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
@@ -474,8 +474,8 @@
 
         .spotreba-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: 1.35fr 1fr auto;
+            gap: 8px;
             align-items: center;
         }
 
@@ -483,10 +483,15 @@
             margin-bottom: 0;
         }
 
+        .spotreba-grid input[type="date"],
+        .spotreba-grid input[type="number"] {
+            min-width: 0;
+        }
+
         .spotreba-grid input[type="checkbox"] {
             width: 22px;
             height: 22px;
-            justify-self: start;
+            justify-self: center;
         }
 
         .modal-content input[type="text"],
@@ -516,11 +521,11 @@
         .ocr-video-wrap {
             position: relative;
             width: 100%;
-            height: 150px;
+            height: 135px;
             background: #000;
             border-radius: 8px;
             overflow: hidden;
-            display: none;
+            display: block;
         }
 
         .ocr-video-wrap video {
@@ -707,7 +712,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v41</span>
+                        <span class="ver-badge">v42</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
@@ -759,21 +764,22 @@
 
             <div class="form-block">
                 <div class="spotreba-grid">
-                    <label for="buy-after-open-input">Spotreba po otvorení</label>
+                    <label for="buy-exp-input">Spotreba</label>
+                    <label for="buy-after-open-input">Po otvorení (dni)</label>
                     <label for="buy-opened-check">Otvorené</label>
+                    <input type="date" id="buy-exp-input">
                     <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
                     <input type="checkbox" id="buy-opened-check">
                 </div>
-                <input type="date" id="buy-exp-input">
 
                 <div class="ocr-box">
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('buy')">📷 Prečítať dátum kamerou</button>
-                        <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
-                    </div>
                     <div class="ocr-video-wrap" id="buy-ocr-video-wrap">
                         <video id="buy-ocr-video" autoplay playsinline></video>
                         <div class="ocr-guide"></div>
+                    </div>
+                    <div class="camera-controls-row">
+                        <button type="button" id="buy-btn-toggle-ocr" class="tool-btn start-cam-btn" onclick="toggleOcrCamera('buy')">📷 Zapnúť kameru</button>
+                        <button type="button" class="tool-btn" onclick="toggleOcrCameraSide()">🔄 Predná / Zadná</button>
                     </div>
                     <button type="button" id="buy-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('buy')">📸 ODFOTIŤ A PREČÍTAŤ</button>
                     <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
@@ -804,12 +810,13 @@
 
             <div class="form-block">
                 <div class="spotreba-grid">
-                    <label for="no-ean-after-open-input">Spotreba po otvorení</label>
+                    <label for="no-ean-exp-input">Spotreba</label>
+                    <label for="no-ean-after-open-input">Po otvorení (dni)</label>
                     <label for="no-ean-opened-check">Otvorené</label>
+                    <input type="date" id="no-ean-exp-input">
                     <input type="number" id="no-ean-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('no-ean')">
                     <input type="checkbox" id="no-ean-opened-check">
                 </div>
-                <input type="date" id="no-ean-exp-input">
             </div>
 
             <div class="modal-actions">
@@ -835,21 +842,22 @@
 
             <div class="form-block">
                 <div class="spotreba-grid">
-                    <label for="edit-after-open-input">Spotreba po otvorení</label>
+                    <label for="edit-exp-input">Spotreba</label>
+                    <label for="edit-after-open-input">Po otvorení (dni)</label>
                     <label for="edit-opened-check">Otvorené</label>
+                    <input type="date" id="edit-exp-input">
                     <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
                     <input type="checkbox" id="edit-opened-check" onchange="onEditOpenedToggle()">
                 </div>
-                <input type="date" id="edit-exp-input">
 
                 <div class="ocr-box">
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" id="btn-start-ocr" style="flex:1; background:var(--color-blue); color:white; border:none; padding:9px; border-radius:7px; font-weight:bold; cursor:pointer;" onclick="startOcrCamera('edit')">📷 Prečítať dátum kamerou</button>
-                        <button type="button" style="background:#27272a; color:white; border:1px solid #444; padding:9px 12px; border-radius:7px; cursor:pointer;" onclick="toggleOcrCameraSide()" title="Prepnúť prednú/zadnú kameru">🔄</button>
-                    </div>
                     <div class="ocr-video-wrap" id="edit-ocr-video-wrap">
                         <video id="edit-ocr-video" autoplay playsinline></video>
                         <div class="ocr-guide"></div>
+                    </div>
+                    <div class="camera-controls-row">
+                        <button type="button" id="edit-btn-toggle-ocr" class="tool-btn start-cam-btn" onclick="toggleOcrCamera('edit')">📷 Zapnúť kameru</button>
+                        <button type="button" class="tool-btn" onclick="toggleOcrCameraSide()">🔄 Predná / Zadná</button>
                     </div>
                     <button type="button" id="edit-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('edit')">📸 ODFOTIŤ A PREČÍTAŤ</button>
                     <div id="edit-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
@@ -2258,12 +2266,38 @@
             closeEditModal();
         }
 
+        function updateOcrToggleButton(prefix, isRunning) {
+            const btn = document.getElementById(`${prefix}-btn-toggle-ocr`);
+            const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
+            if (btn) {
+                if (isRunning) {
+                    btn.innerText = '⏹ Vypnúť kameru';
+                    btn.classList.add('stop-btn');
+                    btn.classList.remove('start-cam-btn');
+                } else {
+                    btn.innerText = '📷 Zapnúť kameru';
+                    btn.classList.remove('stop-btn');
+                    btn.classList.add('start-cam-btn');
+                }
+            }
+            if (capBtn) {
+                capBtn.style.display = isRunning ? 'block' : 'none';
+            }
+        }
+
+        function toggleOcrCamera(prefix = 'edit') {
+            unlockAudio();
+            if (ocrStream && activeOcrPrefix === prefix) {
+                stopOcrCamera(true);
+            } else {
+                startOcrCamera(prefix);
+            }
+        }
+
         async function startOcrCamera(prefix = 'edit') {
             await stopOcrCamera(false);
             activeOcrPrefix = prefix;
-            const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
             const video = document.getElementById(`${prefix}-ocr-video`);
-            const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
             const st = document.getElementById(`${prefix}-ocr-status`);
 
             if (isCameraRunning) {
@@ -2272,8 +2306,6 @@
                 await stopCamera(true);
             }
 
-            wrap.style.display = 'block';
-            capBtn.style.display = 'block';
             video.classList.toggle('mirrored', ocrUseFront);
             st.innerText = 'Namier zelený rámik na dátum spotreby...';
 
@@ -2282,7 +2314,9 @@
                     video: { facingMode: ocrUseFront ? 'user' : 'environment', width: { ideal: 1280 } }
                 });
                 video.srcObject = ocrStream;
+                updateOcrToggleButton(prefix, true);
             } catch (e) {
+                await stopOcrCamera(true);
                 st.innerText = '⚠️ Nepodarilo sa spustiť kameru na dátum';
             }
         }
@@ -2298,12 +2332,9 @@
                 ocrStream = null;
             }
             ['edit', 'buy'].forEach(prefix => {
-                const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
-                const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
                 const video = document.getElementById(`${prefix}-ocr-video`);
                 if (video) video.srcObject = null;
-                if (wrap) wrap.style.display = 'none';
-                if (capBtn) capBtn.style.display = 'none';
+                updateOcrToggleButton(prefix, false);
             });
             if (resumeMain && resumeMainCameraAfterOcr) {
                 resumeMainCameraAfterOcr = false;
