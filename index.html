@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v50</title>
+    <title>Chladnička Kiosk v51</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -734,20 +734,18 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v50</span>
-                        <select id="fridge-switcher" class="sort-select" style="max-width:140px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
+                        <span class="ver-badge">v51</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
-                    <div style="display:flex; gap:5px; flex-shrink:0;">
-                        <button class="tool-btn stop-btn" onclick="emptyFridge()">🧹 Vyprázdniť</button>
-                        <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">🗑 Katalóg</button>
-                    </div>
+                    <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
                 </div>
                 <div class="toolbar-btns">
                     <button class="tool-btn" onclick="openCloudModal()">☁️ Cloud</button>
                     <button class="tool-btn" onclick="exportBackup()">💾 Záloha</button>
                     <button class="tool-btn" onclick="document.getElementById('import-file').click()">📂 Obnoviť</button>
                     <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
+                    <button class="tool-btn stop-btn" onclick="emptyFridge()">Produkty</button>
+                    <button class="tool-btn stop-btn" onclick="clearCurrentCatalog()">Katalóg</button>
                 </div>
             </div>
 
@@ -2204,7 +2202,6 @@
                         </div>
                     </div>
                     <div class="item-controls">
-                        <button class="edit-btn" onclick="openEditModal('${safeCode}')" title="Upraviť">✏️</button>
                         <button class="ctrl-btn" onclick="adjustQty('${safeCode}', -1)">-</button>
                         <div class="qty-badge">${qty}</div>
                         <button class="ctrl-btn" onclick="adjustQty('${safeCode}', 1)">+</button>
