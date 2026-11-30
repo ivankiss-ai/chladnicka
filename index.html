@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v56</title>
+    <title>Chladnička Kiosk v57</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -105,27 +105,6 @@
             background: var(--color-ret);
             color: #000000;
         }
-
-        .scanner-mode-switcher {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-
-        .scanner-switch-btn {
-            padding: 8px 4px;
-            border-radius: 8px;
-            border: 1px solid #3f3f46;
-            background: #16161a;
-            color: #ffffff;
-            font-size: 0.78rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .scanner-switch-btn.active-out { background: var(--color-out); border-color: var(--color-out); color: #ffffff; }
-        .scanner-switch-btn.active-in { background: var(--color-in); border-color: var(--color-in); color: #000000; }
-        .scanner-switch-btn.active-ret { background: var(--color-ret); border-color: var(--color-ret); color: #000000; }
 
         .camera-block {
             background: #16161a;
@@ -795,7 +774,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v56</span>
+                        <span class="ver-badge">v57</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
@@ -822,11 +801,6 @@
     <div class="modal" id="scanner-modal" style="z-index: 90;">
         <div class="modal-content" id="scanner-modal-content">
             <div id="scanner-mode-header" class="scanner-mode-header">🔴 VÝBER – Odobrať</div>
-            <div class="scanner-mode-switcher">
-                <button type="button" id="scan-sw-out" class="scanner-switch-btn active-out" onclick="setMode('OUT')">🔴 VÝBER</button>
-                <button type="button" id="scan-sw-in" class="scanner-switch-btn" onclick="setMode('IN')">🟢 NÁKUP</button>
-                <button type="button" id="scan-sw-ret" class="scanner-switch-btn" onclick="setMode('RET')">🟡 VRÁTENIE</button>
-            </div>
 
             <div class="scanner-panel">
                 <div class="camera-block">
@@ -862,6 +836,30 @@
                 <div class="manual-input">
                     <input type="text" id="manual-no-ean" placeholder="Názov ..." onkeydown="if(event.key==='Enter') manualNoEan()">
                     <button type="button" onclick="manualNoEan()">OK</button>
+                </div>
+
+                <div class="form-block" style="padding: 8px; gap: 6px;">
+                    <div class="spotreba-grid">
+                        <label for="scan-exp-input">Spotreba</label>
+                        <label for="scan-after-open-input">Po otvorení (dni)</label>
+                        <label for="scan-opened-check">Otvorené</label>
+                        <input type="date" id="scan-exp-input">
+                        <input type="number" id="scan-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('scan')">
+                        <input type="checkbox" id="scan-opened-check">
+                    </div>
+
+                    <div class="ocr-box">
+                        <div class="ocr-video-wrap" id="scan-ocr-video-wrap" style="display: none;">
+                            <video id="scan-ocr-video" autoplay playsinline></video>
+                            <div class="ocr-guide"></div>
+                        </div>
+                        <div class="camera-controls-row">
+                            <button type="button" id="scan-btn-toggle-ocr" class="tool-btn start-cam-btn" onclick="toggleOcrCamera('scan')">📷 Čítať dátum (OCR)</button>
+                            <button type="button" class="tool-btn" onclick="toggleOcrCameraSide()">🔄 Predná / Zadná</button>
+                        </div>
+                        <button type="button" id="scan-btn-capture-ocr" style="display:none; background:var(--color-in); color:#000; border:none; padding:10px; border-radius:7px; font-weight:800; cursor:pointer;" onclick="captureAndReadDate('scan')">📸 ODFOTIŤ A PREČÍTAŤ</button>
+                        <div id="scan-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1416,6 +1414,25 @@
             return '';
         }
 
+        function getScanPrefillValues() {
+            const exp = (document.getElementById('scan-exp-input')?.value || '').trim();
+            const daysRaw = document.getElementById('scan-after-open-input')?.value;
+            const afterOpenDays = parseAfterOpenDays(daysRaw);
+            const opened = !!document.getElementById('scan-opened-check')?.checked;
+            return { exp, afterOpenDays, opened };
+        }
+
+        function resetScanPrefillValues() {
+            const expEl = document.getElementById('scan-exp-input');
+            const daysEl = document.getElementById('scan-after-open-input');
+            const openedEl = document.getElementById('scan-opened-check');
+            const ocrStatusEl = document.getElementById('scan-ocr-status');
+            if (expEl) expEl.value = '';
+            if (daysEl) daysEl.value = '';
+            if (openedEl) openedEl.checked = false;
+            if (ocrStatusEl) ocrStatusEl.innerText = '';
+        }
+
         function isSubModalOpen() {
             const buyModal = document.getElementById('buy-modal');
             const sourcesModal = document.getElementById('sources-modal');
@@ -1443,7 +1460,10 @@
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
+            resumeMainCameraAfterOcr = false;
+            await stopOcrCamera(false);
             await stopCamera(true);
+            resetScanPrefillValues();
             document.getElementById('scanner-modal').style.display = 'none';
         }
 
@@ -1587,9 +1607,6 @@
 
             const modalContent = document.getElementById('scanner-modal-content');
             const headerEl = document.getElementById('scanner-mode-header');
-            const swOut = document.getElementById('scan-sw-out');
-            const swIn = document.getElementById('scan-sw-in');
-            const swRet = document.getElementById('scan-sw-ret');
 
             if (modalContent) {
                 modalContent.className = 'modal-content' + (mode === 'IN' ? ' mode-in' : (mode === 'RET' ? ' mode-ret' : ''));
@@ -1604,9 +1621,6 @@
                     headerEl.innerText = '🔴 VÝBER – Odobrať';
                 }
             }
-            if (swOut) swOut.className = 'scanner-switch-btn' + (mode === 'OUT' ? ' active-out' : '');
-            if (swIn) swIn.className = 'scanner-switch-btn' + (mode === 'IN' ? ' active-in' : '');
-            if (swRet) swRet.className = 'scanner-switch-btn' + (mode === 'RET' ? ' active-ret' : '');
         }
 
         function updateLastScannedBar(code, actionText, colorHex) {
@@ -1656,6 +1670,11 @@
                 return;
             }
 
+            const scanPrefill = !overrideMode ? getScanPrefillValues() : { exp: '', afterOpenDays: null, opened: false };
+            const effectiveExp = customExp || scanPrefill.exp;
+            const effectiveAfterOpenDays = customAfterOpenDays !== null ? customAfterOpenDays : scanPrefill.afterOpenDays;
+            const effectiveOpened = customOpened !== null ? customOpened : (scanPrefill.opened ? true : null);
+
             playBeep(activeMode);
 
             const localMatch = findLocalName(scannedCode);
@@ -1692,11 +1711,11 @@
                 saveCatalogLocal();
             }
 
-            if (customExp) {
-                inventory[code].expiry = customExp;
+            if (effectiveExp) {
+                inventory[code].expiry = effectiveExp;
             }
 
-            const parsedCustomDays = parseAfterOpenDays(customAfterOpenDays);
+            const parsedCustomDays = parseAfterOpenDays(effectiveAfterOpenDays);
             if (parsedCustomDays !== null) {
                 inventory[code].afterOpenDays = parsedCustomDays;
                 delete inventory[code].afterOpenNote;
@@ -1709,24 +1728,32 @@
 
             if (activeMode === 'IN') {
                 inventory[code].qty = currentQty + qtyDelta;
-                inventory[code].opened = customOpened !== null ? customOpened : false;
+                inventory[code].opened = effectiveOpened !== null ? effectiveOpened : false;
                 updateStatus(`✅ +${qtyDelta} ks: ${inventory[code].name}`, `Spolu: ${inventory[code].qty} ks`, true);
                 updateLastScannedBar(code, `✅ +${qtyDelta} ks: ${inventory[code].name} (Spolu: ${inventory[code].qty} ks)`, '#22c55e');
             } else if (activeMode === 'OUT') {
                 inventory[code].qty = Math.max(0, currentQty - qtyDelta);
-                if (inventory[code].qty === 0) inventory[code].opened = false;
+                if (inventory[code].qty === 0) {
+                    inventory[code].opened = false;
+                } else if (effectiveOpened === true) {
+                    inventory[code].opened = true;
+                }
                 updateStatus(`🔴 -${qtyDelta} ks: ${inventory[code].name}`, `Zostáva: ${inventory[code].qty} ks`, true);
                 updateLastScannedBar(code, `🔴 -${qtyDelta} ks: ${inventory[code].name} (Zostáva: ${inventory[code].qty} ks)`, '#ef4444');
             } else if (activeMode === 'RET') {
                 inventory[code].qty = currentQty === 0 ? qtyDelta : currentQty;
                 inventory[code].opened = true;
-                const openDays = parseAfterOpenDays(inventory[code].afterOpenDays);
-                if (openDays !== null) {
-                    inventory[code].expiry = calculateDateAfterDays(openDays);
+                if (!effectiveExp) {
+                    const openDays = parseAfterOpenDays(inventory[code].afterOpenDays);
+                    if (openDays !== null) {
+                        inventory[code].expiry = calculateDateAfterDays(openDays);
+                    }
                 }
                 updateStatus(`🟡 Vrátené: ${inventory[code].name}`, 'Označené ako otvorené', true);
                 updateLastScannedBar(code, `🟡 Vrátené: ${inventory[code].name} (Otvorené)`, '#eab308');
             }
+
+            resetScanPrefillValues();
 
             highlightedCode = code;
             clearTimeout(highlightTimer);
@@ -1765,6 +1792,7 @@
             const scannedCode = normalizeCode(rawCode);
             const matchedInvKey = findInventoryKey(scannedCode);
             const code = matchedInvKey || scannedCode;
+            const scanPrefill = getScanPrefillValues();
 
             purchaseRawEan = scannedCode;
             purchaseEan = code;
@@ -1806,9 +1834,11 @@
 
             document.getElementById('buy-qty-input').value = '1';
             const storedDays = getStoredAfterOpenDays(existing);
-            document.getElementById('buy-after-open-input').value = storedDays !== '' ? storedDays : '';
-            document.getElementById('buy-exp-input').value = (existing && existing.expiry) ? existing.expiry : '';
-            document.getElementById('buy-opened-check').checked = false;
+            const prefillDays = scanPrefill.afterOpenDays !== null ? scanPrefill.afterOpenDays : storedDays;
+            document.getElementById('buy-after-open-input').value = prefillDays !== '' ? prefillDays : '';
+            const prefillExp = scanPrefill.exp || ((existing && existing.expiry) ? existing.expiry : '');
+            document.getElementById('buy-exp-input').value = prefillExp;
+            document.getElementById('buy-opened-check').checked = scanPrefill.opened;
             document.getElementById('buy-ocr-status').innerText = '';
             document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam databázy... (ťukni pre zobrazenie zdrojov)';
 
@@ -2087,6 +2117,7 @@
             highlightedCode = code;
             clearTimeout(highlightTimer);
 
+            resetScanPrefillValues();
             closeSourcesModal();
             stopOcrCamera(true);
             document.getElementById('buy-modal').style.display = 'none';
@@ -2725,11 +2756,12 @@
 
         function openNoEanModal(prefillName = '') {
             const cleanName = typeof prefillName === 'string' ? prefillName.trim() : '';
+            const scanPrefill = getScanPrefillValues();
             document.getElementById('no-ean-name-input').value = cleanName;
             document.getElementById('no-ean-qty-input').value = '1';
-            document.getElementById('no-ean-after-open-input').value = '';
-            document.getElementById('no-ean-exp-input').value = '';
-            document.getElementById('no-ean-opened-check').checked = false;
+            document.getElementById('no-ean-after-open-input').value = scanPrefill.afterOpenDays !== null ? scanPrefill.afterOpenDays : '';
+            document.getElementById('no-ean-exp-input').value = scanPrefill.exp || '';
+            document.getElementById('no-ean-opened-check').checked = scanPrefill.opened;
             document.getElementById('no-ean-modal').style.display = 'flex';
             setTimeout(() => {
                 if (!cleanName) {
@@ -3037,7 +3069,7 @@
                     btn.classList.add('stop-btn');
                     btn.classList.remove('start-cam-btn');
                 } else {
-                    btn.innerText = '📷 Zapnúť kameru';
+                    btn.innerText = prefix === 'scan' ? '📷 Čítať dátum (OCR)' : '📷 Zapnúť kameru';
                     btn.classList.remove('stop-btn');
                     btn.classList.add('start-cam-btn');
                 }
@@ -3059,6 +3091,7 @@
         async function startOcrCamera(prefix = 'edit') {
             await stopOcrCamera(false);
             activeOcrPrefix = prefix;
+            const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
             const video = document.getElementById(`${prefix}-ocr-video`);
             const st = document.getElementById(`${prefix}-ocr-status`);
 
@@ -3068,6 +3101,9 @@
                 await stopCamera(true);
             }
 
+            if (prefix === 'scan' && wrap) {
+                wrap.style.display = 'block';
+            }
             video.classList.toggle('mirrored', ocrUseFront);
             st.innerText = 'Namier zelený rámik na dátum spotreby...';
 
@@ -3112,9 +3148,13 @@
                 ocrStream.getTracks().forEach(t => t.stop());
                 ocrStream = null;
             }
-            ['edit', 'buy'].forEach(prefix => {
+            ['edit', 'buy', 'scan'].forEach(prefix => {
                 const video = document.getElementById(`${prefix}-ocr-video`);
                 if (video) video.srcObject = null;
+                if (prefix === 'scan') {
+                    const wrap = document.getElementById('scan-ocr-video-wrap');
+                    if (wrap) wrap.style.display = 'none';
+                }
                 updateOcrToggleButton(prefix, false);
             });
             if (!isCameraRunning) {
@@ -3122,7 +3162,10 @@
             }
             if (resumeMain && resumeMainCameraAfterOcr) {
                 resumeMainCameraAfterOcr = false;
-                await startSelectedCamera();
+                const scannerOpen = document.getElementById('scanner-modal')?.style.display === 'flex';
+                if (scannerOpen) {
+                    await startSelectedCamera();
+                }
             }
         }
 
