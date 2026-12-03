@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v62</title>
+    <title>Chladnička Kiosk v63</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -431,16 +431,23 @@
             cursor: pointer;
             background: #121214;
             border: 1px solid #333;
-            color: #d4d4d8;
+            color: #71717a;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 5px;
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
+        .toggle-empty-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
         .toggle-empty-btn.active {
-            background: #1d4ed8;
-            border-color: #3b82f6;
+            background: #27272a;
+            border-color: #71717a;
             color: #ffffff;
         }
 
@@ -726,6 +733,15 @@
         .mgmt-btn:hover {
             background: #303036;
             border-color: #52525b;
+        }
+
+        .mgmt-btn.warn {
+            border-color: rgba(249, 115, 22, 0.65);
+        }
+
+        .mgmt-btn.warn:hover {
+            background: #2e2016;
+            border-color: var(--color-warn);
         }
 
         .mgmt-btn.danger {
@@ -1037,7 +1053,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v62</span>
+                        <span class="ver-badge">v63</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1064,7 +1080,7 @@
                         <option value="alpha-asc">Názov A → Z</option>
                         <option value="alpha-desc">Názov Z → A</option>
                     </select>
-                    <button type="button" id="btn-toggle-empty" class="toggle-empty-btn" onclick="toggleHideEmpty()">👁️ 0 ks</button>
+                    <button type="button" id="btn-toggle-empty" class="toggle-empty-btn" onclick="toggleHideEmpty()">0 ks</button>
                 </div>
             </div>
 
@@ -1186,6 +1202,10 @@
                 <button type="button" class="mgmt-btn" onclick="closeManagementModal(); document.getElementById('import-file').click();">
                     <span class="mgmt-btn-title">📂 Obnoviť databázu</span>
                     <span class="mgmt-btn-sub">Nahrať uložený súbor zálohy .json</span>
+                </button>
+                <button type="button" class="mgmt-btn warn" onclick="closeManagementModal(); clearEmptyItems();">
+                    <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
+                    <span class="mgmt-btn-sub">Odstráni zo zoznamu iba spotrebované položky s počtom 0 ks</span>
                 </button>
                 <button type="button" class="mgmt-btn danger" onclick="closeManagementModal(); emptyFridge();">
                     <span class="mgmt-btn-title">🗑 Produkty čistenie</span>
@@ -1761,6 +1781,23 @@
             productCatalog = {};
             saveAndRender(false);
             updateStatus('🗑 Katalóg tejto chladničky bol vymazaný', 'Naučené názvy produktov boli odstránené', true);
+        }
+
+        function clearEmptyItems() {
+            const emptyKeys = Object.keys(inventory).filter(k => (Number(inventory[k]?.qty) || 0) <= 0);
+            if (emptyKeys.length === 0) {
+                updateStatus('ℹ️ Žiadne nulové položky na vymazanie', 'V zozname nie sú žiadne minuté položky', true);
+                return;
+            }
+            if (!confirm(`Naozaj chceš vymazať všetky minuté položky (počet: ${emptyKeys.length})?\nNaučené názvy produktov ostanú v katalógu.`)) {
+                return;
+            }
+            syncInventoryToCatalog();
+            emptyKeys.forEach(k => {
+                delete inventory[k];
+            });
+            saveAndRender();
+            updateStatus(`🧹 Vymazané minuté položky (${emptyKeys.length})`, 'Aktívne položky aj katalóg ostali zachované', true);
         }
 
         function escapeHtml(str) {
@@ -2996,12 +3033,14 @@
         function updateHideEmptyButton() {
             const btn = document.getElementById('btn-toggle-empty');
             if (!btn) return;
-            if (hideEmptyItems) {
+            const eyeOpenSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+            const eyeOffSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.81 21.81 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+            if (!hideEmptyItems) {
                 btn.classList.add('active');
-                btn.innerText = '🙈 0 ks skryté';
+                btn.innerHTML = `${eyeOpenSvg}<span>0 ks</span>`;
             } else {
                 btn.classList.remove('active');
-                btn.innerText = '👁️ 0 ks';
+                btn.innerHTML = `${eyeOffSvg}<span>0 ks</span>`;
             }
         }
 
