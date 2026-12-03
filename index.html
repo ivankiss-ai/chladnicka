@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v61</title>
+    <title>Chladnička Kiosk v62</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -407,6 +407,41 @@
             font-size: 0.85rem;
             width: 100%;
             max-width: 100%;
+        }
+
+        .sort-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .sort-row .sort-select {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+        }
+
+        .toggle-empty-btn {
+            flex-shrink: 0;
+            padding: 0 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            background: #121214;
+            border: 1px solid #333;
+            color: #d4d4d8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .toggle-empty-btn.active {
+            background: #1d4ed8;
+            border-color: #3b82f6;
+            color: #ffffff;
         }
 
         .inv-list {
@@ -1002,7 +1037,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v61</span>
+                        <span class="ver-badge">v62</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1018,16 +1053,19 @@
                     <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." oninput="renderInventory()">
                     <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
                 </div>
-                <select id="sort-select" class="sort-select" onchange="renderInventory()">
-                    <option value="exp-asc">Spotreba ↑ (najskôr)</option>
-                    <option value="exp-desc">Spotreba ↓ (najdlhšia)</option>
-                    <option value="batch-desc">Šarža ↓ (#9 → #1)</option>
-                    <option value="batch-asc">Šarža ↑ (#1 → #9)</option>
-                    <option value="change-desc">Zmena ↓ (najnovšia)</option>
-                    <option value="change-asc">Zmena ↑ (najstaršia)</option>
-                    <option value="alpha-asc">Názov A → Z</option>
-                    <option value="alpha-desc">Názov Z → A</option>
-                </select>
+                <div class="sort-row">
+                    <select id="sort-select" class="sort-select" onchange="renderInventory()">
+                        <option value="exp-asc">Spotreba ↑ (najskôr)</option>
+                        <option value="exp-desc">Spotreba ↓ (najdlhšia)</option>
+                        <option value="batch-desc">Šarža ↓ (#9 → #1)</option>
+                        <option value="batch-asc">Šarža ↑ (#1 → #9)</option>
+                        <option value="change-desc">Zmena ↓ (najnovšia)</option>
+                        <option value="change-asc">Zmena ↑ (najstaršia)</option>
+                        <option value="alpha-asc">Názov A → Z</option>
+                        <option value="alpha-desc">Názov Z → A</option>
+                    </select>
+                    <button type="button" id="btn-toggle-empty" class="toggle-empty-btn" onclick="toggleHideEmpty()">👁️ 0 ks</button>
+                </div>
             </div>
 
             <div class="inv-list" id="inv-list"></div>
@@ -1330,6 +1368,7 @@
     <script>
         let currentMode = 'OUT';
         let statusClearTimer = null;
+        let hideEmptyItems = localStorage.getItem('fridge_hide_empty') === 'true';
 
         let lastScannedCode = null;
         let lastScannedEan = null;
@@ -2954,6 +2993,25 @@
             renderInventory();
         }
 
+        function updateHideEmptyButton() {
+            const btn = document.getElementById('btn-toggle-empty');
+            if (!btn) return;
+            if (hideEmptyItems) {
+                btn.classList.add('active');
+                btn.innerText = '🙈 0 ks skryté';
+            } else {
+                btn.classList.remove('active');
+                btn.innerText = '👁️ 0 ks';
+            }
+        }
+
+        function toggleHideEmpty() {
+            hideEmptyItems = !hideEmptyItems;
+            localStorage.setItem('fridge_hide_empty', String(hideEmptyItems));
+            updateHideEmptyButton();
+            renderInventory();
+        }
+
         function saveAndRender(shouldSyncCatalog = true) {
             if (shouldSyncCatalog) {
                 syncInventoryToCatalog();
@@ -3020,6 +3078,7 @@
         }
 
         function renderInventory() {
+            updateHideEmptyButton();
             const listEl = document.getElementById('inv-list');
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const sortBy = document.getElementById('sort-select').value;
@@ -3045,8 +3104,9 @@
             }
 
             const filteredKeys = allKeys.filter(k => {
-                if (!query) return true;
                 const item = inventory[k];
+                if (hideEmptyItems && (Number(item.qty) || 0) <= 0) return false;
+                if (!query) return true;
                 const storedDays = getStoredAfterOpenDays(item);
                 const daysStr = storedDays !== '' ? `po otvorení ${storedDays} dní` : '';
                 const eanStr = getItemEan(k, item).toLowerCase();
