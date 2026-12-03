@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v57</title>
+    <title>Chladnička Kiosk v58</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -13,7 +13,7 @@
             --text-muted: #a0a0ab;
             --color-out: #ef4444;
             --color-in: #22c55e;
-            --color-ret: #eab308;
+            --color-open: #eab308;
             --color-warn: #f97316;
             --color-blue: #3b82f6;
         }
@@ -38,23 +38,22 @@
         }
 
         body.mode-in { border-color: var(--color-in); }
-        body.mode-ret { border-color: var(--color-ret); }
         body.flash-error { background-color: #450a0a; }
 
         .modes-bar {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
             padding: 8px;
             background: #09090b;
             flex-shrink: 0;
         }
 
         .mode-btn {
-            padding: 10px 4px;
+            padding: 10px 6px;
             border: 2px solid transparent;
             border-radius: 10px;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 800;
             color: white;
             background: var(--card-bg);
@@ -62,13 +61,27 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 2px;
+            justify-content: center;
+            gap: 3px;
         }
 
-        .mode-btn span.sub { font-size: 0.65rem; font-weight: 400; opacity: 0.85; }
+        .mode-btn .mode-title {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-btn span.sub {
+            font-size: 0.68rem;
+            font-weight: 400;
+            opacity: 0.85;
+            line-height: 1.2;
+            text-align: center;
+        }
+
         .mode-btn.active-out { background: var(--color-out); }
         .mode-btn.active-in { background: var(--color-in); color: #000; }
-        .mode-btn.active-ret { background: var(--color-ret); color: #000; }
 
         .main-layout {
             display: flex;
@@ -98,11 +111,6 @@
 
         .scanner-mode-header.mode-in {
             background: var(--color-in);
-            color: #000000;
-        }
-
-        .scanner-mode-header.mode-ret {
-            background: var(--color-ret);
             color: #000000;
         }
 
@@ -246,7 +254,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             padding-bottom: 8px;
             border-bottom: 1px solid #2e2e36;
             flex-shrink: 0;
@@ -284,13 +292,6 @@
         }
         .sync-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 
-        .toolbar-btns {
-            display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            gap: 4px;
-        }
-
         .tool-btn {
             background: #27272a;
             color: white;
@@ -305,13 +306,6 @@
             gap: 3px;
         }
 
-        .toolbar-btns .tool-btn {
-            padding: 5px 6px;
-            font-size: 0.72rem;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
         .tool-btn.start-cam-btn {
             background: #1d4ed8;
             border-color: #3b82f6;
@@ -324,6 +318,7 @@
 
         .filter-bar {
             display: flex;
+            flex-direction: column;
             gap: 6px;
             margin-bottom: 8px;
             flex-shrink: 0;
@@ -331,7 +326,7 @@
 
         .search-wrap {
             position: relative;
-            flex: 1;
+            width: 100%;
             display: flex;
             align-items: center;
         }
@@ -341,9 +336,9 @@
             background: #121214;
             border: 1px solid #333;
             color: white;
-            padding: 7px 26px 7px 10px;
+            padding: 8px 28px 8px 10px;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             user-select: text;
         }
 
@@ -353,19 +348,21 @@
             background: none;
             border: none;
             color: var(--text-muted);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             cursor: pointer;
             display: none;
+            padding: 4px;
         }
 
         .sort-select {
             background: #121214;
             border: 1px solid #333;
             color: white;
-            padding: 7px 8px;
+            padding: 8px 10px;
             border-radius: 8px;
-            font-size: 0.8rem;
-            max-width: 155px;
+            font-size: 0.85rem;
+            width: 100%;
+            max-width: 100%;
         }
 
         .inv-list {
@@ -380,16 +377,22 @@
 
         .inv-item {
             background: #121214;
-            padding: 9px 10px;
+            padding: 10px 11px;
             border-radius: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-left: 4px solid #3f3f46;
-            gap: 6px;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
         }
 
-        .inv-item.opened { border-left-color: var(--color-ret); }
+        .inv-item:active {
+            background: #1a1a20;
+        }
+
+        .inv-item.opened { border-left-color: var(--color-open); }
         .inv-item.exp-soon { border-left-color: var(--color-warn); background: #1c1510; }
         .inv-item.expired { border-left-color: var(--color-out); background: #1f1214; }
         .inv-item.empty { opacity: 0.45; }
@@ -418,36 +421,24 @@
             font-weight: 800;
             padding: 2px 5px;
             border-radius: 4px;
-            cursor: pointer;
         }
-        .badge-open { background: var(--color-ret); color: #000; }
+        .badge-num { background: #27272a; color: #a1a1aa; border: 1px solid #3f3f46; }
+        .badge-open { background: var(--color-open); color: #000; }
         .badge-open-note { background: #1e3a8a; color: #dbeafe; }
         .badge-exp-ok { background: #27272a; color: #d4d4d8; }
         .badge-exp-soon { background: var(--color-warn); color: #000; }
         .badge-exp-dead { background: var(--color-out); color: #fff; }
+        .badge-rec { background: var(--color-in); color: #000; }
 
-        .item-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-        .qty-badge { font-size: 1.1rem; font-weight: 800; min-width: 26px; text-align: center; }
-        .ctrl-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            border: none;
+        .item-controls { display: flex; align-items: center; flex-shrink: 0; }
+        .qty-badge {
+            font-size: 0.95rem;
+            font-weight: 800;
             background: #27272a;
-            color: white;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .edit-btn {
-            background: #27272a;
-            border: 1px solid #3f3f46;
-            color: #e4e4d7;
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            font-size: 0.85rem;
-            cursor: pointer;
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
         }
 
         .modal {
@@ -483,10 +474,6 @@
 
         #scanner-modal .modal-content.mode-in {
             border-color: var(--color-in);
-        }
-
-        #scanner-modal .modal-content.mode-ret {
-            border-color: var(--color-ret);
         }
 
         #buy-modal .modal-content {
@@ -745,26 +732,90 @@
             color: #f87171;
             font-weight: 500;
         }
+
+        .batch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 55dvh;
+            overflow-y: auto;
+        }
+
+        .batch-btn {
+            width: 100%;
+            background: #121214;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            border-radius: 10px;
+            padding: 11px 12px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .batch-btn:active {
+            background: #1f1f26;
+        }
+
+        .batch-btn.recommended {
+            border: 2px solid var(--color-in);
+            background: #0c2416;
+        }
+
+        .batch-btn-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .batch-btn-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .batch-btn-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .batch-btn-qty {
+            font-size: 0.95rem;
+            font-weight: 800;
+            background: #27272a;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
 
     <div class="modes-bar">
         <button id="btn-out" class="mode-btn active-out" onclick="openScannerModal('OUT')">
-            🔴 VÝBER
-            <span class="sub">Odobrať z chladničky</span>
+            <span class="mode-title">🔴 VÝBER</span>
+            <span class="sub">Odobrať<br>z chladničky</span>
         </button>
         <button id="btn-in" class="mode-btn" onclick="openScannerModal('IN')">
-            🟢 NÁKUP
-            <span class="sub">Vložiť do chladničky</span>
-        </button>
-        <button id="btn-ret" class="mode-btn" onclick="openScannerModal('RET')">
-            🟡 VRÁTENIE
-            <span class="sub">Otvorené / Späť</span>
+            <span class="mode-title">🟢 NÁKUP</span>
+            <span class="sub">Vložiť<br>do chladničky</span>
         </button>
         <button id="btn-mgmt" class="mode-btn" style="border-color: #2563eb;" onclick="openManagementModal()">
-            ⚙️ SPRÁVA
-            <span class="sub">Dáta a cloud</span>
+            <span class="mode-title">⚙️ SPRÁVA</span>
+            <span class="sub">Dáta<br>a cloud</span>
         </button>
     </div>
 
@@ -774,11 +825,11 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v57</span>
+                        <span class="ver-badge">v58</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
-                    <select id="fridge-switcher" class="sort-select" style="max-width:155px; padding:4px 6px; font-weight:700;" onchange="onFridgeSwitch(this.value)"></select>
                 </div>
+                <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
             </div>
 
             <div class="filter-bar">
@@ -865,6 +916,17 @@
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()">✖ Zavrieť</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="batch-select-modal" style="z-index: 115;">
+        <div class="modal-content" style="border: 3px solid var(--color-out);">
+            <h3 id="batch-select-title">🔴 Vyber šaržu na odobratie</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">V chladničke je viac balení. Ťuknutím odoberieš 1 ks:</p>
+            <div class="batch-list" id="batch-select-list"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">❌ Zrušiť</button>
             </div>
         </div>
     </div>
@@ -969,7 +1031,7 @@
     <div class="modal" id="no-ean-modal">
         <div class="modal-content">
             <h3>🍎 Vložiť položku bez EAN</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Položka sa vždy vloží do chladničky (pripočíta sa k zásobám).</p>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Vytvorí sa nová šarža a vloží sa do chladničky.</p>
 
             <div class="form-block">
                 <label>Názov produktu</label>
@@ -1072,6 +1134,7 @@
         let statusClearTimer = null;
 
         let lastScannedCode = null;
+        let lastScannedEan = null;
         let lastScanTime = 0;
         let lastActionState = null;
         let highlightedCode = null;
@@ -1093,7 +1156,7 @@
         let nativeDetector = null;
         let isTurboDetecting = false;
 
-        let editingEan = null;
+        let editingKey = null;
         let ocrStream = null;
         let ocrUseFront = false;
         let activeOcrPrefix = 'edit';
@@ -1165,7 +1228,8 @@
             return {
                 inventory: `fridge_inventory_${roomId}`,
                 catalog: `fridge_catalog_${roomId}`,
-                lastUpdate: `fridge_last_update_${roomId}`
+                lastUpdate: `fridge_last_update_${roomId}`,
+                nextNumber: `fridge_next_num_${roomId}`
             };
         }
 
@@ -1214,20 +1278,103 @@
         let inventory = {};
         let productCatalog = {};
         let lastLocalUpdate = 0;
+        let nextItemNumber = 1;
 
-        function loadRoomData(roomId = getCurrentRoomId()) {
-            const keys = getStorageKeys(roomId);
-            try {
-                inventory = JSON.parse(localStorage.getItem(keys.inventory)) || {};
-            } catch (e) {
-                inventory = {};
+        function getItemEan(key, item) {
+            if (item && typeof item.ean === 'string' && item.ean.trim() !== '') {
+                return normalizeCode(item.ean);
             }
-            try {
-                productCatalog = JSON.parse(localStorage.getItem(keys.catalog)) || {};
-            } catch (e) {
-                productCatalog = {};
+            return normalizeCode(key);
+        }
+
+        function isBatchKey(key) {
+            return /^batch_\d+_/.test(String(key || ''));
+        }
+
+        function createBatchKey(itemNumber, ean) {
+            const safeEan = String(ean || 'NOEAN').replace(/[^a-zA-Z0-9_-]/g, '_');
+            let key = `batch_${itemNumber}_${safeEan}_${Date.now()}`;
+            let suffix = 1;
+            while (inventory[key]) {
+                key = `batch_${itemNumber}_${safeEan}_${Date.now()}_${suffix++}`;
             }
-            lastLocalUpdate = Number(localStorage.getItem(keys.lastUpdate)) || 0;
+            return key;
+        }
+
+        function migrateInventoryData(rawInv, rawNextNum) {
+            const source = (rawInv && typeof rawInv === 'object') ? rawInv : {};
+            const keys = Object.keys(source).sort();
+            let maxAssigned = 0;
+
+            keys.forEach(k => {
+                const item = source[k];
+                if (item && typeof item === 'object') {
+                    const num = Number(item.itemNumber);
+                    if (Number.isInteger(num) && num > maxAssigned) {
+                        maxAssigned = num;
+                    }
+                }
+            });
+
+            let nextNum = Math.max(Number(rawNextNum) || 1, maxAssigned + 1);
+            const migratedInv = {};
+            let changed = false;
+
+            if (Number(rawNextNum) !== nextNum) {
+                changed = true;
+            }
+
+            keys.forEach(k => {
+                const item = source[k];
+                if (!item || typeof item !== 'object') {
+                    changed = true;
+                    return;
+                }
+
+                const ean = getItemEan(k, item);
+                let itemNumber = Number(item.itemNumber);
+                if (!Number.isInteger(itemNumber) || itemNumber <= 0) {
+                    itemNumber = nextNum++;
+                    changed = true;
+                }
+                if (itemNumber > maxAssigned) {
+                    maxAssigned = itemNumber;
+                }
+
+                let targetKey = k;
+                if (!isBatchKey(k) || !item.ean || Number(item.itemNumber) !== itemNumber) {
+                    if (!isBatchKey(k)) {
+                        const safeEan = String(ean || 'ITEM').replace(/[^a-zA-Z0-9_-]/g, '_');
+                        targetKey = `batch_${itemNumber}_${safeEan}`;
+                        let extra = 1;
+                        while (migratedInv[targetKey]) {
+                            targetKey = `batch_${itemNumber}_${safeEan}_${extra++}`;
+                        }
+                    }
+                    changed = true;
+                }
+
+                migratedInv[targetKey] = {
+                    ...item,
+                    ean,
+                    itemNumber
+                };
+            });
+
+            nextNum = Math.max(nextNum, maxAssigned + 1);
+
+            return {
+                inventory: migratedInv,
+                nextItemNumber: nextNum,
+                migrated: changed
+            };
+        }
+
+        function allocateNextItemNumber() {
+            const assigned = nextItemNumber;
+            nextItemNumber = assigned + 1;
+            saveNextNumberLocal();
+            return assigned;
         }
 
         function saveCatalogLocal() {
@@ -1240,6 +1387,36 @@
 
         function saveLastUpdateLocal() {
             localStorage.setItem(getStorageKeys().lastUpdate, String(lastLocalUpdate));
+        }
+
+        function saveNextNumberLocal() {
+            localStorage.setItem(getStorageKeys().nextNumber, String(nextItemNumber));
+        }
+
+        function loadRoomData(roomId = getCurrentRoomId()) {
+            const keys = getStorageKeys(roomId);
+            let rawInv = {};
+            try {
+                rawInv = JSON.parse(localStorage.getItem(keys.inventory)) || {};
+            } catch (e) {
+                rawInv = {};
+            }
+            try {
+                productCatalog = JSON.parse(localStorage.getItem(keys.catalog)) || {};
+            } catch (e) {
+                productCatalog = {};
+            }
+            lastLocalUpdate = Number(localStorage.getItem(keys.lastUpdate)) || 0;
+            const storedNext = Number(localStorage.getItem(keys.nextNumber)) || 1;
+
+            const migratedRes = migrateInventoryData(rawInv, storedNext);
+            inventory = migratedRes.inventory;
+            nextItemNumber = migratedRes.nextItemNumber;
+
+            if (migratedRes.migrated) {
+                saveInventoryLocal();
+                saveNextNumberLocal();
+            }
         }
 
         migrateLegacyStorageIfNeeded(getCurrentRoomId());
@@ -1318,6 +1495,7 @@
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
 
             lastScannedCode = null;
+            lastScannedEan = null;
             lastActionState = null;
             highlightedCode = null;
             clearTimeout(highlightTimer);
@@ -1325,6 +1503,7 @@
             if (bar) bar.style.display = 'none';
 
             loadRoomData(targetId);
+            syncInventoryToCatalog();
             renderFridgeSwitcher();
             renderInventory();
             const switchedRoom = getRoomsList().find(r => r.id === targetId);
@@ -1436,6 +1615,7 @@
         function isSubModalOpen() {
             const buyModal = document.getElementById('buy-modal');
             const sourcesModal = document.getElementById('sources-modal');
+            const batchModal = document.getElementById('batch-select-modal');
             const editModal = document.getElementById('edit-modal');
             const noEanModal = document.getElementById('no-ean-modal');
             const cloudModal = document.getElementById('cloud-modal');
@@ -1443,6 +1623,7 @@
             return (
                 (buyModal && buyModal.style.display === 'flex') ||
                 (sourcesModal && sourcesModal.style.display === 'flex') ||
+                (batchModal && batchModal.style.display === 'flex') ||
                 (editModal && editModal.style.display === 'flex') ||
                 (noEanModal && noEanModal.style.display === 'flex') ||
                 (cloudModal && cloudModal.style.display === 'flex') ||
@@ -1503,11 +1684,14 @@
             return /^Produkt \(\d+\)$/.test(trimmed);
         }
 
-        function saveToCatalog(code, name) {
-            if (!code || isPlaceholderName(name, code)) return false;
+        function saveToCatalog(ean, name) {
+            const cleanEan = normalizeCode(ean);
+            if (!cleanEan || cleanEan.startsWith('BEZ-EAN-') || isBatchKey(cleanEan) || isPlaceholderName(name, cleanEan)) {
+                return false;
+            }
             const cleanName = String(name).trim();
-            if (productCatalog[code] !== cleanName) {
-                productCatalog[code] = cleanName;
+            if (productCatalog[cleanEan] !== cleanName) {
+                productCatalog[cleanEan] = cleanName;
                 return true;
             }
             return false;
@@ -1515,9 +1699,10 @@
 
         function syncInventoryToCatalog() {
             let changed = false;
-            Object.keys(inventory).forEach(code => {
-                const item = inventory[code];
-                if (item && saveToCatalog(code, item.name)) {
+            Object.keys(inventory).forEach(key => {
+                const item = inventory[key];
+                const ean = getItemEan(key, item);
+                if (item && saveToCatalog(ean, item.name)) {
                     changed = true;
                 }
             });
@@ -1526,26 +1711,32 @@
             }
         }
 
-        function findInventoryKey(rawCode) {
+        function findBatchesByEan(rawCode, onlyPositiveQty = false) {
             const variants = getCodeVariants(rawCode);
-            for (const v of variants) {
-                if (inventory[v]) return v;
-            }
-            return null;
+            if (!variants.length) return [];
+            return Object.keys(inventory).filter(k => {
+                const item = inventory[k];
+                if (!item) return false;
+                if (onlyPositiveQty && (Number(item.qty) || 0) <= 0) return false;
+                const itemEan = getItemEan(k, item);
+                return variants.includes(itemEan);
+            });
         }
 
         function findLocalName(rawCode) {
             const variants = getCodeVariants(rawCode);
             for (const v of variants) {
-                const item = inventory[v];
-                if (item && !isPlaceholderName(item.name, v)) {
-                    return { name: item.name.trim(), source: 'Inventár', matchedCode: v };
-                }
-            }
-            for (const v of variants) {
                 const catName = productCatalog[v];
                 if (catName && !isPlaceholderName(catName, v)) {
                     return { name: catName.trim(), source: 'Katalóg', matchedCode: v };
+                }
+            }
+            const matchingKeys = findBatchesByEan(rawCode, false);
+            for (const k of matchingKeys) {
+                const item = inventory[k];
+                const ean = getItemEan(k, item);
+                if (item && !isPlaceholderName(item.name, ean)) {
+                    return { name: item.name.trim(), source: 'Inventár', matchedCode: ean };
                 }
             }
             return null;
@@ -1594,36 +1785,27 @@
             } catch (e) {}
         }
 
-        function pauseModeTimer() {
-        }
-
         function setMode(mode) {
             unlockAudio();
-            currentMode = mode;
-            document.body.className = mode === 'IN' ? 'mode-in' : (mode === 'RET' ? 'mode-ret' : '');
-            document.getElementById('btn-out').className = 'mode-btn' + (mode === 'OUT' ? ' active-out' : '');
-            document.getElementById('btn-in').className = 'mode-btn' + (mode === 'IN' ? ' active-in' : '');
-            document.getElementById('btn-ret').className = 'mode-btn' + (mode === 'RET' ? ' active-ret' : '');
+            const safeMode = mode === 'IN' ? 'IN' : 'OUT';
+            currentMode = safeMode;
+            document.body.className = safeMode === 'IN' ? 'mode-in' : '';
+            document.getElementById('btn-out').className = 'mode-btn' + (safeMode === 'OUT' ? ' active-out' : '');
+            document.getElementById('btn-in').className = 'mode-btn' + (safeMode === 'IN' ? ' active-in' : '');
 
             const modalContent = document.getElementById('scanner-modal-content');
             const headerEl = document.getElementById('scanner-mode-header');
 
             if (modalContent) {
-                modalContent.className = 'modal-content' + (mode === 'IN' ? ' mode-in' : (mode === 'RET' ? ' mode-ret' : ''));
+                modalContent.className = 'modal-content' + (safeMode === 'IN' ? ' mode-in' : '');
             }
             if (headerEl) {
-                headerEl.className = 'scanner-mode-header' + (mode === 'IN' ? ' mode-in' : (mode === 'RET' ? ' mode-ret' : ''));
-                if (mode === 'IN') {
-                    headerEl.innerText = '🟢 NÁKUP – Vložiť';
-                } else if (mode === 'RET') {
-                    headerEl.innerText = '🟡 VRÁTENIE – Otvorené';
-                } else {
-                    headerEl.innerText = '🔴 VÝBER – Odobrať';
-                }
+                headerEl.className = 'scanner-mode-header' + (safeMode === 'IN' ? ' mode-in' : '');
+                headerEl.innerText = safeMode === 'IN' ? '🟢 NÁKUP – Vložiť' : '🔴 VÝBER – Odobrať';
             }
         }
 
-        function updateLastScannedBar(code, actionText, colorHex) {
+        function updateLastScannedBar(batchKey, actionText, colorHex) {
             const bar = document.getElementById('last-scanned-bar');
             const txt = document.getElementById('last-scanned-text');
             if (!bar || !txt) return;
@@ -1632,37 +1814,82 @@
             txt.innerText = actionText;
         }
 
-        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenDays = null) {
-            const scannedCode = normalizeCode(rawCode);
-            if (!scannedCode) return;
+        function sortBatchesForConsumption(batchKeys) {
+            return [...batchKeys].sort((a, b) => {
+                const itemA = inventory[a];
+                const itemB = inventory[b];
+                if (!!itemA.opened !== !!itemB.opened) {
+                    return itemB.opened ? 1 : -1;
+                }
+                if (itemA.expiry && itemB.expiry) {
+                    const cmp = itemA.expiry.localeCompare(itemB.expiry);
+                    if (cmp !== 0) return cmp;
+                } else if (itemA.expiry && !itemB.expiry) {
+                    return -1;
+                } else if (!itemA.expiry && itemB.expiry) {
+                    return 1;
+                }
+                return (Number(itemA.itemNumber) || 999999) - (Number(itemB.itemNumber) || 999999);
+            });
+        }
 
-            const matchedKey = findInventoryKey(scannedCode);
-            const code = matchedKey || scannedCode;
-            const activeMode = overrideMode || currentMode;
-            const now = Date.now();
-            if (fromCamera) {
-                if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
-                if ((scannedCode === lastScannedCode || code === lastScannedCode) && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
-            }
+        function openBatchSelectModal(batchKeys, titleName) {
+            const sortedKeys = sortBatchesForConsumption(batchKeys);
+            const titleEl = document.getElementById('batch-select-title');
+            const listEl = document.getElementById('batch-select-list');
 
-            lastScanTime = now;
-            resetCameraInactivityTimer();
+            titleEl.innerText = `🔴 Vyber šaržu: ${titleName}`;
+            listEl.innerHTML = '';
 
-            if (activeMode === 'IN' && !overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
-                playBeep('IN');
-                openPurchaseModal(scannedCode);
-                return;
-            }
+            sortedKeys.forEach((key, idx) => {
+                const item = inventory[key];
+                if (!item) return;
+                const qty = Number(item.qty) || 0;
+                const isRec = idx === 0;
 
-            lastScannedCode = code;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'batch-btn' + (isRec ? ' recommended' : '');
+                btn.onclick = () => selectBatchForOut(key);
 
-            if (!overrideMode && currentMode !== 'OUT') setMode(currentMode);
+                const expBadge = item.expiry
+                    ? getExpiryBadgeHtml(item.expiry)
+                    : '<span class="badge badge-exp-ok">Bez dátumu spotreby</span>';
 
-            const qtyDelta = Math.max(1, parseInt(customQty, 10) || 1);
-            const existing = inventory[code];
-            const currentQty = existing ? (Number(existing.qty) || 0) : 0;
+                btn.innerHTML = `
+                    <div class="batch-btn-info">
+                        <div class="batch-btn-title">${escapeHtml(item.name || 'Produkt')}</div>
+                        <div class="batch-btn-meta">
+                            ${isRec ? '<span class="badge badge-rec">⭐ ODPORÚČANÁ</span>' : ''}
+                            ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
+                            ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
+                            ${expBadge}
+                            ${getAfterOpenBadgeHtml(item)}
+                        </div>
+                    </div>
+                    <div class="batch-btn-qty">${qty} ks</div>
+                `;
 
-            if (activeMode === 'OUT' && currentQty <= 0) {
+                listEl.appendChild(btn);
+            });
+
+            document.getElementById('batch-select-modal').style.display = 'flex';
+            updateStatus('🔴 Viac šarží v chladničke', 'Vyber šaržu na odobratie');
+        }
+
+        function closeBatchSelectModal() {
+            document.getElementById('batch-select-modal').style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function selectBatchForOut(batchKey) {
+            closeBatchSelectModal();
+            deductFromBatch(batchKey, 1, false);
+        }
+
+        function deductFromBatch(batchKey, qtyDelta = 1, applyScanPrefill = true) {
+            const item = inventory[batchKey];
+            if (!item || (Number(item.qty) || 0) <= 0) {
                 playBeep('ERR');
                 document.body.classList.add('flash-error');
                 setTimeout(() => document.body.classList.remove('flash-error'), 400);
@@ -1670,98 +1897,45 @@
                 return;
             }
 
-            const scanPrefill = !overrideMode ? getScanPrefillValues() : { exp: '', afterOpenDays: null, opened: false };
-            const effectiveExp = customExp || scanPrefill.exp;
-            const effectiveAfterOpenDays = customAfterOpenDays !== null ? customAfterOpenDays : scanPrefill.afterOpenDays;
-            const effectiveOpened = customOpened !== null ? customOpened : (scanPrefill.opened ? true : null);
+            const scanPrefill = applyScanPrefill ? getScanPrefillValues() : { exp: '', afterOpenDays: null, opened: false };
+            const currentQty = Number(item.qty) || 0;
 
-            playBeep(activeMode);
+            playBeep('OUT');
 
-            const localMatch = findLocalName(scannedCode);
-            let resolvedName = presetName || (existing && !isPlaceholderName(existing.name, code) ? existing.name : null) || (localMatch ? localMatch.name : null);
-            let needsOnlineLookup = false;
-
-            if (!resolvedName) {
-                resolvedName = `Produkt (${code})`;
-                needsOnlineLookup = !code.startsWith('BEZ-EAN-');
+            if (scanPrefill.exp) {
+                item.expiry = scanPrefill.exp;
+            }
+            if (scanPrefill.afterOpenDays !== null) {
+                item.afterOpenDays = scanPrefill.afterOpenDays;
+                delete item.afterOpenNote;
             }
 
-            if (!inventory[code]) {
-                inventory[code] = {
-                    name: resolvedName,
-                    qty: 0,
-                    opened: false,
-                    expiry: '',
-                    afterOpenDays: null,
-                    updatedAt: Date.now(),
-                    updatedTime: ''
-                };
+            item.qty = Math.max(0, currentQty - qtyDelta);
+            if (item.qty === 0) {
+                item.opened = false;
+            } else if (scanPrefill.opened) {
+                item.opened = true;
             }
 
-            if (presetName) {
-                inventory[code].name = presetName;
-            } else if (resolvedName && isPlaceholderName(inventory[code].name, code)) {
-                inventory[code].name = resolvedName;
-            }
+            item.updatedAt = Date.now();
+            item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
-            if (saveToCatalog(code, inventory[code].name)) {
-                saveCatalogLocal();
-            }
-            if (scannedCode !== code && saveToCatalog(scannedCode, inventory[code].name)) {
-                saveCatalogLocal();
-            }
+            lastScannedCode = batchKey;
+            lastActionState = { code: batchKey, mode: 'OUT', qtyDelta };
 
-            if (effectiveExp) {
-                inventory[code].expiry = effectiveExp;
-            }
-
-            const parsedCustomDays = parseAfterOpenDays(effectiveAfterOpenDays);
-            if (parsedCustomDays !== null) {
-                inventory[code].afterOpenDays = parsedCustomDays;
-                delete inventory[code].afterOpenNote;
-            }
-
-            inventory[code].updatedAt = Date.now();
-            inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
-
-            lastActionState = { code, mode: activeMode, qtyDelta };
-
-            if (activeMode === 'IN') {
-                inventory[code].qty = currentQty + qtyDelta;
-                inventory[code].opened = effectiveOpened !== null ? effectiveOpened : false;
-                updateStatus(`✅ +${qtyDelta} ks: ${inventory[code].name}`, `Spolu: ${inventory[code].qty} ks`, true);
-                updateLastScannedBar(code, `✅ +${qtyDelta} ks: ${inventory[code].name} (Spolu: ${inventory[code].qty} ks)`, '#22c55e');
-            } else if (activeMode === 'OUT') {
-                inventory[code].qty = Math.max(0, currentQty - qtyDelta);
-                if (inventory[code].qty === 0) {
-                    inventory[code].opened = false;
-                } else if (effectiveOpened === true) {
-                    inventory[code].opened = true;
-                }
-                updateStatus(`🔴 -${qtyDelta} ks: ${inventory[code].name}`, `Zostáva: ${inventory[code].qty} ks`, true);
-                updateLastScannedBar(code, `🔴 -${qtyDelta} ks: ${inventory[code].name} (Zostáva: ${inventory[code].qty} ks)`, '#ef4444');
-            } else if (activeMode === 'RET') {
-                inventory[code].qty = currentQty === 0 ? qtyDelta : currentQty;
-                inventory[code].opened = true;
-                if (!effectiveExp) {
-                    const openDays = parseAfterOpenDays(inventory[code].afterOpenDays);
-                    if (openDays !== null) {
-                        inventory[code].expiry = calculateDateAfterDays(openDays);
-                    }
-                }
-                updateStatus(`🟡 Vrátené: ${inventory[code].name}`, 'Označené ako otvorené', true);
-                updateLastScannedBar(code, `🟡 Vrátené: ${inventory[code].name} (Otvorené)`, '#eab308');
-            }
+            const numLabel = item.itemNumber ? ` (#${item.itemNumber})` : '';
+            updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
+            updateLastScannedBar(batchKey, `🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
 
             resetScanPrefillValues();
 
-            highlightedCode = code;
+            highlightedCode = batchKey;
             clearTimeout(highlightTimer);
 
             saveAndRender();
 
             const listEl = document.getElementById('inv-list');
-            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === code);
+            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
             if (targetEl) {
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -1770,10 +1944,121 @@
                 highlightedCode = null;
                 document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
             }, 4000);
+        }
 
-            if (needsOnlineLookup) {
-                fetchProductNameBackground(code, activeMode);
+        function createNewBatchRecord(ean, name, qtyDelta, exp = '', afterOpenDays = null, isOpened = false) {
+            const cleanEan = normalizeCode(ean);
+            const assignedNum = allocateNextItemNumber();
+            const batchKey = createBatchKey(assignedNum, cleanEan);
+            const finalName = (name && String(name).trim()) ? String(name).trim() : `Produkt (${cleanEan})`;
+
+            inventory[batchKey] = {
+                ean: cleanEan,
+                itemNumber: assignedNum,
+                name: finalName,
+                qty: Math.max(1, parseInt(qtyDelta, 10) || 1),
+                opened: !!isOpened,
+                expiry: exp || '',
+                afterOpenDays: parseAfterOpenDays(afterOpenDays),
+                updatedAt: Date.now(),
+                updatedTime: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (!isPlaceholderName(finalName, cleanEan)) {
+                saveToCatalog(cleanEan, finalName);
+                saveCatalogLocal();
             }
+
+            return batchKey;
+        }
+
+        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenDays = null) {
+            const scannedCode = normalizeCode(rawCode);
+            if (!scannedCode) return;
+
+            const activeMode = overrideMode || currentMode;
+            const now = Date.now();
+            if (fromCamera) {
+                if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
+                if (scannedCode === lastScannedEan && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
+            }
+
+            lastScanTime = now;
+            lastScannedEan = scannedCode;
+            resetCameraInactivityTimer();
+
+            if (activeMode === 'IN') {
+                if (!overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
+                    playBeep('IN');
+                    openPurchaseModal(scannedCode);
+                    return;
+                }
+
+                playBeep('IN');
+                const qtyDelta = Math.max(1, parseInt(customQty, 10) || 1);
+                const scanPrefill = !overrideMode ? getScanPrefillValues() : { exp: '', afterOpenDays: null, opened: false };
+                const effectiveExp = customExp || scanPrefill.exp;
+                const effectiveAfterOpenDays = customAfterOpenDays !== null ? customAfterOpenDays : scanPrefill.afterOpenDays;
+                const effectiveOpened = customOpened !== null ? customOpened : scanPrefill.opened;
+
+                const localMatch = findLocalName(scannedCode);
+                const resolvedName = presetName || (localMatch ? localMatch.name : `Produkt (${scannedCode})`);
+
+                const batchKey = createNewBatchRecord(
+                    scannedCode,
+                    resolvedName,
+                    qtyDelta,
+                    effectiveExp,
+                    effectiveAfterOpenDays,
+                    effectiveOpened
+                );
+
+                const created = inventory[batchKey];
+                lastScannedCode = batchKey;
+                lastActionState = { code: batchKey, mode: 'IN', qtyDelta };
+
+                updateStatus(`✅ +${qtyDelta} ks: ${created.name} (#${created.itemNumber})`, `Nová šarža #${created.itemNumber} vložená`, true);
+                updateLastScannedBar(batchKey, `✅ +${qtyDelta} ks: ${created.name} (#${created.itemNumber})`, '#22c55e');
+
+                resetScanPrefillValues();
+
+                highlightedCode = batchKey;
+                clearTimeout(highlightTimer);
+                saveAndRender();
+
+                const listEl = document.getElementById('inv-list');
+                const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                highlightTimer = setTimeout(() => {
+                    highlightedCode = null;
+                    document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
+                }, 4000);
+                return;
+            }
+
+            const activeMatches = findBatchesByEan(scannedCode, true);
+
+            if (activeMatches.length === 0) {
+                playBeep('ERR');
+                document.body.classList.add('flash-error');
+                setTimeout(() => document.body.classList.remove('flash-error'), 400);
+                updateStatus('⛔ Položka má 0 ks!', 'Prepni na zelený NÁKUP pre vklad dnu', true);
+                return;
+            }
+
+            if (activeMatches.length === 1) {
+                deductFromBatch(activeMatches[0], Math.max(1, parseInt(customQty, 10) || 1), true);
+                return;
+            }
+
+            playBeep('OUT');
+            const firstItem = inventory[activeMatches[0]];
+            const localMatch = findLocalName(scannedCode);
+            const displayTitle = (firstItem && firstItem.name) || (localMatch && localMatch.name) || scannedCode;
+            openBatchSelectModal(activeMatches, displayTitle);
         }
 
         function openSourcesModal() {
@@ -1786,33 +2071,28 @@
         }
 
         function openPurchaseModal(rawCode) {
-            pauseModeTimer();
             ocrUseFront = false;
 
             const scannedCode = normalizeCode(rawCode);
-            const matchedInvKey = findInventoryKey(scannedCode);
-            const code = matchedInvKey || scannedCode;
             const scanPrefill = getScanPrefillValues();
+            const existingBatches = findBatchesByEan(scannedCode, false);
+            const activeBatches = existingBatches.filter(k => (Number(inventory[k].qty) || 0) > 0);
+            const totalActiveQty = activeBatches.reduce((sum, k) => sum + (Number(inventory[k].qty) || 0), 0);
 
             purchaseRawEan = scannedCode;
-            purchaseEan = code;
+            purchaseEan = scannedCode;
             purchaseSessionId++;
             const sessionId = purchaseSessionId;
             purchaseNameManuallyEdited = false;
 
-            document.getElementById('buy-ean-label').innerText = scannedCode !== code ? `${scannedCode} (v inventári: ${code})` : code;
+            document.getElementById('buy-ean-label').innerText = scannedCode;
 
-            const existing = inventory[code];
             const statusEl = document.getElementById('buy-current-status');
-            if (existing) {
-                const curQty = Number(existing.qty) || 0;
-                const expText = existing.expiry
-                    ? new Date(existing.expiry + 'T00:00:00').toLocaleDateString('sk-SK')
-                    : 'bez dátumu spotreby';
-                const openText = existing.opened ? ' • <strong style="color:#eab308;">otvorené</strong>' : '';
-                statusEl.innerHTML = `📦 V chladničke už je: <strong>${curQty} ks</strong><br>📅 Spotreba: <strong>${expText}</strong>${openText}`;
+            if (totalActiveQty > 0) {
+                const batchWord = activeBatches.length === 1 ? 'šarža' : (activeBatches.length < 5 ? 'šarže' : 'šarží');
+                statusEl.innerHTML = `📦 V chladničke už je: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord})<br>🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
             } else {
-                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> (zatiaľ nie je v chladničke)`;
+                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> (zatiaľ nie je v chladničke)<br>🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
             }
 
             const localMatch = findLocalName(scannedCode);
@@ -1832,19 +2112,26 @@
             const nameInput = document.getElementById('buy-name-input');
             nameInput.value = localMatch ? localMatch.name : '';
 
+            let latestStoredDays = '';
+            for (const k of existingBatches) {
+                const d = getStoredAfterOpenDays(inventory[k]);
+                if (d !== '') {
+                    latestStoredDays = d;
+                    break;
+                }
+            }
+
             document.getElementById('buy-qty-input').value = '1';
-            const storedDays = getStoredAfterOpenDays(existing);
-            const prefillDays = scanPrefill.afterOpenDays !== null ? scanPrefill.afterOpenDays : storedDays;
+            const prefillDays = scanPrefill.afterOpenDays !== null ? scanPrefill.afterOpenDays : latestStoredDays;
             document.getElementById('buy-after-open-input').value = prefillDays !== '' ? prefillDays : '';
-            const prefillExp = scanPrefill.exp || ((existing && existing.expiry) ? existing.expiry : '');
-            document.getElementById('buy-exp-input').value = prefillExp;
+            document.getElementById('buy-exp-input').value = scanPrefill.exp || '';
             document.getElementById('buy-opened-check').checked = scanPrefill.opened;
             document.getElementById('buy-ocr-status').innerText = '';
             document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam databázy... (ťukni pre zobrazenie zdrojov)';
 
             renderPurchaseSuggestions();
             document.getElementById('buy-modal').style.display = 'flex';
-            updateStatus(`🟢 Nákup: ${scannedCode}`, 'Potvrď názov, počet a spotrebu');
+            updateStatus(`🟢 Nákup: ${scannedCode}`, `Nová šarža #${nextItemNumber} – potvrď údaje`);
             startOcrCamera('buy');
 
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
@@ -2082,29 +2369,8 @@
             }
             window.scrollTo(0, 0);
 
-            const existing = inventory[code];
-            const currentQty = existing ? (Number(existing.qty) || 0) : 0;
-
-            if (!inventory[code]) {
-                inventory[code] = {
-                    name: finalName,
-                    qty: 0,
-                    opened: false,
-                    expiry: '',
-                    afterOpenDays: null,
-                    updatedAt: Date.now(),
-                    updatedTime: ''
-                };
-            }
-
-            inventory[code].name = finalName;
-            inventory[code].qty = currentQty + qtyDelta;
-            inventory[code].expiry = newExp;
-            inventory[code].afterOpenDays = afterOpenDays;
-            delete inventory[code].afterOpenNote;
-            inventory[code].opened = isOpened;
-            inventory[code].updatedAt = Date.now();
-            inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+            const batchKey = createNewBatchRecord(code, finalName, qtyDelta, newExp, afterOpenDays, isOpened);
+            const createdItem = inventory[batchKey];
 
             if (!isPlaceholderName(rawName, code)) {
                 saveToCatalog(code, rawName);
@@ -2112,9 +2378,9 @@
                 saveCatalogLocal();
             }
 
-            lastScannedCode = code;
-            lastActionState = { code, mode: 'IN', qtyDelta };
-            highlightedCode = code;
+            lastScannedCode = batchKey;
+            lastActionState = { code: batchKey, mode: 'IN', qtyDelta };
+            highlightedCode = batchKey;
             clearTimeout(highlightTimer);
 
             resetScanPrefillValues();
@@ -2130,13 +2396,13 @@
             resetCameraInactivityTimer();
 
             playBeep('IN');
-            updateStatus(`✅ +${qtyDelta} ks: ${finalName}`, `Spolu: ${inventory[code].qty} ks`, true);
-            updateLastScannedBar(code, `✅ +${qtyDelta} ks: ${finalName} (Spolu: ${inventory[code].qty} ks)`, '#22c55e');
+            updateStatus(`✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`, `Pridaná šarža #${createdItem.itemNumber}`, true);
+            updateLastScannedBar(batchKey, `✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`, '#22c55e');
 
             saveAndRender();
 
             const listEl = document.getElementById('inv-list');
-            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === code);
+            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
             if (targetEl) {
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -2148,78 +2414,6 @@
 
             if (currentMode === 'IN') {
                 setMode('IN');
-            }
-        }
-
-        async function fetchProductNameBackground(ean, activeMode) {
-            let found = null;
-
-            const endpoints = [
-                `https://world.openfoodfacts.org/api/v0/product/${ean}.json`,
-                `https://world.openbeautyfacts.org/api/v0/product/${ean}.json`,
-                `https://world.openproductsfacts.org/api/v0/product/${ean}.json`
-            ];
-
-            for (const url of endpoints) {
-                try {
-                    const res = await fetch(url);
-                    const data = await res.json();
-                    if (data && data.status === 1 && data.product) {
-                        const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
-                        if (rawName && rawName.trim()) {
-                            let resolved = rawName.trim();
-                            const brand = (data.product.brands || '').split(',')[0].trim();
-                            if (brand && !resolved.toLowerCase().includes(brand.toLowerCase())) {
-                                resolved = `${brand} ${resolved}`;
-                            }
-                            found = resolved;
-                            break;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            if (found) {
-                if (inventory[ean]) {
-                    inventory[ean].name = found;
-                    saveToCatalog(ean, found);
-                    saveCatalogLocal();
-                    saveAndRender();
-
-                    if (lastScannedCode === ean) {
-                        const textEl = document.getElementById('last-scanned-text');
-                        if (lastActionState && lastActionState.code === ean) {
-                            if (lastActionState.mode === 'IN') {
-                                textEl.innerText = `✅ +${lastActionState.qtyDelta} ks: ${found} (Spolu: ${inventory[ean].qty} ks)`;
-                            } else if (lastActionState.mode === 'OUT') {
-                                textEl.innerText = `🔴 -${lastActionState.qtyDelta} ks: ${found} (Zostáva: ${inventory[ean].qty} ks)`;
-                            } else if (lastActionState.mode === 'RET') {
-                                textEl.innerText = `🟡 Vrátené: ${found} (Otvorené)`;
-                            }
-                        } else {
-                            textEl.innerText = found;
-                        }
-                    }
-
-                    if (editingEan === ean) {
-                        const nameInp = document.getElementById('edit-name-input');
-                        if (nameInp && nameInp.value === `Produkt (${ean})`) {
-                            nameInp.value = found;
-                            document.getElementById('edit-modal-title').innerText = `Upraviť: ${found}`;
-                        }
-                    }
-                }
-            } else if (activeMode === 'IN' && inventory[ean]) {
-                if (editingEan !== ean) {
-                    openEditModal(ean);
-                }
-                setTimeout(() => {
-                    const nameInp = document.getElementById('edit-name-input');
-                    if (nameInp) {
-                        nameInp.focus();
-                        nameInp.select();
-                    }
-                }, 50);
             }
         }
 
@@ -2247,30 +2441,34 @@
             if (!val) return;
 
             const query = val.toLowerCase();
-            const keys = Object.keys(inventory);
-            let matchedCode = keys.find(k => (inventory[k].name || '').trim().toLowerCase() === query);
-            if (!matchedCode) {
-                matchedCode = keys.find(k => (inventory[k].name || '').toLowerCase().includes(query) && (Number(inventory[k].qty) || 0) > 0)
-                    || keys.find(k => (inventory[k].name || '').toLowerCase().includes(query));
+            const activeKeys = Object.keys(inventory).filter(k => (Number(inventory[k].qty) || 0) > 0);
+
+            let matches = activeKeys.filter(k => (inventory[k].name || '').trim().toLowerCase() === query);
+            if (matches.length === 0) {
+                matches = activeKeys.filter(k => {
+                    const item = inventory[k];
+                    const nameMatch = (item.name || '').toLowerCase().includes(query);
+                    const numTag = item.itemNumber ? `#${item.itemNumber}` : '';
+                    const numMatch = numTag && numTag.toLowerCase() === query;
+                    return nameMatch || numMatch;
+                });
             }
 
-            if (matchedCode) {
-                processProductCode(matchedCode, null, false, 1);
-            } else {
+            if (matches.length === 0) {
                 playBeep('ERR');
                 updateStatus('❌ Produkt s týmto názvom sa nenašiel', val, true);
+                return;
             }
-        }
 
-        function adjustQty(code, delta) {
-            unlockAudio();
-            if (!inventory[code]) return;
-            const cur = Number(inventory[code].qty) || 0;
-            inventory[code].qty = Math.max(0, cur + delta);
-            if (inventory[code].qty === 0) inventory[code].opened = false;
-            inventory[code].updatedAt = Date.now();
-            inventory[code].updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
-            saveAndRender();
+            if (matches.length === 1) {
+                deductFromBatch(matches[0], 1, true);
+                return;
+            }
+
+            playBeep('OUT');
+            const allSameName = matches.every(k => (inventory[k].name || '').trim().toLowerCase() === (inventory[matches[0]].name || '').trim().toLowerCase());
+            const modalTitle = allSameName ? inventory[matches[0]].name : `Výsledky pre "${val}"`;
+            openBatchSelectModal(matches, modalTitle);
         }
 
         function emptyFridge() {
@@ -2288,8 +2486,8 @@
         function updateStatus(title, sub, autoReset = false) {
             clearTimeout(statusClearTimer);
             document.getElementById('status-box').innerHTML = `
-                <div class="status-title">${title}</div>
-                <div class="status-sub">${sub}</div>
+                <div class="status-title">${escapeHtml(title)}</div>
+                <div class="status-sub">${escapeHtml(sub)}</div>
             `;
             if (autoReset) {
                 statusClearTimer = setTimeout(() => {
@@ -2339,6 +2537,7 @@
             }
             lastLocalUpdate = Date.now();
             saveLastUpdateLocal();
+            saveNextNumberLocal();
             saveInventoryLocal();
             renderInventory();
             pushToCloud();
@@ -2349,7 +2548,9 @@
             const itemB = inventory[b];
 
             if (sortBy === 'alpha') {
-                return (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
+                const nameCmp = (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
+                if (nameCmp !== 0) return nameCmp;
+                return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
             if (sortBy === 'natural') {
                 return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
@@ -2360,11 +2561,13 @@
                 if (!itemB.expiry) return -1;
                 return itemB.expiry.localeCompare(itemA.expiry);
             }
-            if (itemA.opened !== itemB.opened) return itemB.opened ? 1 : -1;
+            if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
             if (!itemA.expiry && !itemB.expiry) return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
             if (!itemA.expiry) return 1;
             if (!itemB.expiry) return -1;
-            return itemA.expiry.localeCompare(itemB.expiry);
+            const expCmp = itemA.expiry.localeCompare(itemB.expiry);
+            if (expCmp !== 0) return expCmp;
+            return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
         }
 
         function renderInventory() {
@@ -2391,9 +2594,13 @@
                 const item = inventory[k];
                 const storedDays = getStoredAfterOpenDays(item);
                 const daysStr = storedDays !== '' ? `po otvorení ${storedDays} dní` : '';
+                const eanStr = getItemEan(k, item).toLowerCase();
+                const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
                 return (item.name || '').toLowerCase().includes(query) ||
                     daysStr.includes(query) ||
                     (item.afterOpenNote || '').toLowerCase().includes(query) ||
+                    eanStr.includes(query) ||
+                    numStr.includes(query) ||
                     k.toLowerCase().includes(query);
             });
 
@@ -2404,15 +2611,16 @@
                 const item = inventory[code];
                 const qty = Number(item.qty) || 0;
                 const expState = getExpiryState(item.expiry);
-                const safeCode = escapeHtml(code);
 
                 const div = document.createElement('div');
                 div.dataset.code = code;
                 div.className = `inv-item ${item.opened ? 'opened' : ''} ${expState !== 'ok' ? expState : ''} ${qty === 0 ? 'empty' : ''} ${code === highlightedCode ? 'just-scanned' : ''}`;
+                div.onclick = () => openEditModal(code);
                 div.innerHTML = `
-                    <div class="item-info" onclick="openEditModal('${safeCode}')">
+                    <div class="item-info">
                         <div class="item-name">${escapeHtml(item.name)}</div>
                         <div class="item-meta">
+                            ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
                             ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
                             ${getAfterOpenBadgeHtml(item)}
                             ${getExpiryBadgeHtml(item.expiry)}
@@ -2420,9 +2628,7 @@
                         </div>
                     </div>
                     <div class="item-controls">
-                        <button class="ctrl-btn" onclick="adjustQty('${safeCode}', -1)">-</button>
-                        <div class="qty-badge">${qty}</div>
-                        <button class="ctrl-btn" onclick="adjustQty('${safeCode}', 1)">+</button>
+                        <div class="qty-badge">${qty} ks</div>
                     </div>
                 `;
                 listEl.appendChild(div);
@@ -2470,28 +2676,32 @@
 
             const formatCsvRow = (code) => {
                 const item = inventory[code];
-                const name = item.name || `Produkt (${code})`;
+                const numText = item.itemNumber ? `#${item.itemNumber}` : '';
+                const name = item.name || `Produkt (${getItemEan(code, item)})`;
                 const qty = Number(item.qty) || 0;
                 const expText = formatExpiryText(item.expiry);
                 const stateText = item.opened ? 'OTVORENÉ' : 'zatvorené';
                 const days = getStoredAfterOpenDays(item);
                 const afterOpenVal = days !== '' ? days : '';
+                const eanText = getItemEan(code, item);
                 return [
+                    csvCell(numText),
                     csvCell(name),
                     qty,
                     csvCell(expText),
                     csvCell(stateText),
                     csvCell(afterOpenVal),
-                    csvCell(code)
+                    csvCell(eanText)
                 ].join(';');
             };
 
             const nowStr = new Date().toLocaleString('sk-SK');
             const csvLines = [
                 `${csvCell('Chladnička:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
-                `${csvCell('Spolu druhov:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
+                `${csvCell('Spolu šarží:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
                 '',
                 [
+                    csvCell('Por. č.'),
                     csvCell('Názov produktu'),
                     csvCell('Počet (ks)'),
                     csvCell('Spotreba'),
@@ -2509,11 +2719,13 @@
 
             const renderHtmlRows = (keys) => {
                 if (!keys.length) {
-                    return `<tr><td colspan="5" class="empty-msg">Žiadne položky</td></tr>`;
+                    return `<tr><td colspan="6" class="empty-msg">Žiadne položky</td></tr>`;
                 }
                 return keys.map(code => {
                     const item = inventory[code];
-                    const name = item.name || `Produkt (${code})`;
+                    const eanText = getItemEan(code, item);
+                    const numText = item.itemNumber ? `#${item.itemNumber}` : '—';
+                    const name = item.name || `Produkt (${eanText})`;
                     const qty = Number(item.qty) || 0;
                     const expText = formatExpiryText(item.expiry);
                     const expState = getExpiryState(item.expiry);
@@ -2532,11 +2744,12 @@
                     const expClass = isExpired ? ' class="expired-date"' : '';
 
                     return `<tr${rowClass}>
+                        <td class="num-col">${escapeHtml(numText)}</td>
                         <td>${escapeHtml(name)}</td>
                         <td class="num-col">${escapeHtml(String(qty))} ks</td>
                         <td${expClass}>${escapeHtml(expText || '—')}</td>
                         <td>${escapeHtml(stateLabel)}</td>
-                        <td class="ean-col">${escapeHtml(code)}</td>
+                        <td class="ean-col">${escapeHtml(eanText)}</td>
                     </tr>`;
                 }).join('');
             };
@@ -2548,6 +2761,7 @@
                     <table class="empty-table">
                         <thead>
                             <tr>
+                                <th>Por. č.</th>
                                 <th>Názov produktu</th>
                                 <th>Počet</th>
                                 <th>Spotreba</th>
@@ -2705,7 +2919,7 @@
             <h1>STAV CHLADNIČKY: ${escapeHtml(fridgeName)}</h1>
             <div class="report-meta">
                 <span><strong>Vygenerované:</strong> ${escapeHtml(nowStr)}</span>
-                <span><strong>Súhrn:</strong> Spolu druhov: ${activeTypes} • Spolu kusov: ${totalPieces}</span>
+                <span><strong>Súhrn:</strong> Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}</span>
             </div>
         </div>
 
@@ -2713,6 +2927,7 @@
             <table>
                 <thead>
                     <tr>
+                        <th>Por. č.</th>
                         <th>Názov produktu</th>
                         <th>Počet</th>
                         <th>Spotreba</th>
@@ -3004,12 +3219,13 @@
             startSelectedCamera();
         }
 
-        function openEditModal(code) {
-            if (!inventory[code]) return;
+        function openEditModal(batchKey) {
+            if (!inventory[batchKey]) return;
             ocrUseFront = false;
-            editingEan = code;
-            const item = inventory[code];
-            document.getElementById('edit-modal-title').innerText = `Upraviť: ${item.name}`;
+            editingKey = batchKey;
+            const item = inventory[batchKey];
+            const numTag = item.itemNumber ? ` (#${item.itemNumber})` : '';
+            document.getElementById('edit-modal-title').innerText = `Upraviť${numTag}: ${item.name}`;
             document.getElementById('edit-name-input').value = item.name || '';
             document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
             const storedDays = getStoredAfterOpenDays(item);
@@ -3024,38 +3240,39 @@
         function closeEditModal() {
             stopOcrCamera(true);
             document.getElementById('edit-modal').style.display = 'none';
-            editingEan = null;
+            editingKey = null;
             lastScanTime = Date.now();
         }
 
         function saveEditModal() {
-            if (!editingEan || !inventory[editingEan]) return;
+            if (!editingKey || !inventory[editingKey]) return;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
             const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
             const newExp = document.getElementById('edit-exp-input').value;
             const isOpened = document.getElementById('edit-opened-check').checked;
+            const itemEan = getItemEan(editingKey, inventory[editingKey]);
 
             if (newName) {
-                inventory[editingEan].name = newName;
-                if (saveToCatalog(editingEan, newName)) {
+                inventory[editingKey].name = newName;
+                if (saveToCatalog(itemEan, newName)) {
                     saveCatalogLocal();
                 }
             }
-            inventory[editingEan].qty = newQty;
-            inventory[editingEan].afterOpenDays = afterOpenDays;
-            delete inventory[editingEan].afterOpenNote;
-            inventory[editingEan].expiry = newExp;
-            inventory[editingEan].opened = newQty > 0 ? isOpened : false;
-            inventory[editingEan].updatedAt = Date.now();
+            inventory[editingKey].qty = newQty;
+            inventory[editingKey].afterOpenDays = afterOpenDays;
+            delete inventory[editingKey].afterOpenNote;
+            inventory[editingKey].expiry = newExp;
+            inventory[editingKey].opened = newQty > 0 ? isOpened : false;
+            inventory[editingKey].updatedAt = Date.now();
 
             saveAndRender();
             closeEditModal();
         }
 
         function deleteCurrentItem() {
-            if (!editingEan) return;
-            delete inventory[editingEan];
+            if (!editingKey) return;
+            delete inventory[editingKey];
             saveAndRender();
             closeEditModal();
         }
@@ -3382,7 +3599,13 @@
 
         function exportBackup() {
             syncInventoryToCatalog();
-            const payload = { inventory, productCatalog, room: getCurrentRoomId(), exportedAt: new Date().toISOString() };
+            const payload = {
+                inventory,
+                productCatalog,
+                nextItemNumber,
+                room: getCurrentRoomId(),
+                exportedAt: new Date().toISOString()
+            };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3399,10 +3622,15 @@
             reader.onload = (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (data.inventory) inventory = data.inventory;
+                    const rawInv = data.inventory || {};
+                    const rawNext = data.nextItemNumber || 1;
+                    const migrated = migrateInventoryData(rawInv, rawNext);
+                    inventory = migrated.inventory;
+                    nextItemNumber = migrated.nextItemNumber;
                     if (data.productCatalog) productCatalog = data.productCatalog;
                     syncInventoryToCatalog();
                     saveCatalogLocal();
+                    saveNextNumberLocal();
                     saveAndRender();
                     updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
                 } catch (err) {
@@ -3443,6 +3671,7 @@
                     saveInventoryLocal();
                     saveCatalogLocal();
                     saveLastUpdateLocal();
+                    saveNextNumberLocal();
                 } else {
                     loadRoomData(nextRoom);
                     renderInventory();
@@ -3465,12 +3694,15 @@
                     }
                 } else {
                     if (data.updatedAt && data.updatedAt > lastLocalUpdate) {
-                        inventory = data.inventory || {};
+                        const migrated = migrateInventoryData(data.inventory || {}, data.nextItemNumber || 1);
+                        inventory = migrated.inventory;
+                        nextItemNumber = migrated.nextItemNumber;
                         if (data.productCatalog) {
                             productCatalog = { ...productCatalog, ...data.productCatalog };
                         }
                         lastLocalUpdate = data.updatedAt;
                         saveLastUpdateLocal();
+                        saveNextNumberLocal();
                         syncInventoryToCatalog();
                         saveCatalogLocal();
                         saveInventoryLocal();
@@ -3507,6 +3739,7 @@
                     body: JSON.stringify({
                         inventory,
                         productCatalog,
+                        nextItemNumber,
                         geminiKey: cloudConfig.geminiKey || '',
                         updatedAt: lastLocalUpdate || Date.now()
                     })
@@ -3530,7 +3763,9 @@
                 const data = await res.json();
                 if (isPushingToCloud || requestRoom !== getCurrentRoomId()) return;
                 if (data && data.updatedAt && data.updatedAt > lastLocalUpdate) {
-                    inventory = data.inventory || {};
+                    const migrated = migrateInventoryData(data.inventory || {}, data.nextItemNumber || 1);
+                    inventory = migrated.inventory;
+                    nextItemNumber = migrated.nextItemNumber;
                     if (data.productCatalog) {
                         productCatalog = { ...productCatalog, ...data.productCatalog };
                     }
@@ -3540,6 +3775,7 @@
                     }
                     lastLocalUpdate = data.updatedAt;
                     saveLastUpdateLocal();
+                    saveNextNumberLocal();
                     syncInventoryToCatalog();
                     saveCatalogLocal();
                     saveInventoryLocal();
