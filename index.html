@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v59</title>
+    <title>Chladnička Kiosk v60</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -272,6 +272,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 6px;
+            min-width: 0;
         }
 
         .ver-badge {
@@ -291,6 +292,49 @@
             background: #52525b;
         }
         .sync-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+
+        .alerts-btn {
+            background: #27272a;
+            color: #a0a0ab;
+            border: 1px solid #3f3f46;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+
+        .alerts-btn:active {
+            transform: scale(0.96);
+        }
+
+        .alerts-btn.has-alerts {
+            background: #dc2626;
+            border-color: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+        }
+
+        .alerts-btn .alerts-count {
+            background: rgba(0, 0, 0, 0.28);
+            color: inherit;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .alerts-btn.has-alerts .alerts-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
 
         .tool-btn {
             background: #27272a;
@@ -479,6 +523,139 @@
         #buy-modal .modal-content {
             padding: 14px;
             gap: 8px;
+        }
+
+        .alerts-sections-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 62dvh;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .alerts-section {
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid #3f3f46;
+            background: #16161a;
+        }
+
+        .alerts-section.sec-expired {
+            border-color: rgba(239, 68, 68, 0.55);
+            background: rgba(127, 29, 29, 0.22);
+        }
+
+        .alerts-section.sec-soon {
+            border-color: rgba(249, 115, 22, 0.55);
+            background: rgba(124, 45, 18, 0.22);
+        }
+
+        .alerts-section.sec-opened {
+            border-color: rgba(234, 179, 8, 0.55);
+            background: rgba(113, 63, 18, 0.22);
+        }
+
+        .alerts-section-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alerts-item-row {
+            background: #121214;
+            border: 1px solid #2e2e36;
+            border-left: 4px solid #3f3f46;
+            border-radius: 10px;
+            padding: 9px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alerts-section.sec-expired .alerts-item-row { border-left-color: var(--color-out); }
+        .alerts-section.sec-soon .alerts-item-row { border-left-color: var(--color-warn); }
+        .alerts-section.sec-opened .alerts-item-row { border-left-color: var(--color-open); }
+
+        .alerts-item-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .alerts-item-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .alerts-item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .alerts-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .alerts-qty-pill {
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: #27272a;
+            color: #ffffff;
+            padding: 5px 7px;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+
+        .alerts-act-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .alerts-act-btn.deduct {
+            background: var(--color-out);
+            color: #ffffff;
+        }
+
+        .alerts-act-btn.edit {
+            background: #3f3f46;
+            color: #ffffff;
+        }
+
+        .alerts-empty-msg {
+            background: #12291a;
+            border: 1px solid #22c55e;
+            color: #dcfce7;
+            border-radius: 10px;
+            padding: 16px 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.45;
         }
 
         .form-block {
@@ -825,9 +1002,13 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v59</span>
+                        <span class="ver-badge">v60</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
+                    <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
+                        <span>🔔</span>
+                        <span class="alerts-count" id="alerts-count">0</span>
+                    </button>
                 </div>
                 <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
             </div>
@@ -848,6 +1029,19 @@
             </div>
 
             <div class="inv-list" id="inv-list"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="alerts-modal" style="z-index: 95;">
+        <div class="modal-content">
+            <div>
+                <h3>🔔 Zostava na spotrebu</h3>
+                <div id="alerts-fridge-label" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+            </div>
+            <div id="alerts-body" class="alerts-sections-wrap"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeAlertsModal()">Zavrieť</button>
+            </div>
         </div>
     </div>
 
@@ -1224,6 +1418,12 @@
         function getCurrentRoomId() {
             const r = (cloudConfig.room || '').trim().toLowerCase();
             return r || 'default';
+        }
+
+        function getCurrentRoomLabel() {
+            const roomId = getCurrentRoomId();
+            const roomObj = getRoomsList().find(r => r.id === roomId);
+            return (roomObj && roomObj.label) ? roomObj.label : roomId;
         }
 
         function getStorageKeys(roomId = getCurrentRoomId()) {
@@ -1668,6 +1868,7 @@
         }
 
         function isSubModalOpen() {
+            const alertsModal = document.getElementById('alerts-modal');
             const buyModal = document.getElementById('buy-modal');
             const sourcesModal = document.getElementById('sources-modal');
             const batchModal = document.getElementById('batch-select-modal');
@@ -1676,6 +1877,7 @@
             const cloudModal = document.getElementById('cloud-modal');
             const mgmtModal = document.getElementById('management-modal');
             return (
+                (alertsModal && alertsModal.style.display === 'flex') ||
                 (buyModal && buyModal.style.display === 'flex') ||
                 (sourcesModal && sourcesModal.style.display === 'flex') ||
                 (batchModal && batchModal.style.display === 'flex') ||
@@ -1684,6 +1886,151 @@
                 (cloudModal && cloudModal.style.display === 'flex') ||
                 (mgmtModal && mgmtModal.style.display === 'flex')
             );
+        }
+
+        function getAlertBuckets() {
+            const expiredKeys = [];
+            const soonKeys = [];
+            const openedKeys = [];
+
+            Object.keys(inventory).forEach(code => {
+                const item = inventory[code];
+                if (!item || (Number(item.qty) || 0) <= 0) return;
+
+                const expState = getExpiryState(item.expiry);
+                if (expState === 'expired') {
+                    expiredKeys.push(code);
+                } else if (expState === 'exp-soon') {
+                    soonKeys.push(code);
+                } else if (item.opened) {
+                    openedKeys.push(code);
+                }
+            });
+
+            const sortAlertKeys = (a, b) => {
+                const itemA = inventory[a];
+                const itemB = inventory[b];
+                if (itemA.expiry && itemB.expiry) {
+                    const cmp = itemA.expiry.localeCompare(itemB.expiry);
+                    if (cmp !== 0) return cmp;
+                } else if (itemA.expiry && !itemB.expiry) {
+                    return -1;
+                } else if (!itemA.expiry && itemB.expiry) {
+                    return 1;
+                }
+                return (Number(itemA.itemNumber) || 999999) - (Number(itemB.itemNumber) || 999999);
+            };
+
+            expiredKeys.sort(sortAlertKeys);
+            soonKeys.sort(sortAlertKeys);
+            openedKeys.sort(sortAlertKeys);
+
+            const total = expiredKeys.length + soonKeys.length + openedKeys.length;
+            return { expiredKeys, soonKeys, openedKeys, total };
+        }
+
+        function updateAlertsButton() {
+            const btn = document.getElementById('btn-alerts');
+            const countEl = document.getElementById('alerts-count');
+            if (!btn || !countEl) return;
+
+            const { total } = getAlertBuckets();
+            countEl.innerText = String(total);
+            btn.classList.toggle('has-alerts', total > 0);
+        }
+
+        function openAlertsModal() {
+            unlockAudio();
+            renderAlertsModal();
+            document.getElementById('alerts-modal').style.display = 'flex';
+        }
+
+        function closeAlertsModal() {
+            document.getElementById('alerts-modal').style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function deductFromAlerts(batchKey) {
+            unlockAudio();
+            deductFromBatch(batchKey, 1, false);
+            renderAlertsModal();
+        }
+
+        function editFromAlerts(batchKey) {
+            closeAlertsModal();
+            openEditModal(batchKey);
+        }
+
+        function renderAlertsModal() {
+            const fridgeLabelEl = document.getElementById('alerts-fridge-label');
+            const bodyEl = document.getElementById('alerts-body');
+            if (!bodyEl) return;
+
+            if (fridgeLabelEl) {
+                fridgeLabelEl.innerText = `🧊 ${getCurrentRoomLabel()}`;
+            }
+
+            const { expiredKeys, soonKeys, openedKeys, total } = getAlertBuckets();
+
+            if (total === 0) {
+                bodyEl.innerHTML = `<div class="alerts-empty-msg">✅ Všetko v poriadku! V chladničke momentálne nič nekončí ani nie je otvorené.</div>`;
+                return;
+            }
+
+            const renderSection = (title, cssClass, keys) => {
+                if (!keys.length) return '';
+                const rowsHtml = keys.map(code => {
+                    const item = inventory[code];
+                    const qty = Number(item.qty) || 0;
+                    const dateInfo = getItemDateDisplay(item);
+                    const safeCodeAttr = escapeHtml(code);
+
+                    let datePartHtml = '';
+                    if (item.expiry) {
+                        datePartHtml += getExpiryBadgeHtml(item.expiry);
+                    }
+                    if (item.opened) {
+                        datePartHtml += `<span class="badge badge-open">${escapeHtml(dateInfo.openedBadgeText)}</span>`;
+                    } else if (!item.expiry && dateInfo.dateBadgeHtml) {
+                        datePartHtml += dateInfo.dateBadgeHtml;
+                    }
+                    if (!datePartHtml) {
+                        datePartHtml = `<span class="badge badge-exp-ok">Bez dátumu spotreby</span>`;
+                    }
+
+                    return `
+                        <div class="alerts-item-row">
+                            <div class="alerts-item-info">
+                                <div class="alerts-item-name">${escapeHtml(item.name || 'Produkt')}</div>
+                                <div class="alerts-item-meta">
+                                    ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
+                                    ${datePartHtml}
+                                </div>
+                            </div>
+                            <div class="alerts-item-actions">
+                                <span class="alerts-qty-pill">${qty} ks</span>
+                                <button type="button" class="alerts-act-btn deduct" data-code="${safeCodeAttr}" onclick="deductFromAlerts(this.dataset.code)">-1 ks</button>
+                                <button type="button" class="alerts-act-btn edit" data-code="${safeCodeAttr}" onclick="editFromAlerts(this.dataset.code)" title="Upraviť">✏️</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="alerts-section ${cssClass}">
+                        <div class="alerts-section-title">
+                            <span>${title}</span>
+                            <span>${keys.length}</span>
+                        </div>
+                        ${rowsHtml}
+                    </div>
+                `;
+            };
+
+            bodyEl.innerHTML =
+                renderSection('🔴 Po záruke', 'sec-expired', expiredKeys) +
+                renderSection('🟠 Končí dnes alebo do 3 dní', 'sec-soon', soonKeys) +
+                renderSection('🟡 Otvorené balenia', 'sec-opened', openedKeys);
         }
 
         function openScannerModal(mode) {
@@ -2002,7 +2349,9 @@
             updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
             updateLastScannedBar(batchKey, `🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
 
-            resetScanPrefillValues();
+            if (applyScanPrefill) {
+                resetScanPrefillValues();
+            }
 
             highlightedCode = batchKey;
             clearTimeout(highlightTimer);
@@ -2642,7 +2991,7 @@
                 return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
             }
             if (sortBy === 'exp-desc') {
-                if (!itemA.expiry && !itemB.expiry) return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+                if (!itemA.expiry && !itemB.expiry) return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
                 if (!itemA.expiry) return 1;
                 if (!itemB.expiry) return -1;
                 const expCmp = itemB.expiry.localeCompare(itemA.expiry);
@@ -2676,6 +3025,12 @@
 
             document.getElementById('item-types-count').innerText = activeTypes;
             document.getElementById('total-count').innerText = totalPieces;
+            updateAlertsButton();
+
+            const alertsModal = document.getElementById('alerts-modal');
+            if (alertsModal && alertsModal.style.display === 'flex') {
+                renderAlertsModal();
+            }
 
             const filteredKeys = allKeys.filter(k => {
                 if (!query) return true;
@@ -2732,9 +3087,7 @@
             }
 
             const roomId = getCurrentRoomId();
-            const rooms = getRoomsList();
-            const roomObj = rooms.find(r => r.id === roomId);
-            const fridgeName = (roomObj && roomObj.label) ? roomObj.label : roomId;
+            const fridgeName = getCurrentRoomLabel();
 
             const sortBy = document.getElementById('sort-select').value;
             const allKeys = Object.keys(inventory);
