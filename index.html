@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v60</title>
+    <title>Chladnička Kiosk v61</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -1002,7 +1002,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v60</span>
+                        <span class="ver-badge">v61</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1019,12 +1019,14 @@
                     <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
                 </div>
                 <select id="sort-select" class="sort-select" onchange="renderInventory()">
-                    <option value="exp-asc">Spotreba: Najskôr</option>
-                    <option value="exp-desc">Spotreba: Najdlhšia</option>
-                    <option value="change-asc">Zmena: Najstaršia</option>
-                    <option value="change-desc">Zmena: Najnovšia</option>
-                    <option value="alpha-asc">Abecedne: Vzostupne</option>
-                    <option value="alpha-desc">Abecedne: Zostupne</option>
+                    <option value="exp-asc">Spotreba ↑ (najskôr)</option>
+                    <option value="exp-desc">Spotreba ↓ (najdlhšia)</option>
+                    <option value="batch-desc">Šarža ↓ (#9 → #1)</option>
+                    <option value="batch-asc">Šarža ↑ (#1 → #9)</option>
+                    <option value="change-desc">Zmena ↓ (najnovšia)</option>
+                    <option value="change-asc">Zmena ↑ (najstaršia)</option>
+                    <option value="alpha-asc">Názov A → Z</option>
+                    <option value="alpha-desc">Názov Z → A</option>
                 </select>
             </div>
 
@@ -1047,7 +1049,7 @@
 
     <div class="modal" id="scanner-modal" style="z-index: 90;">
         <div class="modal-content" id="scanner-modal-content">
-            <div id="scanner-mode-header" class="scanner-mode-header">🔴 VÝBER – Odobrať</div>
+            <div id="scanner-mode-header" class="scanner-mode-header">🔴 VÝBER – Odobrať z chladničky</div>
 
             <div class="scanner-panel">
                 <div class="camera-block">
@@ -1129,7 +1131,7 @@
 
     <div class="modal" id="management-modal">
         <div class="modal-content">
-            <h3>⚙️ Správa a nastavenia</h3>
+            <h3>⚙️ SPRÁVA – Dáta a cloud</h3>
             <div class="form-block">
                 <button type="button" class="mgmt-btn" onclick="closeManagementModal(); openCloudModal();">
                     <span class="mgmt-btn-title">☁️ Cloud nastavenie</span>
@@ -2210,7 +2212,7 @@
             }
             if (headerEl) {
                 headerEl.className = 'scanner-mode-header' + (safeMode === 'IN' ? ' mode-in' : '');
-                headerEl.innerText = safeMode === 'IN' ? '🟢 NÁKUP – Vložiť' : '🔴 VÝBER – Odobrať';
+                headerEl.innerText = safeMode === 'IN' ? '🟢 NÁKUP – Vložiť do chladničky' : '🔴 VÝBER – Odobrať z chladničky';
             }
         }
 
@@ -2980,6 +2982,16 @@
                 if (nameCmp !== 0) return nameCmp;
                 return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
             }
+            if (sortBy === 'batch-desc') {
+                const diff = (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
+                if (diff !== 0) return diff;
+                return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+            }
+            if (sortBy === 'batch-asc') {
+                const diff = (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
+                if (diff !== 0) return diff;
+                return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
+            }
             if (sortBy === 'change-asc') {
                 const diff = (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
                 if (diff !== 0) return diff;
@@ -2999,7 +3011,7 @@
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
             if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
-            if (!itemA.expiry && !itemB.expiry) return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+            if (!itemA.expiry && !itemB.expiry) return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
             if (!itemA.expiry) return 1;
             if (!itemB.expiry) return -1;
             const expCmp = itemA.expiry.localeCompare(itemB.expiry);
