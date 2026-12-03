@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v58</title>
+    <title>Chladnička Kiosk v59</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -825,7 +825,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v58</span>
+                        <span class="ver-badge">v59</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                 </div>
@@ -840,8 +840,10 @@
                 <select id="sort-select" class="sort-select" onchange="renderInventory()">
                     <option value="exp-asc">Spotreba: Najskôr</option>
                     <option value="exp-desc">Spotreba: Najdlhšia</option>
-                    <option value="natural">Podľa zmeny</option>
-                    <option value="alpha">Abecedne (A-Z)</option>
+                    <option value="change-asc">Zmena: Najstaršia</option>
+                    <option value="change-desc">Zmena: Najnovšia</option>
+                    <option value="alpha-asc">Abecedne: Vzostupne</option>
+                    <option value="alpha-desc">Abecedne: Zostupne</option>
                 </select>
             </div>
 
@@ -865,7 +867,7 @@
 
                     <div class="status-box" id="status-box">
                         <div class="status-title">Pripravený</div>
-                        <div class="status-sub">Ťukni na ZAPNÚŤ KAMERU alebo pridaj položku</div>
+                        <div class="status-sub">Zapínam kameru alebo pridaj položku</div>
                     </div>
 
                     <div class="camera-controls-row">
@@ -922,8 +924,8 @@
 
     <div class="modal" id="batch-select-modal" style="z-index: 115;">
         <div class="modal-content" style="border: 3px solid var(--color-out);">
-            <h3 id="batch-select-title">🔴 Vyber šaržu na odobratie</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">V chladničke je viac balení. Ťuknutím odoberieš 1 ks:</p>
+            <h3 id="batch-select-title">🔴 Potvrdiť výber</h3>
+            <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Ťuknutím odoberieš 1 ks z chladničky:</p>
             <div class="batch-list" id="batch-select-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">❌ Zrušiť</button>
@@ -1544,6 +1546,59 @@
             return `${y}-${m}-${d}`;
         }
 
+        function formatShortDateSk(dateStrOrMs) {
+            if (dateStrOrMs === undefined || dateStrOrMs === null || dateStrOrMs === '') return '';
+            if (typeof dateStrOrMs === 'number') {
+                const dt = new Date(dateStrOrMs);
+                if (isNaN(dt.getTime())) return '';
+                return `${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()}`;
+            }
+            const str = String(dateStrOrMs).trim();
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+            if (m) {
+                return `${Number(m[3])}.${Number(m[2])}.${m[1]}`;
+            }
+            const dt = new Date(str);
+            if (isNaN(dt.getTime())) return str;
+            return `${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()}`;
+        }
+
+        function getAddedDateIso(item) {
+            if (!item) return '';
+            if (item.addedDate && String(item.addedDate).trim() !== '') {
+                return String(item.addedDate).trim();
+            }
+            if (item.updatedAt) {
+                const dt = new Date(item.updatedAt);
+                if (!isNaN(dt.getTime())) {
+                    return formatLocalDate(dt);
+                }
+            }
+            return '';
+        }
+
+        function getItemDateDisplay(item) {
+            if (!item) return { openedBadgeText: 'OTVORENÉ', dateBadgeHtml: '', exportText: '' };
+
+            const openedDateStr = item.opened && item.openedDate ? formatShortDateSk(item.openedDate) : '';
+            const addedIso = getAddedDateIso(item);
+            const addedDateStr = addedIso ? formatShortDateSk(addedIso) : '';
+
+            if (item.opened && openedDateStr) {
+                return {
+                    openedBadgeText: `OTVORENÉ (${openedDateStr})`,
+                    dateBadgeHtml: '',
+                    exportText: `Otvorené ${openedDateStr}`
+                };
+            }
+
+            return {
+                openedBadgeText: 'OTVORENÉ',
+                dateBadgeHtml: addedDateStr ? `<span>📥 ${escapeHtml(addedDateStr)}</span>` : '',
+                exportText: addedDateStr ? `Vložené ${addedDateStr}` : ''
+            };
+        }
+
         function calculateDateAfterDays(days) {
             const d = new Date();
             d.setHours(0, 0, 0, 0);
@@ -1635,6 +1690,13 @@
             unlockAudio();
             setMode(mode || currentMode);
             document.getElementById('scanner-modal').style.display = 'flex';
+            if (!isCameraRunning) {
+                if (cameras.length > 0) {
+                    startSelectedCamera();
+                } else {
+                    initCameras();
+                }
+            }
         }
 
         async function closeScannerModal() {
@@ -1836,16 +1898,23 @@
         function openBatchSelectModal(batchKeys, titleName) {
             const sortedKeys = sortBatchesForConsumption(batchKeys);
             const titleEl = document.getElementById('batch-select-title');
+            const descEl = document.getElementById('batch-select-desc');
             const listEl = document.getElementById('batch-select-list');
 
-            titleEl.innerText = `🔴 Vyber šaržu: ${titleName}`;
+            titleEl.innerText = `🔴 Potvrdiť výber: ${titleName}`;
+            if (descEl) {
+                descEl.innerText = sortedKeys.length > 1
+                    ? 'V chladničke je viac balení. Ťuknutím odoberieš 1 ks:'
+                    : 'Ťuknutím odoberieš 1 ks z chladničky:';
+            }
             listEl.innerHTML = '';
 
             sortedKeys.forEach((key, idx) => {
                 const item = inventory[key];
                 if (!item) return;
                 const qty = Number(item.qty) || 0;
-                const isRec = idx === 0;
+                const isRec = idx === 0 && sortedKeys.length > 1;
+                const dateInfo = getItemDateDisplay(item);
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -1862,9 +1931,10 @@
                         <div class="batch-btn-meta">
                             ${isRec ? '<span class="badge badge-rec">⭐ ODPORÚČANÁ</span>' : ''}
                             ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
-                            ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
-                            ${expBadge}
+                            ${item.opened ? `<span class="badge badge-open">${escapeHtml(dateInfo.openedBadgeText)}</span>` : ''}
                             ${getAfterOpenBadgeHtml(item)}
+                            ${expBadge}
+                            ${dateInfo.dateBadgeHtml}
                         </div>
                     </div>
                     <div class="batch-btn-qty">${qty} ks</div>
@@ -1874,7 +1944,7 @@
             });
 
             document.getElementById('batch-select-modal').style.display = 'flex';
-            updateStatus('🔴 Viac šarží v chladničke', 'Vyber šaržu na odobratie');
+            updateStatus('🔴 Potvrdiť výber', 'Ťuknutím odoberieš 1 ks z chladničky');
         }
 
         function closeBatchSelectModal() {
@@ -1884,7 +1954,7 @@
 
         function selectBatchForOut(batchKey) {
             closeBatchSelectModal();
-            deductFromBatch(batchKey, 1, false);
+            deductFromBatch(batchKey, 1, true);
         }
 
         function deductFromBatch(batchKey, qtyDelta = 1, applyScanPrefill = true) {
@@ -1899,6 +1969,7 @@
 
             const scanPrefill = applyScanPrefill ? getScanPrefillValues() : { exp: '', afterOpenDays: null, opened: false };
             const currentQty = Number(item.qty) || 0;
+            const wasOpened = !!item.opened;
 
             playBeep('OUT');
 
@@ -1913,8 +1984,12 @@
             item.qty = Math.max(0, currentQty - qtyDelta);
             if (item.qty === 0) {
                 item.opened = false;
+                delete item.openedDate;
             } else if (scanPrefill.opened) {
                 item.opened = true;
+                if (!wasOpened) {
+                    item.openedDate = formatLocalDate(new Date());
+                }
             }
 
             item.updatedAt = Date.now();
@@ -1951,8 +2026,9 @@
             const assignedNum = allocateNextItemNumber();
             const batchKey = createBatchKey(assignedNum, cleanEan);
             const finalName = (name && String(name).trim()) ? String(name).trim() : `Produkt (${cleanEan})`;
+            const todayIso = formatLocalDate(new Date());
 
-            inventory[batchKey] = {
+            const newRecord = {
                 ean: cleanEan,
                 itemNumber: assignedNum,
                 name: finalName,
@@ -1960,9 +2036,16 @@
                 opened: !!isOpened,
                 expiry: exp || '',
                 afterOpenDays: parseAfterOpenDays(afterOpenDays),
+                addedDate: todayIso,
                 updatedAt: Date.now(),
                 updatedTime: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })
             };
+
+            if (isOpened) {
+                newRecord.openedDate = todayIso;
+            }
+
+            inventory[batchKey] = newRecord;
 
             if (!isPlaceholderName(finalName, cleanEan)) {
                 saveToCatalog(cleanEan, finalName);
@@ -2046,11 +2129,6 @@
                 document.body.classList.add('flash-error');
                 setTimeout(() => document.body.classList.remove('flash-error'), 400);
                 updateStatus('⛔ Položka má 0 ks!', 'Prepni na zelený NÁKUP pre vklad dnu', true);
-                return;
-            }
-
-            if (activeMatches.length === 1) {
-                deductFromBatch(activeMatches[0], Math.max(1, parseInt(customQty, 10) || 1), true);
                 return;
             }
 
@@ -2460,11 +2538,6 @@
                 return;
             }
 
-            if (matches.length === 1) {
-                deductFromBatch(matches[0], 1, true);
-                return;
-            }
-
             playBeep('OUT');
             const allSameName = matches.every(k => (inventory[k].name || '').trim().toLowerCase() === (inventory[matches[0]].name || '').trim().toLowerCase());
             const modalTitle = allSameName ? inventory[matches[0]].name : `Výsledky pre "${val}"`;
@@ -2477,10 +2550,11 @@
             }
             syncInventoryToCatalog();
             inventory = {};
+            nextItemNumber = 1;
             saveAndRender();
             const bar = document.getElementById('last-scanned-bar');
             if (bar) bar.style.display = 'none';
-            updateStatus('🧹 Chladnička vyprázdnená', 'Katalóg názvov zostal zachovaný', true);
+            updateStatus('🧹 Chladnička vyprázdnená', 'Poradové číslo resetované na #1, katalóg zachovaný', true);
         }
 
         function updateStatus(title, sub, autoReset = false) {
@@ -2547,22 +2621,36 @@
             const itemA = inventory[a];
             const itemB = inventory[b];
 
-            if (sortBy === 'alpha') {
+            if (sortBy === 'alpha-asc' || sortBy === 'alpha') {
                 const nameCmp = (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
                 if (nameCmp !== 0) return nameCmp;
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
-            if (sortBy === 'natural') {
-                return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
+            if (sortBy === 'alpha-desc') {
+                const nameCmp = (itemB.name || '').localeCompare(itemA.name || '', 'sk', { sensitivity: 'base' });
+                if (nameCmp !== 0) return nameCmp;
+                return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
+            }
+            if (sortBy === 'change-asc') {
+                const diff = (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
+                if (diff !== 0) return diff;
+                return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
+            }
+            if (sortBy === 'change-desc' || sortBy === 'natural') {
+                const diff = (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+                if (diff !== 0) return diff;
+                return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
             }
             if (sortBy === 'exp-desc') {
-                if (!itemA.expiry && !itemB.expiry) return 0;
+                if (!itemA.expiry && !itemB.expiry) return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
                 if (!itemA.expiry) return 1;
                 if (!itemB.expiry) return -1;
-                return itemB.expiry.localeCompare(itemA.expiry);
+                const expCmp = itemB.expiry.localeCompare(itemA.expiry);
+                if (expCmp !== 0) return expCmp;
+                return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
             if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
-            if (!itemA.expiry && !itemB.expiry) return (itemB.updatedAt || 0) - (itemA.updatedAt || 0);
+            if (!itemA.expiry && !itemB.expiry) return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
             if (!itemA.expiry) return 1;
             if (!itemB.expiry) return -1;
             const expCmp = itemA.expiry.localeCompare(itemB.expiry);
@@ -2611,6 +2699,7 @@
                 const item = inventory[code];
                 const qty = Number(item.qty) || 0;
                 const expState = getExpiryState(item.expiry);
+                const dateInfo = getItemDateDisplay(item);
 
                 const div = document.createElement('div');
                 div.dataset.code = code;
@@ -2621,10 +2710,10 @@
                         <div class="item-name">${escapeHtml(item.name)}</div>
                         <div class="item-meta">
                             ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
-                            ${item.opened ? '<span class="badge badge-open">OTVORENÉ</span>' : ''}
+                            ${item.opened ? `<span class="badge badge-open">${escapeHtml(dateInfo.openedBadgeText)}</span>` : ''}
                             ${getAfterOpenBadgeHtml(item)}
                             ${getExpiryBadgeHtml(item.expiry)}
-                            <span>${escapeHtml(item.updatedTime || '')}</span>
+                            ${dateInfo.dateBadgeHtml}
                         </div>
                     </div>
                     <div class="item-controls">
@@ -2681,6 +2770,7 @@
                 const qty = Number(item.qty) || 0;
                 const expText = formatExpiryText(item.expiry);
                 const stateText = item.opened ? 'OTVORENÉ' : 'zatvorené';
+                const dateInfo = getItemDateDisplay(item);
                 const days = getStoredAfterOpenDays(item);
                 const afterOpenVal = days !== '' ? days : '';
                 const eanText = getItemEan(code, item);
@@ -2690,6 +2780,7 @@
                     qty,
                     csvCell(expText),
                     csvCell(stateText),
+                    csvCell(dateInfo.exportText),
                     csvCell(afterOpenVal),
                     csvCell(eanText)
                 ].join(';');
@@ -2706,6 +2797,7 @@
                     csvCell('Počet (ks)'),
                     csvCell('Spotreba'),
                     csvCell('Stav'),
+                    csvCell('Vložené / Otvorené'),
                     csvCell('Po otvorení (dni)'),
                     csvCell('EAN kód')
                 ].join(';')
@@ -2719,7 +2811,7 @@
 
             const renderHtmlRows = (keys) => {
                 if (!keys.length) {
-                    return `<tr><td colspan="6" class="empty-msg">Žiadne položky</td></tr>`;
+                    return `<tr><td colspan="7" class="empty-msg">Žiadne položky</td></tr>`;
                 }
                 return keys.map(code => {
                     const item = inventory[code];
@@ -2732,6 +2824,7 @@
                     const isExpired = expState === 'expired';
                     const isOpened = !!item.opened;
                     const days = getStoredAfterOpenDays(item);
+                    const dateInfo = getItemDateDisplay(item);
 
                     let stateLabel = isOpened ? 'OTVORENÉ' : 'Zatvorené';
                     if (days !== '') {
@@ -2749,6 +2842,7 @@
                         <td class="num-col">${escapeHtml(String(qty))} ks</td>
                         <td${expClass}>${escapeHtml(expText || '—')}</td>
                         <td>${escapeHtml(stateLabel)}</td>
+                        <td class="num-col">${escapeHtml(dateInfo.exportText || '—')}</td>
                         <td class="ean-col">${escapeHtml(eanText)}</td>
                     </tr>`;
                 }).join('');
@@ -2766,6 +2860,7 @@
                                 <th>Počet</th>
                                 <th>Spotreba</th>
                                 <th>Stav</th>
+                                <th>Vložené / Otvorené</th>
                                 <th>EAN kód</th>
                             </tr>
                         </thead>
@@ -2932,6 +3027,7 @@
                         <th>Počet</th>
                         <th>Spotreba</th>
                         <th>Stav</th>
+                        <th>Vložené / Otvorené</th>
                         <th>EAN kód</th>
                     </tr>
                 </thead>
@@ -3246,25 +3342,38 @@
 
         function saveEditModal() {
             if (!editingKey || !inventory[editingKey]) return;
+            const item = inventory[editingKey];
+            const wasOpened = !!item.opened;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
             const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
             const newExp = document.getElementById('edit-exp-input').value;
             const isOpened = document.getElementById('edit-opened-check').checked;
-            const itemEan = getItemEan(editingKey, inventory[editingKey]);
+            const itemEan = getItemEan(editingKey, item);
 
             if (newName) {
-                inventory[editingKey].name = newName;
+                item.name = newName;
                 if (saveToCatalog(itemEan, newName)) {
                     saveCatalogLocal();
                 }
             }
-            inventory[editingKey].qty = newQty;
-            inventory[editingKey].afterOpenDays = afterOpenDays;
-            delete inventory[editingKey].afterOpenNote;
-            inventory[editingKey].expiry = newExp;
-            inventory[editingKey].opened = newQty > 0 ? isOpened : false;
-            inventory[editingKey].updatedAt = Date.now();
+            item.qty = newQty;
+            item.afterOpenDays = afterOpenDays;
+            delete item.afterOpenNote;
+            item.expiry = newExp;
+
+            const finalOpened = newQty > 0 ? isOpened : false;
+            item.opened = finalOpened;
+            if (finalOpened) {
+                if (!wasOpened) {
+                    item.openedDate = formatLocalDate(new Date());
+                }
+            } else {
+                delete item.openedDate;
+            }
+
+            item.updatedAt = Date.now();
+            item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
             saveAndRender();
             closeEditModal();
