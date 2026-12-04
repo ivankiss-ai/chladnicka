@@ -1,53 +1,4 @@
 <!DOCTYPE html>
-<!--
-====================================================================
-CHLADNIČKA KIOSK v67 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
-====================================================================
-
-PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
-1. Poradiť sa o nápadoch: najprv prediskutovať nový nápad, UX a prípadné riziká.
-2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
-3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
-
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v67:
-1. Kiosk režimy (horná lišta):
-   - 🔴 VÝBER: otvorí skener (#scanner-modal) na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby (otvorené a najskoršia spotreba prvé) a potvrdením odobratia (-1 ks), vrátane vyhľadávania podľa názvu / #čísla šarže.
-   - 🟢 NÁKUP: otvorí priamo zjednotenú obrazovku nákupu (#buy-modal) s jednou kamerou pre vkladanie novej šarže s automatickým poradovým číslom (#1, #2...), vrátane položiek bez EAN kódu.
-   - ⚙️ SPRÁVA: prístup ku cloudu, reportu, zálohám, čisteniu dát a kopírovaniu AI promptu.
-2. Zjednotená obrazovka NÁKUP (#buy-modal) s jednou kamerou a 3 akčnými tlačidlami:
-   - Jedna zdieľaná kamera (html5-qrcode + natívny BarcodeDetector turbo dekodér) s ovládaním Zapnúť/Vypnúť a Predná/Zadná (zrkadlenie prednej kamery, auto-vypnutie po 120 s nečinnosti a pri skrytí karty).
-   - 3 akčné tlačidlá priamo pod kamerou:
-     * 📊 KÓD: aktivuje/obnoví živé čítanie čiarového alebo 2D kódu (pulzujúca laserová čiara). Po načítaní kódu sa automatické čítanie pozastaví, pričom kamera ostáva bežať pre prípadné AI odfotenie názvu alebo spotreby.
-     * 🤖 NÁZOV: AI čítanie obchodného názvu produktu/lieku z aktuálneho snímku kamery cez Gemini API (gemini-3.5-flash-lite); kamera po prečítaní ostáva zapnutá.
-     * 📅 SPOTREBA: AI čítanie dátumu spotreby z aktuálneho snímku kamery cez Gemini API (gemini-3.5-flash-lite) s doplnením posledného dňa mesiaca pri tvare MM/RRRR; kamera po prečítaní ostáva zapnutá.
-   - 3 vstupné riadky pod tlačidlami:
-     * KÓD (EAN / GTIN): manuálne zadanie alebo naskenovanie + kompaktný indikátor zdrojov (🔍 Zdroje) otvárajúci #sources-modal s paralelným vyhľadávaním (Katalóg/Inventár, OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) a opakovaním neúspešných zdrojov.
-     * NÁZOV: automaticky doplnený z katalógu/databáz, ak sa nájde; ak sa nenájde, ostáva prázdne (fallback názov až pri finálnom uložení). Pri ponechaní prázdneho poľa KÓD sa vytvorí interný kód BEZ-EAN-...
-     * SPOTREBA A DETAILY: dátum spotreby, počet kusov, počet dní „Po otvorení“ a stav otvorenia.
-   - Kontinuálne skenovanie: po kliknutí na „✅ Vložiť do chladničky“ sa šarža uloží, polia sa vynulujú, okno ostáva otvorené, kamera beží ďalej a automaticky sa aktivuje skenovanie 📊 KÓD.
-3. Skener kódov pre výber (#scanner-modal) a GS1 DataMatrix:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E a 2D GS1 DataMatrix kódov.
-   - Automatické parsovanie dátumu exspirácie (AI 17YYMMDD) a GTIN (AI 01) z 2D kódov liekov (pri 2D kóde bez GTIN vyplní iba spotrebu a pole KÓD ostane prázdne).
-4. Trvanlivosť, otvorenie a upozornenia:
-   - Sledovanie dátumu spotreby, počtu dní „Po otvorení“, automatický prepočet spotreby po otvorení, evidencia dátumu otvorenia a dátumu vloženia (📥).
-   - Kompaktné zobrazovanie dátumov DD.MM.RR na hlavnej obrazovke a v modáloch (plný formát DD.MM.RRRR v exportoch).
-   - Tlačidlo 🔔 Zostava na spotrebu (#alerts-modal) rozdelené na sekcie: Po záruke, Končí dnes alebo do 3 dní, Otvorené balenia – s rýchlym odobratím (-1 ks) a úpravou (#edit-modal s vlastnou AI kamerou pre dátum spotreby).
-5. Zoznam zásob, filtre a viac chladničiek:
-   - Vyhľadávanie podľa názvu, EAN, čísla šarže alebo poznámky po otvorení.
-   - Triedenie podľa spotreby, čísla šarže, poslednej zmeny a abecedy + prepínač skrytia/zobrazenia minutých položiek (0 ks).
-   - Prepínač viacerých chladničiek / miestností (#fridge-switcher) s oddeleným ukladaním v localStorage.
-6. Cloud a správa dát:
-   - Synchronizácia s Firebase Realtime Database (URL, kód domácnosti, voliteľný secret kľúč, zdieľanie Gemini API kľúča).
-   - Stav chladničky v novej karte s tlačou do PDF a stiahnutím pre Excel (.csv s oddelovačom ; a rokom DD.MM.RRRR).
-   - Export/import JSON zálohy, vymazanie minutých (0 ks), vyprázdnenie chladničky (so zachovaním katalógu), čistenie katalógu a kopírovanie štartovacieho AI promptu.
-
-BUDÚCE NÁPADY NA VYLEPŠENIE:
-- Automatický nákupný zoznam generovaný z minutých položiek (0 ks) alebo položiek pod minimálnym počtom kusov.
-- História spotreby a jednoduchý prehľad spotrebovaných vs. vyhodených potravín.
-- Rýchle šablóny pre často kupované položky bez EAN (ovocie, pečivo, domáce jedlá).
-- Zdieľanie cloudovej konfigurácie medzi zariadeniami pomocou QR kódu.
-====================================================================
--->
 <html lang="sk">
 <head>
     <meta charset="UTF-8">
@@ -199,18 +150,12 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             align-items: center;
         }
 
-        #buy-modal .camera-wrapper {
-            height: 128px;
-        }
-
-        #reader,
-        #buy-reader {
+        #reader {
             width: 100%;
             height: 100%;
         }
 
-        #reader video,
-        #buy-reader video {
+        #reader video {
             width: 100% !important;
             height: 100% !important;
             object-fit: cover !important;
@@ -218,7 +163,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         #reader video.mirrored,
-        #buy-reader video.mirrored {
+        .ocr-video-wrap video.mirrored {
             transform: scaleX(-1);
         }
 
@@ -234,23 +179,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             z-index: 5;
         }
 
-        .laser-line.buy-active {
-            background: rgba(34, 197, 94, 0.95);
-            box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.7);
-            animation: laserPulse 1.2s ease-in-out infinite;
-        }
-
-        .laser-line.paused {
-            display: none;
-        }
-
-        @keyframes laserPulse {
-            0%, 100% { opacity: 0.55; transform: scaleY(1); }
-            50% { opacity: 1; transform: scaleY(1.6); }
-        }
-
-        #start-cam-overlay,
-        #buy-start-cam-overlay {
+        #start-cam-overlay {
             position: absolute;
             inset: 0;
             background: rgba(0, 0, 0, 0.85);
@@ -279,7 +208,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             padding: 6px 8px;
             border-radius: 8px;
             text-align: center;
-            min-height: 40px;
+            min-height: 44px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -287,150 +216,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         .status-title { font-weight: bold; font-size: 0.84rem; word-break: break-word; }
         .status-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; word-break: break-word; }
-
-        .buy-cam-status {
-            background: #121214;
-            padding: 5px 8px;
-            border-radius: 7px;
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-align: center;
-            min-height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            word-break: break-word;
-        }
-
-        .buy-3-actions {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-
-        .buy-act-btn {
-            border: 2px solid transparent;
-            border-radius: 9px;
-            padding: 9px 4px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            text-align: center;
-            line-height: 1.15;
-            transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .buy-act-btn:active {
-            transform: scale(0.97);
-        }
-
-        .buy-act-btn.code-btn {
-            background: #18221c;
-            border-color: #3f3f46;
-            color: #d4d4d8;
-        }
-
-        .buy-act-btn.code-btn.scanning-active {
-            background: var(--color-in);
-            border-color: #86efac;
-            color: #000000;
-            box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
-        }
-
-        .buy-act-btn.name-btn {
-            background: #1d4ed8;
-            border-color: #3b82f6;
-            color: #ffffff;
-        }
-
-        .buy-act-btn.exp-btn {
-            background: #c2410c;
-            border-color: #f97316;
-            color: #ffffff;
-        }
-
-        .buy-code-row {
-            display: flex;
-            gap: 5px;
-            align-items: stretch;
-        }
-
-        .buy-code-row input {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .buy-code-ok-btn {
-            background: #3f3f46;
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 0 10px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .buy-sources-pill {
-            background: #121214;
-            color: #d4d4d8;
-            border: 1px solid #3f3f46;
-            border-radius: 8px;
-            padding: 0 9px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-            flex-shrink: 0;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .buy-sources-pill:hover {
-            border-color: #71717a;
-            background: #18181b;
-        }
-
-        .buy-sources-pill.has-found {
-            border-color: rgba(34, 197, 94, 0.65);
-            color: #86efac;
-        }
-
-        .buy-details-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 0.72fr 0.85fr auto;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .buy-details-grid label {
-            margin-bottom: 0;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .buy-details-grid input[type="date"],
-        .buy-details-grid input[type="number"] {
-            min-width: 0;
-            padding: 8px 6px;
-            font-size: 0.88rem;
-        }
-
-        .buy-details-grid input[type="checkbox"] {
-            width: 22px;
-            height: 22px;
-            justify-self: center;
-        }
 
         .manual-input { display: flex; gap: 5px; }
         .manual-input input {
@@ -751,7 +536,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             justify-content: center;
             align-items: center;
             z-index: 100;
-            padding: 12px;
+            padding: 15px;
         }
 
         .modal-content {
@@ -760,7 +545,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             border-radius: 16px;
             width: 100%;
             max-width: 460px;
-            max-height: 94dvh;
+            max-height: 92dvh;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -774,10 +559,13 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             gap: 8px;
         }
 
+        #scanner-modal .modal-content.mode-in {
+            border-color: var(--color-in);
+        }
+
         #buy-modal .modal-content {
-            border: 4px solid var(--color-in);
-            padding: 12px;
-            gap: 7px;
+            padding: 14px;
+            gap: 8px;
         }
 
         .alerts-sections-wrap {
@@ -924,8 +712,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         #buy-modal .form-block {
-            padding: 7px 8px;
-            gap: 5px;
+            padding: 8px;
+            gap: 6px;
         }
 
         .mgmt-btn {
@@ -978,13 +766,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         .modal-content label {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            margin-bottom: -4px;
-        }
-
-        #buy-modal label {
-            margin-bottom: 0;
+            margin-bottom: -6px;
         }
 
         .spotreba-grid {
@@ -1014,8 +798,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         .modal-content input[type="date"],
         .modal-content input[type="url"],
         .modal-content input[type="password"] {
-            padding: 9px 10px;
-            font-size: 0.92rem;
+            padding: 10px;
+            font-size: 0.95rem;
             border-radius: 8px;
             border: 1px solid #444;
             background: #121214;
@@ -1041,17 +825,12 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             background: #000;
             border-radius: 8px;
             overflow: hidden;
-            display: block;
         }
 
         .ocr-video-wrap video {
             width: 100%;
             height: 100%;
             object-fit: cover;
-        }
-
-        .ocr-video-wrap video.mirrored {
-            transform: scaleX(-1);
         }
 
         .ocr-guide {
@@ -1067,7 +846,32 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             pointer-events: none;
         }
 
-        .modal-actions { display: flex; gap: 8px; margin-top: 2px; }
+        .ocr-action-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 9px 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .ocr-action-btn.name-btn {
+            background: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .ocr-action-btn.date-btn {
+            background: var(--color-in);
+            color: #000000;
+        }
+
+        .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
         .modal-actions button {
             flex: 1;
             padding: 11px;
@@ -1083,9 +887,25 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             border: 1px solid #3f3f46;
             border-left: 4px solid var(--color-in);
             border-radius: 8px;
-            padding: 7px 9px;
-            font-size: 0.78rem;
+            padding: 8px 10px;
+            font-size: 0.84rem;
             line-height: 1.35;
+        }
+
+        .buy-db-status {
+            font-size: 0.78rem;
+            color: #d4d4d8;
+            background: #121214;
+            border: 1px solid #3f3f46;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .buy-db-status:hover {
+            border-color: #52525b;
+            background: #18181b;
         }
 
         .toast-banner {
@@ -1257,7 +1077,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             <span class="mode-title">🔴 VÝBER</span>
             <span class="sub">Odobrať<br>z chladničky</span>
         </button>
-        <button id="btn-in" class="mode-btn" onclick="openBuyModal()">
+        <button id="btn-in" class="mode-btn" onclick="openScannerModal('IN')">
             <span class="mode-title">🟢 NÁKUP</span>
             <span class="sub">Vložiť<br>do chladničky</span>
         </button>
@@ -1337,7 +1157,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
                     <div class="status-box" id="status-box">
                         <div class="status-title">Pripravený</div>
-                        <div class="status-sub">Zapínam kameru alebo vyhľadaj položku</div>
+                        <div class="status-sub">Zapínam kameru alebo pridaj položku</div>
                     </div>
 
                     <div class="camera-controls-row">
@@ -1357,7 +1177,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-no-ean" placeholder="Názov alebo #číslo šarže..." onkeydown="if(event.key==='Enter') manualNoEan()">
+                    <input type="text" id="manual-no-ean" placeholder="Názov ..." onkeydown="if(event.key==='Enter') manualNoEan()">
                     <button type="button" onclick="manualNoEan()">OK</button>
                 </div>
             </div>
@@ -1424,63 +1244,55 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         </div>
     </div>
 
-    <div class="modal" id="buy-modal" style="z-index: 90;">
+    <div class="modal" id="buy-modal">
         <div class="modal-content">
-            <div class="scanner-mode-header mode-in" style="padding:7px 10px; font-size:0.9rem;">🟢 NÁKUP – Vložiť do chladničky</div>
+            <h3>🟢 Potvrdenie nákupu</h3>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px;">EAN: <span id="buy-ean-label">—</span></div>
 
-            <div class="camera-block" style="padding:7px; gap:5px;">
-                <div class="camera-wrapper">
-                    <div id="buy-reader"></div>
-                    <div id="buy-laser-line" class="laser-line buy-active"></div>
-                    <div id="buy-start-cam-overlay">
-                        <button type="button" class="big-start-btn" onclick="startBuyCamera(true)">📷 ZAPNÚŤ KAMERU</button>
-                    </div>
-                </div>
-                <div class="camera-controls-row">
-                    <button type="button" id="buy-btn-toggle-cam" class="tool-btn start-cam-btn" onclick="toggleBuyCamera()">📷 Zapnúť kameru</button>
-                    <button type="button" class="tool-btn" onclick="switchBuyCamera()">🔄 Predná / Zadná</button>
-                </div>
-                <div id="buy-cam-status" class="buy-cam-status">Spúšťam kameru a skenovanie kódu...</div>
-            </div>
-
-            <div class="buy-3-actions">
-                <button type="button" id="btn-buy-scan-code" class="buy-act-btn code-btn scanning-active" onclick="activateBuyCodeScan()">📊 KÓD</button>
-                <button type="button" id="btn-buy-ai-name" class="buy-act-btn name-btn" onclick="captureBuyNameWithAi()">🤖 NÁZOV</button>
-                <button type="button" id="btn-buy-ai-exp" class="buy-act-btn exp-btn" onclick="captureBuyExpiryWithAi()">📅 SPOTREBA</button>
-            </div>
-
-            <div class="form-block">
-                <label for="buy-code-input">KÓD (EAN / GTIN – nechaj prázdne pre položku bez EAN)</label>
-                <div class="buy-code-row">
-                    <input type="text" id="buy-code-input" placeholder="Naskenuj alebo zadaj kód..." inputmode="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); onBuyCodeManualSubmit();}" onchange="onBuyCodeManualSubmit()">
-                    <button type="button" class="buy-code-ok-btn" onclick="onBuyCodeManualSubmit()" title="Vyhľadať kód">OK</button>
-                    <button type="button" id="buy-db-status" class="buy-sources-pill" onclick="openSourcesModal()">🔍 Zdroje</button>
+            <div style="display:grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: stretch;">
+                <div class="buy-status-banner" id="buy-current-status"></div>
+                <div class="form-block" style="padding: 6px 8px; gap: 4px; justify-content: center;">
+                    <label style="margin-bottom:0;">Počet kusov</label>
+                    <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric" style="padding: 7px 8px; font-weight: 800; text-align: center;">
                 </div>
             </div>
 
             <div class="form-block">
-                <label for="buy-name-input">NÁZOV produktu</label>
-                <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo použi 🤖 NÁZOV..." oninput="onBuyNameManualInput()">
+                <label>Názov produktu (vyber zo zdrojov alebo uprav)</label>
+                <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo vyber nižšie..." oninput="onBuyNameManualInput()">
+                <div class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">⏳ Prehľadávam databázy...</div>
             </div>
 
             <div class="form-block">
-                <div class="buy-details-grid">
+                <div class="spotreba-grid">
                     <label for="buy-exp-input">Spotreba</label>
-                    <label for="buy-qty-input">Počet ks</label>
-                    <label for="buy-after-open-input">Po otv. (dni)</label>
-                    <label for="buy-opened-check">Otv.</label>
+                    <label for="buy-after-open-input">Po otvorení (dni)</label>
+                    <label for="buy-opened-check">Otvorené</label>
                     <input type="date" id="buy-exp-input">
-                    <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric" style="font-weight:800; text-align:center;">
                     <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
                     <input type="checkbox" id="buy-opened-check">
                 </div>
+
+                <div class="ocr-box">
+                    <div class="ocr-video-wrap" id="buy-ocr-video-wrap">
+                        <video id="buy-ocr-video" autoplay playsinline></video>
+                        <div class="ocr-guide"></div>
+                    </div>
+                    <div id="buy-ocr-actions" class="camera-controls-row" style="display:none;">
+                        <button type="button" id="buy-btn-capture-name" class="ocr-action-btn name-btn" onclick="readProductNameWithAi()">🤖 Odfotiť NÁZOV</button>
+                        <button type="button" id="buy-btn-capture-ocr" class="ocr-action-btn date-btn" onclick="captureAndReadDate('buy')">📅 Odfotiť SPOTREBU</button>
+                    </div>
+                    <div class="camera-controls-row">
+                        <button type="button" id="buy-btn-toggle-ocr" class="tool-btn start-cam-btn" onclick="toggleOcrCamera('buy')">📷 Zapnúť kameru</button>
+                        <button type="button" class="tool-btn" onclick="toggleOcrCameraSide()">🔄 Predná / Zadná</button>
+                    </div>
+                    <div id="buy-ocr-status" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+                </div>
             </div>
 
-            <div class="buy-status-banner" id="buy-current-status"></div>
-
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; flex:0.85;" onclick="closeBuyModal()">✖ Zavrieť</button>
-                <button type="button" style="background:var(--color-in); color:#000; flex:1.5;" onclick="confirmPurchaseModal()">✅ Vložiť do chladničky</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()">❌ Zrušiť</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Vložiť do chladničky</button>
             </div>
         </div>
     </div>
@@ -1491,6 +1303,39 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             <div class="name-suggestions" id="buy-suggestions-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeSourcesModal()">Zavrieť</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="no-ean-modal">
+        <div class="modal-content">
+            <h3>🍎 Vložiť položku bez EAN</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Vytvorí sa nová šarža a vloží sa do chladničky.</p>
+
+            <div class="form-block">
+                <label>Názov produktu</label>
+                <input type="text" id="no-ean-name-input" placeholder="Napr. Jablká, Chlieb, Nedeľný vývar...">
+            </div>
+
+            <div class="form-block">
+                <label>Počet kusov na vloženie</label>
+                <input type="number" id="no-ean-qty-input" min="1" value="1" inputmode="numeric">
+            </div>
+
+            <div class="form-block">
+                <div class="spotreba-grid">
+                    <label for="no-ean-exp-input">Spotreba</label>
+                    <label for="no-ean-after-open-input">Po otvorení (dni)</label>
+                    <label for="no-ean-opened-check">Otvorené</label>
+                    <input type="date" id="no-ean-exp-input">
+                    <input type="number" id="no-ean-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('no-ean')">
+                    <input type="checkbox" id="no-ean-opened-check">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeNoEanModal()">Zrušiť</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="submitNoEanModal()">Vložiť do chladničky</button>
             </div>
         </div>
     </div>
@@ -1551,7 +1396,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             <input type="text" id="cloud-room-input" placeholder="Napr. ivan2026" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <label>Tajný kľúč databázy (Firebase Database Secret)</label>
             <input type="text" id="cloud-secret-input" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Voliteľné heslo / secret kľúč..." autocapitalize="none" autocorrect="off" spellcheck="false">
-            <label>Gemini API kľúč (pre čítanie dátumu a názvu z obalu)</label>
+            <label>Gemini API kľúč (pre čítanie dátumu z obalu)</label>
             <input type="text" id="cloud-gemini-key-input" placeholder="AIzaSy..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <div class="modal-actions">
                 <button style="background:#7f1d1d; color:white;" onclick="disconnectCloud()">Odpojiť</button>
@@ -1576,27 +1421,24 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 
 KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v67:
 1. Kiosk režimy (horná lišta):
-   - 🔴 VÝBER: otvorí skener (#scanner-modal) na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby (otvorené a najskoršia spotreba prvé) a potvrdením odobratia (-1 ks), vrátane vyhľadávania podľa názvu / #čísla šarže.
-   - 🟢 NÁKUP: otvorí priamo zjednotenú obrazovku nákupu (#buy-modal) s jednou kamerou pre vkladanie novej šarže s automatickým poradovým číslom (#1, #2...), vrátane položiek bez EAN kódu.
+   - 🔴 VÝBER: odoberanie produktov s výberom šarže zoradenej podľa priority spotreby (otvorené a najskoršia spotreba prvé) a potvrdením odobratia (-1 ks).
+   - 🟢 NÁKUP: vkladanie novej šarže s automatickým poradovým číslom (#1, #2...), možnosť zadania množstva, spotreby, dní po otvorení a stavu otvorenia.
    - ⚙️ SPRÁVA: prístup ku cloudu, reportu, zálohám, čisteniu dát a kopírovaniu AI promptu.
-2. Zjednotená obrazovka NÁKUP (#buy-modal) s jednou kamerou a 3 akčnými tlačidlami:
-   - Jedna zdieľaná kamera (html5-qrcode + natívny BarcodeDetector turbo dekodér) s ovládaním Zapnúť/Vypnúť a Predná/Zadná (zrkadlenie prednej kamery, auto-vypnutie po 120 s nečinnosti a pri skrytí karty).
-   - 3 akčné tlačidlá priamo pod kamerou:
-     * 📊 KÓD: aktivuje/obnoví živé čítanie čiarového alebo 2D kódu (pulzujúca laserová čiara). Po načítaní kódu sa automatické čítanie pozastaví, pričom kamera ostáva bežať pre prípadné AI odfotenie názvu alebo spotreby.
-     * 🤖 NÁZOV: AI čítanie obchodného názvu produktu/lieku z aktuálneho snímku kamery cez Gemini API (gemini-3.5-flash-lite); kamera po prečítaní ostáva zapnutá.
-     * 📅 SPOTREBA: AI čítanie dátumu spotreby z aktuálneho snímku kamery cez Gemini API (gemini-3.5-flash-lite) s doplnením posledného dňa mesiaca pri tvare MM/RRRR; kamera po prečítaní ostáva zapnutá.
-   - 3 vstupné riadky pod tlačidlami:
-     * KÓD (EAN / GTIN): manuálne zadanie alebo naskenovanie + kompaktný indikátor zdrojov (🔍 Zdroje) otvárajúci #sources-modal s paralelným vyhľadávaním (Katalóg/Inventár, OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) a opakovaním neúspešných zdrojov.
-     * NÁZOV: automaticky doplnený z katalógu/databáz, ak sa nájde; ak sa nenájde, ostáva prázdne (fallback názov až pri finálnom uložení). Pri ponechaní prázdneho poľa KÓD sa vytvorí interný kód BEZ-EAN-...
-     * SPOTREBA A DETAILY: dátum spotreby, počet kusov, počet dní „Po otvorení“ a stav otvorenia.
-   - Kontinuálne skenovanie: po kliknutí na „✅ Vložiť do chladničky“ sa šarža uloží, polia sa vynulujú, okno ostáva otvorené, kamera beží ďalej a automaticky sa aktivuje skenovanie 📊 KÓD.
-3. Skener kódov pre výber (#scanner-modal) a GS1 DataMatrix:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E a 2D GS1 DataMatrix kódov.
-   - Automatické parsovanie dátumu exspirácie (AI 17YYMMDD) a GTIN (AI 01) z 2D kódov liekov (pri 2D kóde bez GTIN vyplní iba spotrebu a pole KÓD ostane prázdne).
+2. Zjednodušený skener kódov (#scanner-modal) a manuálne zadávanie:
+   - Čistá obrazovka určená výhradne na čítanie EAN-13, EAN-8, UPC-A, UPC-E a 2D GS1 DataMatrix (html5-qrcode + natívny BarcodeDetector turbo dekodér) alebo manuálne zadanie EAN kódu / názvu.
+   - Automatické parsovanie dátumu exspirácie (AI 17YYMMDD) z 2D kódov liekov.
+   - Prepínanie predná/zadná kamera, automatické zrkadlenie prednej kamery, automatické vypnutie kamery po 120 s nečinnosti a pri skrytí karty.
+   - Vyhľadávanie podľa názvu / #čísla pri výbere a vkladanie položiek bez EAN (#no-ean-modal).
+3. Okno potvrdenia nákupu (#buy-modal) s jednotnou multifunkčnou kamerou:
+   - Paralelné vyhľadávanie názvu produktu v lokálnom katalógu/inventári a online databázach (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) s možnosťou opakovania neúspešných zdrojov.
+   - Jednotná spoločná kamera (.ocr-box s #buy-ocr-video) s dvoma akčnými tlačidlami vedľa seba počas behu kamery:
+     * 🤖 Odfotiť NÁZOV: AI čítanie obchodného názvu produktu/lieku priamo z obalu cez Gemini API (gemini-3.5-flash-lite).
+     * 📅 Odfotiť SPOTREBU: AI čítanie dátumu spotreby z obalu cez Gemini API (gemini-3.5-flash-lite) s automatickým doplnením posledného dňa mesiaca pri tvare MM/RRRR.
+   - Pri automatickom načítaní dátumu z 2D kódu lieku sa kamera šetriaco nespúšťa automaticky, ale používateľ ju môže kedykoľvek zapnúť pre AI odfotenie názvu.
 4. Trvanlivosť, otvorenie a upozornenia:
    - Sledovanie dátumu spotreby, počtu dní „Po otvorení“, automatický prepočet spotreby po otvorení, evidencia dátumu otvorenia a dátumu vloženia (📥).
    - Kompaktné zobrazovanie dátumov DD.MM.RR na hlavnej obrazovke a v modáloch (plný formát DD.MM.RRRR v exportoch).
-   - Tlačidlo 🔔 Zostava na spotrebu (#alerts-modal) rozdelené na sekcie: Po záruke, Končí dnes alebo do 3 dní, Otvorené balenia – s rýchlym odobratím (-1 ks) a úpravou (#edit-modal s vlastnou AI kamerou pre dátum spotreby).
+   - Tlačidlo 🔔 Zostava na spotrebu (#alerts-modal) rozdelené na sekcie: Po záruke, Končí dnes alebo do 3 dní, Otvorené balenia – s rýchlym odobratím (-1 ks) a úpravou.
 5. Zoznam zásob, filtre a viac chladničiek:
    - Vyhľadávanie podľa názvu, EAN, čísla šarže alebo poznámky po otvorení.
    - Triedenie podľa spotreby, čísla šarže, poslednej zmeny a abecedy + prepínač skrytia/zobrazenia minutých položiek (0 ks).
@@ -1621,7 +1463,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         let lastScannedCode = null;
         let lastScannedEan = null;
         let lastScanTime = 0;
-        let lastActionState = null;
         let highlightedCode = null;
         let highlightTimer = null;
         const SAME_CODE_COOLDOWN_MS = 4500;
@@ -1638,15 +1479,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         let turboInterval = null;
         let nativeDetector = null;
         let isTurboDetecting = false;
-
-        let buyHtml5QrCode = null;
-        let isBuyCameraRunning = false;
-        let isBuyFrontCamera = false;
-        let buyTurboInterval = null;
-        let isBuyTurboDetecting = false;
-        let buyScanActive = true;
-        let lastBuyScannedRaw = '';
-        let lastBuyScanTime = 0;
 
         let editingKey = null;
         let ocrStream = null;
@@ -1671,6 +1503,12 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             toastTimer = setTimeout(() => {
                 toast.style.display = 'none';
             }, durationMs);
+        }
+
+        function blurActiveElement() {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
         }
 
         async function copyAiStarterPrompt() {
@@ -1716,15 +1554,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         function resetCameraInactivityTimer() {
             clearTimeout(cameraInactivityTimer);
-            if (isCameraRunning || isBuyCameraRunning || ocrStream !== null) {
+            if (isCameraRunning || ocrStream !== null) {
                 cameraInactivityTimer = setTimeout(async () => {
                     if (isCameraRunning) {
                         await stopCamera(true);
                         updateStatus('⏹ Kamera vypnutá (nečinnosť)', 'Šetrí sa batéria tabletu');
-                    }
-                    if (isBuyCameraRunning) {
-                        await stopBuyCamera(true);
-                        updateBuyCamStatus('⏹ Kamera vypnutá (nečinnosť – šetrí sa batéria)');
                     }
                     if (ocrStream) {
                         await stopOcrCamera(false);
@@ -1872,11 +1706,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
             let nextNum = Math.max(Number(rawNextNum) || 1, maxAssigned + 1);
             const migratedInv = {};
-            let changed = false;
-
-            if (Number(rawNextNum) !== nextNum) {
-                changed = true;
-            }
+            let changed = Number(rawNextNum) !== nextNum;
 
             keys.forEach(k => {
                 const item = source[k];
@@ -2050,7 +1880,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
             lastScannedCode = null;
             lastScannedEan = null;
-            lastActionState = null;
             highlightedCode = null;
             clearTimeout(highlightTimer);
             const bar = document.getElementById('last-scanned-bar');
@@ -2061,9 +1890,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             renderFridgeSwitcher();
             renderInventory();
             const switchedRoom = getRoomsList().find(r => r.id === targetId);
-            const roomLabel = switchedRoom ? switchedRoom.label : targetId;
-            showToast(`🧊 Prepnuté: ${roomLabel}`);
-            updateStatus(`🧊 ${roomLabel}`, 'Prepnutá chladnička', true);
+            updateStatus(`🧊 ${switchedRoom ? switchedRoom.label : targetId}`, 'Prepnutá chladnička', true);
             startCloudSync();
         }
 
@@ -2073,14 +1900,12 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
             productCatalog = {};
             saveAndRender(false);
-            showToast('🗑 Katalóg tejto chladničky bol vymazaný');
             updateStatus('🗑 Katalóg tejto chladničky bol vymazaný', 'Naučené názvy produktov boli odstránené', true);
         }
 
         function clearEmptyItems() {
             const emptyKeys = Object.keys(inventory).filter(k => (Number(inventory[k]?.qty) || 0) <= 0);
             if (emptyKeys.length === 0) {
-                showToast('ℹ️ Žiadne nulové položky na vymazanie');
                 updateStatus('ℹ️ Žiadne nulové položky na vymazanie', 'V zozname nie sú žiadne minuté položky', true);
                 return;
             }
@@ -2092,7 +1917,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 delete inventory[k];
             });
             saveAndRender();
-            showToast(`🧹 Vymazané minuté položky (${emptyKeys.length})`);
             updateStatus(`🧹 Vymazané minuté položky (${emptyKeys.length})`, 'Aktívne položky aj katalóg ostali zachované', true);
         }
 
@@ -2138,8 +1962,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (dateStrOrMs === undefined || dateStrOrMs === null || dateStrOrMs === '') return '';
             if (typeof dateStrOrMs === 'number') {
                 const dt = new Date(dateStrOrMs);
-                if (isNaN(dt.getTime())) return '';
-                return formatDdMmRr(dt);
+                return isNaN(dt.getTime()) ? '' : formatDdMmRr(dt);
             }
             const str = String(dateStrOrMs).trim();
             const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
@@ -2147,16 +1970,14 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 return `${m[3]}.${m[2]}.${m[1].slice(-2)}`;
             }
             const dt = new Date(str);
-            if (isNaN(dt.getTime())) return str;
-            return formatDdMmRr(dt);
+            return isNaN(dt.getTime()) ? str : formatDdMmRr(dt);
         }
 
         function formatFullDateSk(dateStrOrMs) {
             if (dateStrOrMs === undefined || dateStrOrMs === null || dateStrOrMs === '') return '';
             if (typeof dateStrOrMs === 'number') {
                 const dt = new Date(dateStrOrMs);
-                if (isNaN(dt.getTime())) return '';
-                return formatDdMmRrrr(dt);
+                return isNaN(dt.getTime()) ? '' : formatDdMmRrrr(dt);
             }
             const str = String(dateStrOrMs).trim();
             const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
@@ -2164,8 +1985,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 return `${m[3]}.${m[2]}.${m[1]}`;
             }
             const dt = new Date(str);
-            if (isNaN(dt.getTime())) return str;
-            return formatDdMmRrrr(dt);
+            return isNaN(dt.getTime()) ? str : formatDdMmRrrr(dt);
         }
 
         function getAddedDateIso(item) {
@@ -2256,31 +2076,20 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         function isSubModalOpen() {
-            const alertsModal = document.getElementById('alerts-modal');
-            const buyModal = document.getElementById('buy-modal');
-            const sourcesModal = document.getElementById('sources-modal');
-            const batchModal = document.getElementById('batch-select-modal');
-            const editModal = document.getElementById('edit-modal');
-            const cloudModal = document.getElementById('cloud-modal');
-            const mgmtModal = document.getElementById('management-modal');
-            return (
-                (alertsModal && alertsModal.style.display === 'flex') ||
-                (buyModal && buyModal.style.display === 'flex') ||
-                (sourcesModal && sourcesModal.style.display === 'flex') ||
-                (batchModal && batchModal.style.display === 'flex') ||
-                (editModal && editModal.style.display === 'flex') ||
-                (cloudModal && cloudModal.style.display === 'flex') ||
-                (mgmtModal && mgmtModal.style.display === 'flex')
-            );
-        }
-
-        function isBuySubModalOpen() {
-            const sourcesModal = document.getElementById('sources-modal');
-            const cloudModal = document.getElementById('cloud-modal');
-            return (
-                (sourcesModal && sourcesModal.style.display === 'flex') ||
-                (cloudModal && cloudModal.style.display === 'flex')
-            );
+            const subModalIds = [
+                'alerts-modal',
+                'buy-modal',
+                'sources-modal',
+                'batch-select-modal',
+                'edit-modal',
+                'no-ean-modal',
+                'cloud-modal',
+                'management-modal'
+            ];
+            return subModalIds.some(id => {
+                const el = document.getElementById(id);
+                return el && el.style.display === 'flex';
+            });
         }
 
         function getAlertBuckets() {
@@ -2428,15 +2237,15 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 renderSection('🟡 Otvorené balenia', 'sec-opened', openedKeys);
         }
 
-        async function openScannerModal(mode = 'OUT') {
+        async function stopAllCameras(silent = true) {
+            resumeMainCameraAfterOcr = false;
+            await stopOcrCamera(false);
+            await stopCamera(silent);
+        }
+
+        function openScannerModal(mode) {
             unlockAudio();
-            if (mode === 'IN') {
-                await openBuyModal();
-                return;
-            }
-            await stopBuyCamera(true);
-            document.getElementById('buy-modal').style.display = 'none';
-            setMode('OUT');
+            setMode(mode || currentMode);
             document.getElementById('scanner-modal').style.display = 'flex';
             if (!isCameraRunning) {
                 if (cameras.length > 0) {
@@ -2448,12 +2257,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         async function closeScannerModal() {
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
-            resumeMainCameraAfterOcr = false;
-            await stopOcrCamera(false);
-            await stopCamera(true);
+            blurActiveElement();
+            await stopAllCameras(true);
             document.getElementById('scanner-modal').style.display = 'none';
         }
 
@@ -2488,27 +2293,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return `${year}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
         }
 
-        function parseScannedBarcode(rawText, isDataMatrix = false) {
-            const rawStr = String(rawText || '').trim().replace(/^\](?:d2|C1|Q3|E0)/i, '');
+        function parseScannedBarcode(rawText) {
+            const rawStr = String(rawText || '').trim().replace(/^\]d2/i, '');
             const cleanNoFnc1 = rawStr.replace(/\x1d/g, '');
-
-            const gs1ParenGtin = /^\(01\)(\d{14})(.*)$/.exec(cleanNoFnc1);
-            if (gs1ParenGtin) {
-                const gtin14 = gs1ParenGtin[1];
-                const ean = gtin14.startsWith('0') ? gtin14.slice(1) : gtin14;
-                const rest = gs1ParenGtin[2] || '';
-                let expiry = '';
-                const expParenMatch = /\(17\)(\d{6})/.exec(rest);
-                if (expParenMatch) {
-                    expiry = parseGs1Expiry6(expParenMatch[1]);
-                } else {
-                    const expMatch = /17(\d{6})/.exec(rest);
-                    if (expMatch) expiry = parseGs1Expiry6(expMatch[1]);
-                }
-                return { ean, expiry, isGs1: true };
-            }
-
             const gs1Match = /^01(\d{14})(.*)$/.exec(cleanNoFnc1);
+
             if (gs1Match) {
                 const gtin14 = gs1Match[1];
                 const ean = gtin14.startsWith('0') ? gtin14.slice(1) : gtin14;
@@ -2542,25 +2331,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 return { ean, expiry, isGs1: true };
             }
 
-            const parenOnlyExp = /\(17\)(\d{6})/.exec(cleanNoFnc1);
-            if (parenOnlyExp) {
-                const candidate = parseGs1Expiry6(parenOnlyExp[1]);
-                if (candidate) {
-                    return { ean: '', expiry: candidate, isGs1: true };
-                }
-            }
-
-            const fnc1OnlyExp = /(?:^|\x1d)17(\d{6})/.exec(rawStr);
-            if (fnc1OnlyExp) {
-                const candidate = parseGs1Expiry6(fnc1OnlyExp[1]);
-                const isPlainEan8 = /^\d{8}$/.test(cleanNoFnc1) && !rawStr.includes('\x1d') && isValidEanChecksum(cleanNoFnc1, false);
-                if (candidate && (!isPlainEan8 || isDataMatrix)) {
-                    if (cleanNoFnc1.length > 8 || rawStr.includes('\x1d') || isDataMatrix) {
-                        return { ean: '', expiry: candidate, isGs1: true };
-                    }
-                }
-            }
-
             return { ean: normalizeCode(cleanNoFnc1), expiry: '', isGs1: false };
         }
 
@@ -2584,9 +2354,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const trimmed = String(name || '').trim();
             if (!trimmed) return true;
             if (code && trimmed === `Produkt (${code})`) return true;
-            if (/^Produkt \(\d+\)$/.test(trimmed)) return true;
-            if (/^Položka #\d+$/.test(trimmed)) return true;
-            return false;
+            return /^Produkt \(\d+\)$/.test(trimmed);
         }
 
         function saveToCatalog(ean, name) {
@@ -2660,15 +2428,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 const calc = (10 - (sum % 10)) % 10;
                 if (calc === checkDigit) return true;
             }
-            if (isGs1 && /^\d{13,14}$/.test(code)) return true;
-            return false;
-        }
-
-        function isValidScannedResult(parsed) {
-            if (!parsed) return false;
-            if (parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) return true;
-            if (parsed.isGs1 && parsed.expiry) return true;
-            return false;
+            return isGs1 && /^\d{13,14}$/.test(code);
         }
 
         function playBeep(type) {
@@ -2713,21 +2473,38 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const headerEl = document.getElementById('scanner-mode-header');
 
             if (modalContent) {
-                modalContent.className = 'modal-content';
+                modalContent.className = 'modal-content' + (safeMode === 'IN' ? ' mode-in' : '');
             }
             if (headerEl) {
-                headerEl.className = 'scanner-mode-header';
-                headerEl.innerText = '🔴 VÝBER – Odobrať z chladničky';
+                headerEl.className = 'scanner-mode-header' + (safeMode === 'IN' ? ' mode-in' : '');
+                headerEl.innerText = safeMode === 'IN' ? '🟢 NÁKUP – Vložiť do chladničky' : '🔴 VÝBER – Odobrať z chladničky';
             }
         }
 
-        function updateLastScannedBar(batchKey, actionText, colorHex) {
+        function updateLastScannedBar(actionText, colorHex) {
             const bar = document.getElementById('last-scanned-bar');
             const txt = document.getElementById('last-scanned-text');
             if (!bar || !txt) return;
             bar.style.display = 'block';
             bar.style.borderLeftColor = colorHex;
             txt.innerText = actionText;
+        }
+
+        function highlightAndSaveItem(batchKey) {
+            highlightedCode = batchKey;
+            clearTimeout(highlightTimer);
+            saveAndRender();
+
+            const listEl = document.getElementById('inv-list');
+            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            highlightTimer = setTimeout(() => {
+                highlightedCode = null;
+                document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
+            }, 4000);
         }
 
         function sortBatchesForConsumption(batchKeys) {
@@ -2817,12 +2594,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 playBeep('ERR');
                 document.body.classList.add('flash-error');
                 setTimeout(() => document.body.classList.remove('flash-error'), 400);
-                updateStatus('⛔ Položka má 0 ks!', 'Použi zelený NÁKUP pre vklad dnu', true);
+                updateStatus('⛔ Položka má 0 ks!', 'Prepni na zelený NÁKUP pre vklad dnu', true);
                 return;
             }
 
             const currentQty = Number(item.qty) || 0;
-
             playBeep('OUT');
 
             item.qty = Math.max(0, currentQty - qtyDelta);
@@ -2835,27 +2611,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
             lastScannedCode = batchKey;
-            lastActionState = { code: batchKey, mode: 'OUT', qtyDelta };
 
             const numLabel = item.itemNumber ? ` (#${item.itemNumber})` : '';
             updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
-            updateLastScannedBar(batchKey, `🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
-
-            highlightedCode = batchKey;
-            clearTimeout(highlightTimer);
-
-            saveAndRender();
-
-            const listEl = document.getElementById('inv-list');
-            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
-            if (targetEl) {
-                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-
-            highlightTimer = setTimeout(() => {
-                highlightedCode = null;
-                document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
-            }, 4000);
+            updateLastScannedBar(`🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
+            highlightAndSaveItem(batchKey);
         }
 
         function createNewBatchRecord(ean, name, qtyDelta, exp = '', afterOpenDays = null, isOpened = false) {
@@ -2892,10 +2652,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return batchKey;
         }
 
-        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '') {
+        function processProductCode(rawCode, presetName, fromCamera = false, customQty = 1, customExp = '', customOpened = null, overrideMode = null, customAfterOpenDays = null) {
             const scannedCode = normalizeCode(rawCode);
             if (!scannedCode) return;
 
+            const activeMode = overrideMode || currentMode;
             const now = Date.now();
             if (fromCamera) {
                 if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
@@ -2906,13 +2667,47 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             lastScannedEan = scannedCode;
             resetCameraInactivityTimer();
 
+            if (activeMode === 'IN') {
+                if (!overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
+                    playBeep('IN');
+                    openPurchaseModal(scannedCode, customExp);
+                    return;
+                }
+
+                playBeep('IN');
+                const qtyDelta = Math.max(1, parseInt(customQty, 10) || 1);
+                const effectiveExp = customExp || '';
+                const effectiveAfterOpenDays = customAfterOpenDays !== null ? customAfterOpenDays : null;
+                const effectiveOpened = customOpened !== null ? customOpened : false;
+
+                const localMatch = findLocalName(scannedCode);
+                const resolvedName = presetName || (localMatch ? localMatch.name : `Produkt (${scannedCode})`);
+
+                const batchKey = createNewBatchRecord(
+                    scannedCode,
+                    resolvedName,
+                    qtyDelta,
+                    effectiveExp,
+                    effectiveAfterOpenDays,
+                    effectiveOpened
+                );
+
+                const created = inventory[batchKey];
+                lastScannedCode = batchKey;
+
+                updateStatus(`✅ +${qtyDelta} ks: ${created.name} (#${created.itemNumber})`, `Nová šarža #${created.itemNumber} vložená`, true);
+                updateLastScannedBar(`✅ +${qtyDelta} ks: ${created.name} (#${created.itemNumber})`, '#22c55e');
+                highlightAndSaveItem(batchKey);
+                return;
+            }
+
             const activeMatches = findBatchesByEan(scannedCode, true);
 
             if (activeMatches.length === 0) {
                 playBeep('ERR');
                 document.body.classList.add('flash-error');
                 setTimeout(() => document.body.classList.remove('flash-error'), 400);
-                updateStatus('⛔ Položka má 0 ks!', 'Použi zelený NÁKUP pre vklad dnu', true);
+                updateStatus('⛔ Položka má 0 ks!', 'Prepni na zelený NÁKUP pre vklad dnu', true);
                 return;
             }
 
@@ -2932,436 +2727,147 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             document.getElementById('sources-modal').style.display = 'none';
         }
 
-        function updateBuyCamStatus(text) {
-            const el = document.getElementById('buy-cam-status');
-            if (el) el.innerText = text;
-        }
-
-        function updateBuyScanUi() {
-            const scanBtn = document.getElementById('btn-buy-scan-code');
-            const laserEl = document.getElementById('buy-laser-line');
-            const isScanningNow = isBuyCameraRunning && buyScanActive;
-            if (scanBtn) {
-                scanBtn.classList.toggle('scanning-active', isScanningNow);
-                scanBtn.innerText = isScanningNow ? '📊 KÓD ●' : '📊 KÓD';
-            }
-            if (laserEl) {
-                laserEl.classList.toggle('paused', !isScanningNow);
-            }
-        }
-
-        function updateBuyCameraToggleButton() {
-            const btn = document.getElementById('buy-btn-toggle-cam');
-            if (!btn) return;
-            if (isBuyCameraRunning) {
-                btn.innerText = '⏹ Vypnúť kameru';
-                btn.classList.add('stop-btn');
-                btn.classList.remove('start-cam-btn');
-            } else {
-                btn.innerText = '📷 Zapnúť kameru';
-                btn.classList.remove('stop-btn');
-                btn.classList.add('start-cam-btn');
-            }
-        }
-
-        function resetBuyFormFields(keepBannerMsg = '') {
-            purchaseSessionId++;
-            purchaseEan = null;
-            purchaseRawEan = null;
-            purchaseNameManuallyEdited = false;
-            purchaseDbRows = [];
-            lastBuyScannedRaw = '';
-            lastBuyScanTime = 0;
-
-            const codeEl = document.getElementById('buy-code-input');
-            const nameEl = document.getElementById('buy-name-input');
-            const expEl = document.getElementById('buy-exp-input');
-            const qtyEl = document.getElementById('buy-qty-input');
-            const afterOpenEl = document.getElementById('buy-after-open-input');
-            const openedEl = document.getElementById('buy-opened-check');
-            const dbStatusEl = document.getElementById('buy-db-status');
-            const statusBannerEl = document.getElementById('buy-current-status');
-
-            if (codeEl) codeEl.value = '';
-            if (nameEl) nameEl.value = '';
-            if (expEl) expEl.value = '';
-            if (qtyEl) qtyEl.value = '1';
-            if (afterOpenEl) afterOpenEl.value = '';
-            if (openedEl) openedEl.checked = false;
-            if (dbStatusEl) {
-                dbStatusEl.innerText = '🔍 Zdroje';
-                dbStatusEl.classList.remove('has-found');
-            }
-            if (statusBannerEl) {
-                if (keepBannerMsg) {
-                    statusBannerEl.innerHTML = keepBannerMsg;
-                } else {
-                    statusBannerEl.innerHTML = `🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong> • Naskenuj kód alebo zadaj názov (aj bez EAN)`;
-                }
-            }
-        }
-
-        async function openBuyModal() {
-            unlockAudio();
-            await stopCamera(true);
-            await stopOcrCamera(false);
-            document.getElementById('scanner-modal').style.display = 'none';
-
-            setMode('IN');
-            resetBuyFormFields();
-            buyScanActive = true;
-            updateBuyScanUi();
-
-            document.getElementById('buy-modal').style.display = 'flex';
-            updateBuyCamStatus('Spúšťam kameru a skenovanie kódu...');
-            await startBuyCamera(true);
-        }
-
-        async function closeBuyModal() {
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
-            window.scrollTo(0, 0);
-
-            closeSourcesModal();
-            await stopBuyCamera(true);
-            document.getElementById('buy-modal').style.display = 'none';
-            purchaseEan = null;
-            purchaseRawEan = null;
-            purchaseSessionId++;
-            buyScanActive = false;
-            setMode('OUT');
-        }
-
-        function stopBuyTurboDecoder() {
-            if (buyTurboInterval) {
-                clearInterval(buyTurboInterval);
-                buyTurboInterval = null;
-            }
-            isBuyTurboDetecting = false;
-        }
-
-        function startBuyTurboDecoder() {
-            stopBuyTurboDecoder();
-            if (!('BarcodeDetector' in window)) return;
-
-            if (!nativeDetector) {
-                try {
-                    nativeDetector = new window.BarcodeDetector({
-                        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix']
-                    });
-                } catch (e) {
-                    return;
-                }
+        async function askGeminiVision(videoEl, cropWPercent, cropHPercent, maxWidth, promptText, statusEl) {
+            const geminiKey = (cloudConfig.geminiKey || '').trim();
+            if (!geminiKey) {
+                if (statusEl) statusEl.innerText = '⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud';
+                return null;
             }
 
-            const turboCanvas = document.createElement('canvas');
-            const ctx = turboCanvas.getContext('2d', { willReadFrequently: true });
+            if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+                if (statusEl) statusEl.innerText = '⏳ Kamera sa ešte inicializuje, skús o sekundu...';
+                return null;
+            }
 
-            buyTurboInterval = setInterval(async () => {
-                if (!isBuyCameraRunning || !buyScanActive || isBuyTurboDetecting || isBuySubModalOpen()) return;
-                const video = document.querySelector('#buy-reader video');
-                if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+            const vw = videoEl.videoWidth;
+            const vh = videoEl.videoHeight;
+            const cropW = Math.floor(vw * cropWPercent);
+            const cropH = Math.floor(vh * cropHPercent);
+            const cropX = Math.floor((vw - cropW) / 2);
+            const cropY = Math.floor((vh - cropH) / 2);
 
-                isBuyTurboDetecting = true;
-                try {
-                    const vw = video.videoWidth;
-                    const vh = video.videoHeight;
-                    const cropH = Math.floor(vh * 0.55);
-                    const cropY = Math.floor((vh - cropH) / 2);
+            const targetW = Math.min(maxWidth, cropW);
+            const targetH = Math.max(1, Math.round(cropH * (targetW / cropW)));
 
-                    turboCanvas.width = vw;
-                    turboCanvas.height = cropH;
-                    ctx.filter = 'contrast(165%) grayscale(100%)';
-                    ctx.drawImage(video, 0, cropY, vw, cropH, 0, 0, vw, cropH);
+            const canvas = document.getElementById('ocr-canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, targetW, targetH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
 
-                    const barcodes = await nativeDetector.detect(turboCanvas);
-                    if (barcodes && barcodes.length > 0) {
-                        for (const bc of barcodes) {
-                            const isDm = bc.format === 'data_matrix';
-                            const parsed = parseScannedBarcode(bc.rawValue, isDm);
-                            if (isValidScannedResult(parsed)) {
-                                handleBuyBarcodeScanned(bc.rawValue, isDm);
-                                break;
-                            }
-                        }
-                    }
-                } catch (e) {
-                } finally {
-                    isBuyTurboDetecting = false;
-                }
-            }, 350);
-        }
-
-        async function startBuyCamera(enableScan = true) {
-            await stopCamera(true);
-            await stopOcrCamera(false);
-
-            buyScanActive = !!enableScan;
-            updateBuyScanUi();
-            updateBuyCamStatus('🔍 Zapínam kameru...');
+            const base64Image = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
 
             try {
-                if (!cameras.length) {
-                    cameras = await Html5Qrcode.getCameras();
-                }
-                if (!cameras || cameras.length === 0) {
-                    updateBuyCamStatus('❌ Zariadenie nenašlo kameru');
-                    return;
-                }
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: promptText },
+                                {
+                                    inline_data: {
+                                        mime_type: 'image/jpeg',
+                                        data: base64Image
+                                    }
+                                }
+                            ]
+                        }]
+                    })
+                });
 
-                if (currentCameraIndex < 0 || currentCameraIndex >= cameras.length) {
-                    const backIdx = cameras.findIndex(c => /back|rear|env|zadn/i.test(c.label));
-                    currentCameraIndex = backIdx !== -1 ? backIdx : 0;
-                } else if (!isBuyCameraRunning && cameras.length > 1) {
-                    const backIdx = cameras.findIndex(c => /back|rear|env|zadn/i.test(c.label));
-                    if (backIdx !== -1 && !localStorage.getItem('fridge_buy_cam_chosen')) {
-                        currentCameraIndex = backIdx;
-                    }
-                }
+                const data = await response.json().catch(() => ({}));
 
-                const cam = cameras[currentCameraIndex];
-                isBuyFrontCamera = /front|user|predn|čelní|facetime/i.test(cam.label || '');
-
-                stopBuyTurboDecoder();
-
-                if (!buyHtml5QrCode) {
-                    buyHtml5QrCode = new Html5Qrcode("buy-reader", {
-                        useBarCodeDetectorIfSupported: true,
-                        formatsToSupport: [
-                            Html5QrcodeSupportedFormats.EAN_13,
-                            Html5QrcodeSupportedFormats.EAN_8,
-                            Html5QrcodeSupportedFormats.UPC_A,
-                            Html5QrcodeSupportedFormats.UPC_E,
-                            Html5QrcodeSupportedFormats.DATA_MATRIX
-                        ]
-                    });
-                } else if (isBuyCameraRunning) {
-                    await buyHtml5QrCode.stop();
-                    isBuyCameraRunning = false;
-                    clearCameraInactivityTimer();
-                    updateBuyCameraToggleButton();
-                }
-
-                const targetFps = ('BarcodeDetector' in window) ? 5 : 12;
-                await buyHtml5QrCode.start(
-                    cam.id,
-                    {
-                        fps: targetFps,
-                        qrbox: (viewfinderWidth, viewfinderHeight) => ({
-                            width: Math.floor(viewfinderWidth * 0.94),
-                            height: Math.floor(viewfinderHeight * 0.72)
-                        }),
-                        disableFlip: false,
-                        videoConstraints: {
-                            deviceId: { exact: cam.id }
-                        }
-                    },
-                    (decodedText, decodedResult) => {
-                        if (!buyScanActive || isBuySubModalOpen()) return;
-                        const fmtName = String(decodedResult?.result?.format?.formatName || '').toUpperCase();
-                        const isDm = fmtName.includes('DATA_MATRIX');
-                        const parsed = parseScannedBarcode(decodedText, isDm);
-                        if (isValidScannedResult(parsed)) {
-                            handleBuyBarcodeScanned(decodedText, isDm);
-                        }
-                    },
-                    () => {}
-                );
-
-                isBuyCameraRunning = true;
-                resetCameraInactivityTimer();
-                updateBuyCameraToggleButton();
-                updateBuyScanUi();
-                const overlay = document.getElementById('buy-start-cam-overlay');
-                if (overlay) overlay.style.display = 'none';
-
-                const vid = document.querySelector('#buy-reader video');
-                if (vid) {
-                    vid.classList.toggle('mirrored', isBuyFrontCamera);
-                    if (isBuyFrontCamera && vid.srcObject) {
-                        const track = vid.srcObject.getVideoTracks()[0];
-                        if (track && track.getCapabilities) {
-                            const caps = track.getCapabilities();
-                            if (caps && caps.zoom) {
-                                track.applyConstraints({
-                                    advanced: [{ zoom: Math.min(1.4, caps.zoom.max) }]
-                                }).catch(() => {});
-                            }
+                if (!response.ok) {
+                    const errMsg = data?.error?.message || `HTTP ${response.status}`;
+                    if (statusEl) {
+                        if (response.status === 400 || response.status === 403) {
+                            statusEl.innerText = `⚠️ Neplatný Gemini API kľúč alebo prístup (${errMsg})`;
+                        } else if (response.status === 429) {
+                            statusEl.innerText = '⚠️ Prekročený limit Gemini API (skús znova o chvíľu)';
+                        } else {
+                            statusEl.innerText = `⚠️ Chyba Gemini API: ${errMsg}`;
                         }
                     }
+                    return null;
                 }
 
-                startBuyTurboDecoder();
-
-                if (buyScanActive) {
-                    updateBuyCamStatus(
-                        isBuyFrontCamera
-                            ? '🔍 Skenujem KÓD (predná kamera: 30–40 cm od objektívu)'
-                            : '🔍 Skenujem KÓD – namier na čiarový alebo 2D kód'
-                    );
-                } else {
-                    updateBuyCamStatus('📷 Kamera beží – klikni 🤖 NÁZOV, 📅 SPOTREBA alebo 📊 KÓD');
-                }
+                return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
             } catch (err) {
-                isBuyCameraRunning = false;
-                clearCameraInactivityTimer();
-                updateBuyCameraToggleButton();
-                updateBuyScanUi();
-                updateBuyCamStatus(`⚠️ Chyba kamery: ${String(err)}`);
-            }
-        }
-
-        async function stopBuyCamera(silent = false) {
-            stopBuyTurboDecoder();
-            if (!isCameraRunning && !ocrStream) {
-                clearCameraInactivityTimer();
-            }
-            if (buyHtml5QrCode && isBuyCameraRunning) {
-                try {
-                    await buyHtml5QrCode.stop();
-                } catch (e) {}
-                isBuyCameraRunning = false;
-            }
-            updateBuyCameraToggleButton();
-            updateBuyScanUi();
-            const overlay = document.getElementById('buy-start-cam-overlay');
-            if (overlay) overlay.style.display = 'flex';
-            if (!silent) {
-                updateBuyCamStatus('⏹ Kamera vypnutá (šetrí sa batéria)');
-            }
-        }
-
-        function toggleBuyCamera() {
-            unlockAudio();
-            if (isBuyCameraRunning) {
-                stopBuyCamera(false);
-            } else {
-                startBuyCamera(buyScanActive);
-            }
-        }
-
-        function switchBuyCamera() {
-            unlockAudio();
-            if (cameras.length <= 1) {
-                startBuyCamera(buyScanActive);
-                return;
-            }
-            localStorage.setItem('fridge_buy_cam_chosen', '1');
-            currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
-            startBuyCamera(buyScanActive);
-        }
-
-        async function activateBuyCodeScan() {
-            unlockAudio();
-            resetCameraInactivityTimer();
-            buyScanActive = true;
-            lastBuyScanTime = 0;
-            lastBuyScannedRaw = '';
-            updateBuyScanUi();
-
-            if (!isBuyCameraRunning) {
-                await startBuyCamera(true);
-            } else {
-                updateBuyCamStatus('🔍 Skenujem KÓD – namier na čiarový alebo 2D kód');
-            }
-        }
-
-        function handleBuyBarcodeScanned(rawText, isDataMatrix = false) {
-            if (!buyScanActive) return;
-            const now = Date.now();
-            if (rawText === lastBuyScannedRaw && (now - lastBuyScanTime) < 1500) return;
-
-            const parsed = parseScannedBarcode(rawText, isDataMatrix);
-            if (!isValidScannedResult(parsed)) return;
-
-            lastBuyScannedRaw = rawText;
-            lastBuyScanTime = now;
-
-            buyScanActive = false;
-            updateBuyScanUi();
-            playBeep('IN');
-            resetCameraInactivityTimer();
-
-            if (parsed.expiry) {
-                document.getElementById('buy-exp-input').value = parsed.expiry;
-            }
-
-            if (parsed.ean) {
-                document.getElementById('buy-code-input').value = parsed.ean;
-                lookupBuyCode(parsed.ean, parsed.expiry);
-                updateBuyCamStatus(
-                    parsed.expiry
-                        ? `✅ Kód (${parsed.ean}) aj spotreba načítané • Skenovanie pozastavené`
-                        : `✅ Kód (${parsed.ean}) načítaný • Skenovanie pozastavené (môžeš odfotiť NÁZOV / SPOTREBU)`
-                );
-            } else {
-                document.getElementById('buy-code-input').value = '';
-                purchaseEan = null;
-                purchaseRawEan = null;
-                purchaseSessionId++;
-                purchaseDbRows = [];
-                document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
-                document.getElementById('buy-db-status').classList.remove('has-found');
-                document.getElementById('buy-current-status').innerHTML = `✅ Dátum spotreby načítaný z 2D kódu • Nová šarža bude <strong>#${nextItemNumber}</strong>`;
-                updateBuyCamStatus('✅ Spotreba načítaná z 2D kódu • Zadaj alebo odfoť 🤖 NÁZOV');
-            }
-        }
-
-        function onBuyCodeManualSubmit() {
-            const codeInput = document.getElementById('buy-code-input');
-            const rawVal = codeInput.value.trim();
-            if (!rawVal) {
-                purchaseEan = null;
-                purchaseRawEan = null;
-                purchaseSessionId++;
-                purchaseDbRows = [];
-                document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
-                document.getElementById('buy-db-status').classList.remove('has-found');
-                document.getElementById('buy-current-status').innerHTML = `🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong> • Položka bez EAN kódu`;
-                return;
-            }
-
-            const parsed = parseScannedBarcode(rawVal);
-            if (parsed.expiry) {
-                document.getElementById('buy-exp-input').value = parsed.expiry;
-            }
-
-            if (parsed.ean) {
-                if (parsed.ean === purchaseRawEan && purchaseDbRows.length > 0) return;
-                codeInput.value = parsed.ean;
-                if (buyScanActive) {
-                    buyScanActive = false;
-                    updateBuyScanUi();
+                if (statusEl) {
+                    statusEl.innerText = `⚠️ Chyba spojenia s Gemini API: ${err.message || 'Skontroluj internet'}`;
                 }
-                lookupBuyCode(parsed.ean, parsed.expiry);
-            } else if (parsed.expiry) {
-                codeInput.value = '';
-                purchaseEan = null;
-                purchaseRawEan = null;
-                document.getElementById('buy-current-status').innerHTML = `✅ Dátum spotreby načítaný z 2D kódu • Nová šarža bude <strong>#${nextItemNumber}</strong>`;
+                return null;
             }
         }
 
-        function lookupBuyCode(rawCode, scannedExpiry = '') {
+        async function readProductNameWithAi() {
+            const st = document.getElementById('buy-ocr-status');
+            if (!(cloudConfig.geminiKey || '').trim()) {
+                if (st) st.innerText = '⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud';
+                return;
+            }
+
+            const video = document.getElementById('buy-ocr-video');
+            const isBuyCamRunning = !!(ocrStream && activeOcrPrefix === 'buy' && video && video.srcObject);
+
+            if (!isBuyCamRunning) {
+                await startOcrCamera('buy');
+                if (ocrStream && activeOcrPrefix === 'buy' && st) {
+                    st.innerText = 'Namier kameru na prednú stranu obalu a ťukni na 🤖 Odfotiť NÁZOV';
+                }
+                return;
+            }
+
+            resetCameraInactivityTimer();
+            if (video.videoWidth && video.videoHeight && st) {
+                st.innerText = '⏳ AI číta názov produktu z obalu...';
+            }
+
+            const promptText = "Prečítaj hlavný obchodný názov produktu (prípadne lieku vrátane sily/gramáže, napr. Paralen 500 mg alebo Mlieko trvanlivé 1,5%) z tohto obalu. Odpovedz VÝHRADNE čistým názvom produktu v slovenčine bez úvodzoviek, bez vysvetľovania a bez ďalších viet. Ak názov nie je čitateľný, odpovedz slovom NONE.";
+            const rawReply = await askGeminiVision(video, 0.94, 0.85, 1024, promptText, st);
+            if (rawReply === null) return;
+
+            const cleanName = rawReply.replace(/^["'„“‚‘`]+|["'„“‚‘`]+$/g, '').trim();
+            if (!cleanName || cleanName.toUpperCase() === 'NONE') {
+                if (st) st.innerText = '❌ Názov produktu na obrázku nie je čitateľný';
+                return;
+            }
+
+            document.getElementById('buy-name-input').value = cleanName;
+            purchaseNameManuallyEdited = true;
+            renderPurchaseSuggestions();
+            playBeep('IN');
+            if (st) st.innerText = `✅ AI prečítaný názov: ${cleanName}`;
+            await stopOcrCamera(true);
+        }
+
+        function openPurchaseModal(rawCode, scannedExpiry = '') {
+            ocrUseFront = false;
+
             const scannedCode = normalizeCode(rawCode);
-            if (!scannedCode) return;
+            const existingBatches = findBatchesByEan(scannedCode, false);
+            const activeBatches = existingBatches.filter(k => (Number(inventory[k].qty) || 0) > 0);
+            const totalActiveQty = activeBatches.reduce((sum, k) => sum + (Number(inventory[k].qty) || 0), 0);
 
             purchaseRawEan = scannedCode;
             purchaseEan = scannedCode;
             purchaseSessionId++;
             const sessionId = purchaseSessionId;
+            purchaseNameManuallyEdited = false;
 
-            const existingBatches = findBatchesByEan(scannedCode, false);
-            const activeBatches = existingBatches.filter(k => (Number(inventory[k].qty) || 0) > 0);
-            const totalActiveQty = activeBatches.reduce((sum, k) => sum + (Number(inventory[k].qty) || 0), 0);
+            document.getElementById('buy-ean-label').innerText = scannedCode;
 
             const statusEl = document.getElementById('buy-current-status');
             if (totalActiveQty > 0) {
                 const batchWord = activeBatches.length === 1 ? 'šarža' : (activeBatches.length < 5 ? 'šarže' : 'šarží');
-                statusEl.innerHTML = `📦 V chladničke už je: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord}) • Nová šarža bude <strong>#${nextItemNumber}</strong>`;
+                statusEl.innerHTML = `📦 V chladničke už je: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord})<br>🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
             } else {
-                statusEl.innerHTML = `🆕 Nová položka • Nová šarža bude <strong>#${nextItemNumber}</strong>`;
+                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> (zatiaľ nie je v chladničke)<br>🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
             }
 
             const localMatch = findLocalName(scannedCode);
@@ -3379,9 +2885,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             ];
 
             const nameInput = document.getElementById('buy-name-input');
-            if (!purchaseNameManuallyEdited) {
-                nameInput.value = localMatch ? localMatch.name : '';
-            }
+            nameInput.value = localMatch ? localMatch.name : '';
 
             let latestStoredDays = '';
             for (const k of existingBatches) {
@@ -3391,20 +2895,32 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     break;
                 }
             }
-            const afterOpenEl = document.getElementById('buy-after-open-input');
-            if (afterOpenEl && afterOpenEl.value === '' && latestStoredDays !== '') {
-                afterOpenEl.value = latestStoredDays;
-            }
 
-            if (scannedExpiry) {
-                document.getElementById('buy-exp-input').value = scannedExpiry;
-            }
+            const used2dExpiry = !!scannedExpiry;
+            const effectiveExp = scannedExpiry || '';
 
-            const dbStatusEl = document.getElementById('buy-db-status');
-            dbStatusEl.innerText = '🔍 Zdroje (...)';
-            dbStatusEl.classList.toggle('has-found', !!localMatch);
+            document.getElementById('buy-qty-input').value = '1';
+            document.getElementById('buy-after-open-input').value = latestStoredDays !== '' ? latestStoredDays : '';
+            document.getElementById('buy-exp-input').value = effectiveExp;
+            document.getElementById('buy-opened-check').checked = false;
+            document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam databázy... (ťukni pre zobrazenie zdrojov)';
 
             renderPurchaseSuggestions();
+            document.getElementById('buy-modal').style.display = 'flex';
+            updateStatus(`🟢 Nákup: ${scannedCode}`, `Nová šarža #${nextItemNumber} – potvrď údaje`);
+
+            const ocrWrap = document.getElementById('buy-ocr-video-wrap');
+            const ocrStatusEl = document.getElementById('buy-ocr-status');
+            if (used2dExpiry) {
+                if (ocrWrap) ocrWrap.style.display = 'none';
+                updateOcrToggleButton('buy', false);
+                ocrStatusEl.innerText = '✅ Dátum načítaný z 2D kódu lieku';
+            } else {
+                if (ocrWrap) ocrWrap.style.display = 'block';
+                ocrStatusEl.innerText = '';
+                startOcrCamera('buy');
+            }
+
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
 
@@ -3486,7 +3002,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         async function retrySingleDatabase(idx) {
             const row = purchaseDbRows[idx];
-            if (!row || !purchaseRawEan) return;
+            if (!row) return;
             const sessionId = purchaseSessionId;
             const variants = getCodeVariants(purchaseRawEan);
 
@@ -3506,8 +3022,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (resolved) {
                 row.status = 'found';
                 row.name = resolved;
-                const nameInput = document.getElementById('buy-name-input');
-                nameInput.value = resolved;
+                document.getElementById('buy-name-input').value = resolved;
                 purchaseNameManuallyEdited = true;
             } else {
                 row.status = 'not_found';
@@ -3519,21 +3034,16 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         }
 
         function updateBuyDbSummary() {
-            const dbStatusEl = document.getElementById('buy-db-status');
-            if (!dbStatusEl) return;
-            if (!purchaseDbRows.length) {
-                dbStatusEl.innerText = '🔍 Zdroje';
-                dbStatusEl.classList.remove('has-found');
-                return;
-            }
             const stillSearching = purchaseDbRows.some(r => r.status === 'searching' || r.status === 'retrying');
+            if (stillSearching) return;
+
             const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
             const totalSources = purchaseDbRows.length;
-            dbStatusEl.classList.toggle('has-found', foundCount > 0);
-            if (stillSearching) {
-                dbStatusEl.innerText = `🔍 Zdroje (${foundCount}/${totalSources}...)`;
+            const dbStatusEl = document.getElementById('buy-db-status');
+            if (foundCount === 0) {
+                dbStatusEl.innerText = `ℹ️ Produkt som nenašiel (0/${totalSources} zdrojov) – ťukni pre viac informácií`;
             } else {
-                dbStatusEl.innerText = `🔍 Zdroje (${foundCount}/${totalSources})`;
+                dbStatusEl.innerText = `✅ Produkt som našiel v ${foundCount}/${totalSources} zdrojoch – ťukni pre viac informácií`;
             }
         }
 
@@ -3541,11 +3051,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const listEl = document.getElementById('buy-suggestions-list');
             const currentVal = document.getElementById('buy-name-input').value.trim();
             listEl.innerHTML = '';
-
-            if (!purchaseDbRows.length) {
-                listEl.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted); padding:8px; text-align:center;">Najprv naskenuj alebo zadaj EAN kód produktu.</div>';
-                return;
-            }
 
             purchaseDbRows.forEach((row, idx) => {
                 const btn = document.createElement('button');
@@ -3605,7 +3110,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 }
 
                 if (sessionId === purchaseSessionId) {
-                    updateBuyDbSummary();
                     renderPurchaseSuggestions();
                 }
             }));
@@ -3614,295 +3118,58 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             updateBuyDbSummary();
         }
 
-        async function captureBuyNameWithAi() {
-            unlockAudio();
-            const geminiKey = (cloudConfig.geminiKey || '').trim();
-            if (!geminiKey) {
-                updateBuyCamStatus('⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud');
-                showToast('⚠️ Chýba Gemini API kľúč (⚙️ SPRÁVA -> ☁️ Cloud)');
-                return;
-            }
-
-            const video = document.querySelector('#buy-reader video');
-            if (!isBuyCameraRunning || !video || !video.srcObject) {
-                await startBuyCamera(false);
-                if (isBuyCameraRunning) {
-                    updateBuyCamStatus('📷 Kamera zapnutá – namier na obal a ťukni 🤖 NÁZOV');
-                }
-                return;
-            }
-
-            resetCameraInactivityTimer();
-            if (!video.videoWidth || !video.videoHeight) {
-                updateBuyCamStatus('⏳ Kamera sa ešte inicializuje, skús o sekundu...');
-                return;
-            }
-
-            updateBuyCamStatus('⏳ AI číta názov produktu z obalu...');
-
-            const vw = video.videoWidth;
-            const vh = video.videoHeight;
-            const cropW = Math.floor(vw * 0.94);
-            const cropH = Math.floor(vh * 0.85);
-            const cropX = Math.floor((vw - cropW) / 2);
-            const cropY = Math.floor((vh - cropH) / 2);
-
-            const targetW = Math.min(1024, cropW);
-            const targetH = Math.max(1, Math.round(cropH * (targetW / cropW)));
-
-            const canvas = document.getElementById('ocr-canvas');
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.clearRect(0, 0, targetW, targetH);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            const base64Image = dataUrl.split(',')[1];
-
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [
-                            {
-                                parts: [
-                                    {
-                                        text: "Prečítaj hlavný obchodný názov produktu (prípadne lieku vrátane sily/gramáže, napr. Paralen 500 mg alebo Mlieko trvanlivé 1,5%) z tohto obalu. Odpovedz VÝHRADNE čistým názvom produktu v slovenčine bez úvodzoviek, bez vysvetľovania a bez ďalších viet. Ak názov nie je čitateľný, odpovedz slovom NONE."
-                                    },
-                                    {
-                                        inline_data: {
-                                            mime_type: "image/jpeg",
-                                            data: base64Image
-                                        }
-                                    }
-                                ]
-                            }
-                        ]
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    const errMsg = data?.error?.message || `HTTP ${response.status}`;
-                    if (response.status === 400 || response.status === 403) {
-                        updateBuyCamStatus(`⚠️ Neplatný Gemini API kľúč alebo prístup (${errMsg})`);
-                    } else if (response.status === 429) {
-                        updateBuyCamStatus('⚠️ Prekročený limit Gemini API (skús znova o chvíľu)');
-                    } else {
-                        updateBuyCamStatus(`⚠️ Chyba Gemini API: ${errMsg}`);
-                    }
-                    return;
-                }
-
-                const rawReply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-                const cleanName = rawReply.replace(/^["'„“‚‘`]+|["'„“‚‘`]+$/g, '').trim();
-
-                if (!cleanName || cleanName.toUpperCase() === 'NONE') {
-                    updateBuyCamStatus('❌ Názov produktu na obrázku nie je čitateľný');
-                    return;
-                }
-
-                document.getElementById('buy-name-input').value = cleanName;
-                purchaseNameManuallyEdited = true;
-                renderPurchaseSuggestions();
-                playBeep('IN');
-                updateBuyCamStatus(`✅ AI prečítaný názov: ${cleanName} (kamera ostáva zapnutá)`);
-            } catch (err) {
-                updateBuyCamStatus(`⚠️ Chyba spojenia s Gemini API: ${err.message || 'Skontroluj internet'}`);
-            }
+        function resetPurchaseModalState() {
+            blurActiveElement();
+            window.scrollTo(0, 0);
+            closeSourcesModal();
+            stopOcrCamera(true);
+            document.getElementById('buy-modal').style.display = 'none';
+            purchaseEan = null;
+            purchaseRawEan = null;
+            purchaseSessionId++;
+            lastScanTime = Date.now();
         }
 
-        async function captureBuyExpiryWithAi() {
-            unlockAudio();
-            const geminiKey = (cloudConfig.geminiKey || '').trim();
-            if (!geminiKey) {
-                updateBuyCamStatus('⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud');
-                showToast('⚠️ Chýba Gemini API kľúč (⚙️ SPRÁVA -> ☁️ Cloud)');
-                return;
+        function closePurchaseModal() {
+            resetPurchaseModalState();
+            if (currentMode === 'IN') {
+                setMode('IN');
             }
-
-            const video = document.querySelector('#buy-reader video');
-            if (!isBuyCameraRunning || !video || !video.srcObject) {
-                await startBuyCamera(false);
-                if (isBuyCameraRunning) {
-                    updateBuyCamStatus('📷 Kamera zapnutá – namier na dátum spotreby a ťukni 📅 SPOTREBA');
-                }
-                return;
-            }
-
-            resetCameraInactivityTimer();
-            if (!video.videoWidth || !video.videoHeight) {
-                updateBuyCamStatus('⏳ Kamera sa ešte inicializuje, skús o sekundu...');
-                return;
-            }
-
-            updateBuyCamStatus('⏳ AI číta dátum spotreby z obalu...');
-
-            const vw = video.videoWidth;
-            const vh = video.videoHeight;
-            const cropW = Math.floor(vw * 0.90);
-            const cropH = Math.floor(vh * 0.65);
-            const cropX = Math.floor((vw - cropW) / 2);
-            const cropY = Math.floor((vh - cropH) / 2);
-
-            const targetW = Math.min(800, cropW);
-            const targetH = Math.max(1, Math.round(cropH * (targetW / cropW)));
-
-            const canvas = document.getElementById('ocr-canvas');
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.clearRect(0, 0, targetW, targetH);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            const base64Image = dataUrl.split(',')[1];
-
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [
-                            {
-                                parts: [
-                                    {
-                                        text: "Prečítaj dátum spotreby (minimálnej trvanlivosti) z tohto obalu. Ak je na obale viac dátumov (napr. dátum výroby a dátum spotreby), vyber vždy najneskorší (budúci) dátum spotreby. Ak je uvedený iba mesiac a rok (napr. 01 2028 alebo 01.2027), doplň posledný deň daného mesiaca (napr. 2028-01-31). Odpovedz VÝHRADNE dátumom vo formáte RRRR-MM-DD (napr. 2027-01-31). Ak dátum na obrázku nie je čitateľný, odpovedz slovom NONE."
-                                    },
-                                    {
-                                        inline_data: {
-                                            mime_type: "image/jpeg",
-                                            data: base64Image
-                                        }
-                                    }
-                                ]
-                            }
-                        ]
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    const errMsg = data?.error?.message || `HTTP ${response.status}`;
-                    if (response.status === 400 || response.status === 403) {
-                        updateBuyCamStatus(`⚠️ Neplatný Gemini API kľúč alebo prístup (${errMsg})`);
-                    } else if (response.status === 429) {
-                        updateBuyCamStatus('⚠️ Prekročený limit Gemini API (skús znova o chvíľu)');
-                    } else {
-                        updateBuyCamStatus(`⚠️ Chyba Gemini API: ${errMsg}`);
-                    }
-                    return;
-                }
-
-                const rawReply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-                if (!rawReply || rawReply.toUpperCase() === 'NONE') {
-                    updateBuyCamStatus('❌ Dátum na obrázku nie je čitateľný');
-                    return;
-                }
-
-                const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawReply) ? rawReply : parseDetectedDate(rawReply);
-
-                if (parsed) {
-                    document.getElementById('buy-exp-input').value = parsed;
-                    playBeep('IN');
-                    updateBuyCamStatus(`✅ AI prečítaný dátum: ${formatShortDateSk(parsed)} (kamera ostáva zapnutá)`);
-                } else {
-                    updateBuyCamStatus(`❌ Nepodarilo sa rozpoznať dátum (${rawReply})`);
-                }
-            } catch (err) {
-                updateBuyCamStatus(`⚠️ Chyba spojenia s Gemini API: ${err.message || 'Skontroluj internet'}`);
-            }
+            updateStatus('❌ Nákup zrušený', 'Položka nebola pridaná do chladničky', true);
         }
 
         function confirmPurchaseModal() {
-            const rawCodeInput = normalizeCode(document.getElementById('buy-code-input').value);
+            if (!purchaseEan) return;
+            const code = purchaseEan;
+            const rawCode = purchaseRawEan || code;
             const rawName = document.getElementById('buy-name-input').value.trim();
+            const finalName = rawName || `Produkt (${code})`;
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
             const newExp = document.getElementById('buy-exp-input').value;
             const afterOpenDays = parseAfterOpenDays(document.getElementById('buy-after-open-input').value);
             const isOpened = document.getElementById('buy-opened-check').checked;
 
-            let finalCode = rawCodeInput;
-            let finalName = rawName;
+            resetPurchaseModalState();
 
-            if (finalCode) {
-                if (!finalName) {
-                    finalName = `Produkt (${finalCode})`;
-                }
-            } else {
-                if (finalName) {
-                    const slug = finalName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '_');
-                    finalCode = `BEZ-EAN-${slug || ('ITEM_' + nextItemNumber)}`;
-                } else {
-                    finalCode = `BEZ-EAN-POLOZKA-${nextItemNumber}`;
-                    finalName = `Položka #${nextItemNumber}`;
-                }
-            }
-
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
-            window.scrollTo(0, 0);
-
-            const batchKey = createNewBatchRecord(finalCode, finalName, qtyDelta, newExp, afterOpenDays, isOpened);
+            const batchKey = createNewBatchRecord(code, finalName, qtyDelta, newExp, afterOpenDays, isOpened);
             const createdItem = inventory[batchKey];
 
-            if (rawCodeInput && rawName && !isPlaceholderName(rawName, finalCode)) {
-                saveToCatalog(finalCode, rawName);
-                if (purchaseRawEan && purchaseRawEan !== finalCode) {
-                    saveToCatalog(purchaseRawEan, rawName);
-                }
+            if (!isPlaceholderName(rawName, code)) {
+                saveToCatalog(code, rawName);
+                if (rawCode !== code) saveToCatalog(rawCode, rawName);
                 saveCatalogLocal();
             }
 
             lastScannedCode = batchKey;
-            lastActionState = { code: batchKey, mode: 'IN', qtyDelta };
-            highlightedCode = batchKey;
-            clearTimeout(highlightTimer);
-
-            closeSourcesModal();
+            resetCameraInactivityTimer();
 
             playBeep('IN');
-            const confirmMsg = `✅ Vložené: +${qtyDelta} ks ${finalName} (#${createdItem.itemNumber})`;
-            showToast(confirmMsg);
             updateStatus(`✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`, `Pridaná šarža #${createdItem.itemNumber}`, true);
-            updateLastScannedBar(batchKey, `✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`, '#22c55e');
+            updateLastScannedBar(`✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`, '#22c55e');
+            highlightAndSaveItem(batchKey);
 
-            saveAndRender();
-
-            const listEl = document.getElementById('inv-list');
-            const targetEl = Array.from(listEl.children).find(el => el.dataset.code === batchKey);
-            if (targetEl) {
-                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-
-            highlightTimer = setTimeout(() => {
-                highlightedCode = null;
-                document.querySelectorAll('.inv-item.just-scanned').forEach(el => el.classList.remove('just-scanned'));
-            }, 4000);
-
-            resetBuyFormFields(`<strong>${escapeHtml(confirmMsg)}</strong><br>🏷️ Ďalšia šarža bude <strong>#${nextItemNumber}</strong>`);
-            buyScanActive = true;
-            updateBuyScanUi();
-            resetCameraInactivityTimer();
-            if (isBuyCameraRunning) {
-                updateBuyCamStatus('🔍 Skenujem ďalší KÓD – namier na čiarový alebo 2D kód');
-            } else {
-                updateBuyCamStatus('✅ Položka vložená • Zapni kameru alebo zadaj ďalšiu položku');
+            if (currentMode === 'IN') {
+                setMode('IN');
             }
         }
 
@@ -3921,6 +3188,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const inp = document.getElementById('manual-no-ean');
             const val = inp.value.trim();
             inp.value = '';
+
+            if (currentMode === 'IN') {
+                openNoEanModal(val);
+                return;
+            }
 
             if (!val) return;
 
@@ -3960,27 +3232,21 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             saveAndRender();
             const bar = document.getElementById('last-scanned-bar');
             if (bar) bar.style.display = 'none';
-            showToast('🧹 Chladnička vyprázdnená (#1)');
             updateStatus('🧹 Chladnička vyprázdnená', 'Poradové číslo resetované na #1, katalóg zachovaný', true);
         }
 
         function updateStatus(title, sub, autoReset = false) {
             clearTimeout(statusClearTimer);
-            const box = document.getElementById('status-box');
-            if (!box) return;
-            box.innerHTML = `
+            document.getElementById('status-box').innerHTML = `
                 <div class="status-title">${escapeHtml(title)}</div>
                 <div class="status-sub">${escapeHtml(sub)}</div>
             `;
             if (autoReset) {
                 statusClearTimer = setTimeout(() => {
-                    const b = document.getElementById('status-box');
-                    if (b) {
-                        b.innerHTML = `
-                            <div class="status-title">Pripravený</div>
-                            <div class="status-sub">Môžeš skenovať ďalší produkt</div>
-                        `;
-                    }
+                    document.getElementById('status-box').innerHTML = `
+                        <div class="status-title">Pripravený</div>
+                        <div class="status-sub">Môžeš skenovať ďalší produkt</div>
+                    `;
                 }, SAME_CODE_COOLDOWN_MS);
             }
         }
@@ -4178,7 +3444,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         function exportFridgeStatus() {
             const reportWin = window.open('', '_blank');
             if (!reportWin) {
-                showToast('⚠️ Povoľ vyskakovacie okná v prehliadači');
                 updateStatus('⚠️ Povoľ vyskakovacie okná', 'Prehliadač zablokoval otvorenie novej karty', true);
                 return;
             }
@@ -4512,6 +3777,44 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             updateStatus('📋 Stav otvorený v novej karte', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
 
+        function openNoEanModal(prefillName = '') {
+            const cleanName = typeof prefillName === 'string' ? prefillName.trim() : '';
+            document.getElementById('no-ean-name-input').value = cleanName;
+            document.getElementById('no-ean-qty-input').value = '1';
+            document.getElementById('no-ean-after-open-input').value = '';
+            document.getElementById('no-ean-exp-input').value = '';
+            document.getElementById('no-ean-opened-check').checked = false;
+            document.getElementById('no-ean-modal').style.display = 'flex';
+            setTimeout(() => {
+                if (!cleanName) {
+                    document.getElementById('no-ean-name-input').focus();
+                } else {
+                    document.getElementById('no-ean-qty-input').focus();
+                }
+            }, 50);
+        }
+
+        function closeNoEanModal() {
+            document.getElementById('no-ean-modal').style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function submitNoEanModal() {
+            const rawName = document.getElementById('no-ean-name-input').value.trim();
+            if (!rawName) return;
+
+            const qty = Math.max(1, parseInt(document.getElementById('no-ean-qty-input').value, 10) || 1);
+            const afterOpenDays = parseAfterOpenDays(document.getElementById('no-ean-after-open-input').value);
+            const exp = document.getElementById('no-ean-exp-input').value;
+            const opened = document.getElementById('no-ean-opened-check').checked;
+
+            const slug = rawName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '_');
+            const code = `BEZ-EAN-${slug}`;
+
+            closeNoEanModal();
+            processProductCode(code, rawName, false, qty, exp, opened, 'IN', afterOpenDays);
+        }
+
         function stopTurboDecoder() {
             if (turboInterval) {
                 clearInterval(turboInterval);
@@ -4558,9 +3861,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     const barcodes = await nativeDetector.detect(turboCanvas);
                     if (barcodes && barcodes.length > 0) {
                         for (const bc of barcodes) {
-                            const isDm = bc.format === 'data_matrix';
-                            const parsed = parseScannedBarcode(bc.rawValue, isDm);
-                            if (parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) {
+                            const parsed = parseScannedBarcode(bc.rawValue);
+                            if (isValidEanChecksum(parsed.ean, parsed.isGs1)) {
                                 processProductCode(parsed.ean, null, true, 1, parsed.expiry);
                                 break;
                             }
@@ -4614,9 +3916,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         async function startSelectedCamera() {
             if (!cameras.length) return;
-            await stopBuyCamera(true);
-            await stopOcrCamera(false);
-
             const cam = cameras[currentCameraIndex];
             isFrontCamera = /front|user|predn|čelní|facetime/i.test(cam.label || '');
             ocrUseFront = isFrontCamera;
@@ -4656,12 +3955,10 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                             deviceId: { exact: cam.id }
                         }
                     },
-                    (decodedText, decodedResult) => {
+                    (decodedText) => {
                         if (isSubModalOpen()) return;
-                        const fmtName = String(decodedResult?.result?.format?.formatName || '').toUpperCase();
-                        const isDm = fmtName.includes('DATA_MATRIX');
-                        const parsed = parseScannedBarcode(decodedText, isDm);
-                        if (parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) {
+                        const parsed = parseScannedBarcode(decodedText);
+                        if (isValidEanChecksum(parsed.ean, parsed.isGs1)) {
                             processProductCode(parsed.ean, null, true, 1, parsed.expiry);
                         }
                     },
@@ -4704,7 +4001,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         async function stopCamera(silent = false) {
             stopTurboDecoder();
-            if (!isBuyCameraRunning && !ocrStream) {
+            if (!ocrStream) {
                 clearCameraInactivityTimer();
             }
             if (html5QrCode && isCameraRunning) {
@@ -4714,8 +4011,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 isCameraRunning = false;
             }
             updateCameraToggleButton();
-            const overlay = document.getElementById('start-cam-overlay');
-            if (overlay) overlay.style.display = 'flex';
+            document.getElementById('start-cam-overlay').style.display = 'flex';
             if (!silent) {
                 updateStatus('⏹ Kamera vypnutá', 'Šetrí sa batéria tabletu');
             }
@@ -4815,9 +4111,16 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     btn.classList.add('start-cam-btn');
                 }
             }
-            const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
-            if (capBtn) {
-                capBtn.style.display = isRunning ? 'block' : 'none';
+            if (prefix === 'buy') {
+                const actionsEl = document.getElementById('buy-ocr-actions');
+                if (actionsEl) {
+                    actionsEl.style.display = isRunning ? 'grid' : 'none';
+                }
+            } else {
+                const capBtn = document.getElementById(`${prefix}-btn-capture-ocr`);
+                if (capBtn) {
+                    capBtn.style.display = isRunning ? 'block' : 'none';
+                }
             }
         }
 
@@ -4832,7 +4135,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         async function startOcrCamera(prefix = 'edit') {
             await stopOcrCamera(false);
-            await stopBuyCamera(true);
             activeOcrPrefix = prefix;
             const wrap = document.getElementById(`${prefix}-ocr-video-wrap`);
             const video = document.getElementById(`${prefix}-ocr-video`);
@@ -4848,7 +4150,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 wrap.style.display = 'block';
             }
             video.classList.toggle('mirrored', ocrUseFront);
-            st.innerText = 'Namier zelený rámik na dátum spotreby...';
+            st.innerText = prefix === 'buy'
+                ? 'Namier kameru na názov alebo dátum spotreby a vyber akciu...'
+                : 'Namier zelený rámik na dátum spotreby...';
 
             try {
                 ocrStream = await navigator.mediaDevices.getUserMedia({
@@ -4891,10 +4195,16 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 ocrStream.getTracks().forEach(t => t.stop());
                 ocrStream = null;
             }
-            const video = document.getElementById('edit-ocr-video');
-            if (video) video.srcObject = null;
-            updateOcrToggleButton('edit', false);
-            if (!isCameraRunning && !isBuyCameraRunning) {
+            ['edit', 'buy'].forEach(prefix => {
+                const video = document.getElementById(`${prefix}-ocr-video`);
+                if (video) video.srcObject = null;
+                if (prefix === 'buy') {
+                    const wrap = document.getElementById('buy-ocr-video-wrap');
+                    if (wrap) wrap.style.display = 'none';
+                }
+                updateOcrToggleButton(prefix, false);
+            });
+            if (!isCameraRunning) {
                 clearCameraInactivityTimer();
             }
             if (resumeMain && resumeMainCameraAfterOcr) {
@@ -4909,97 +4219,31 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         async function captureAndReadDate(prefix = 'edit') {
             resetCameraInactivityTimer();
             const video = document.getElementById(`${prefix}-ocr-video`);
-            const canvas = document.getElementById('ocr-canvas');
             const st = document.getElementById(`${prefix}-ocr-status`);
             if (!video || !video.videoWidth) return;
 
-            const geminiKey = (cloudConfig.geminiKey || '').trim();
-            if (!geminiKey) {
-                st.innerText = '⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud';
+            if ((cloudConfig.geminiKey || '').trim() && st) {
+                st.innerText = '⏳ AI číta dátum z obalu...';
+            }
+
+            const promptText = "Prečítaj dátum spotreby (minimálnej trvanlivosti) z tohto obalu. Ak je na obale viac dátumov (napr. dátum výroby a dátum spotreby), vyber vždy najneskorší (budúci) dátum spotreby. Ak je uvedený iba mesiac a rok (napr. 01 2028 alebo 01.2027), doplň posledný deň daného mesiaca (napr. 2028-01-31). Odpovedz VÝHRADNE dátumom vo formáte RRRR-MM-DD (napr. 2027-01-31). Ak dátum na obrázku nie je čitateľný, odpovedz slovom NONE.";
+            const rawReply = await askGeminiVision(video, 0.88, 0.45, 800, promptText, st);
+            if (rawReply === null) return;
+
+            if (!rawReply || rawReply.toUpperCase() === 'NONE') {
+                if (st) st.innerText = '❌ Dátum na obrázku nie je čitateľný';
                 return;
             }
 
-            st.innerText = '⏳ AI číta dátum z obalu...';
+            const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawReply) ? rawReply : parseDetectedDate(rawReply);
 
-            const vw = video.videoWidth;
-            const vh = video.videoHeight;
-            const cropW = Math.floor(vw * 0.88);
-            const cropH = Math.floor(vh * 0.45);
-            const cropX = Math.floor((vw - cropW) / 2);
-            const cropY = Math.floor((vh - cropH) / 2);
-
-            const targetW = Math.min(800, cropW);
-            const targetH = Math.max(1, Math.round(cropH * (targetW / cropW)));
-
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.clearRect(0, 0, targetW, targetH);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            const base64Image = dataUrl.split(',')[1];
-
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [
-                            {
-                                parts: [
-                                    {
-                                        text: "Prečítaj dátum spotreby (minimálnej trvanlivosti) z tohto obalu. Ak je na obale viac dátumov (napr. dátum výroby a dátum spotreby), vyber vždy najneskorší (budúci) dátum spotreby. Ak je uvedený iba mesiac a rok (napr. 01 2028 alebo 01.2027), doplň posledný deň daného mesiaca (napr. 2028-01-31). Odpovedz VÝHRADNE dátumom vo formáte RRRR-MM-DD (napr. 2027-01-31). Ak dátum na obrázku nie je čitateľný, odpovedz slovom NONE."
-                                    },
-                                    {
-                                        inline_data: {
-                                            mime_type: "image/jpeg",
-                                            data: base64Image
-                                        }
-                                    }
-                                ]js
-                            }
-                        ]
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    const errMsg = data?.error?.message || `HTTP ${response.status}`;
-                    if (response.status === 400 || response.status === 403) {
-                        st.innerText = `⚠️ Neplatný Gemini API kľúč alebo prístup (${errMsg})`;
-                    } else if (response.status === 429) {
-                        st.innerText = '⚠️ Prekročený limit Gemini API (skús znova o chvíľu)';
-                    } else {
-                        st.innerText = `⚠️ Chyba Gemini API: ${errMsg}`;
-                    }
-                    return;
-                }
-
-                const rawReply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-                if (!rawReply || rawReply.toUpperCase() === 'NONE') {
-                    st.innerText = '❌ Dátum na obrázku nie je čitateľný';
-                    return;
-                }
-
-                const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawReply) ? rawReply : parseDetectedDate(rawReply);
-
-                if (parsed) {
-                    document.getElementById(`${prefix}-exp-input`).value = parsed;
-                    playBeep('IN');
-                    st.innerText = `✅ AI prečítaný dátum: ${parsed}`;
-                    await stopOcrCamera(true);
-                } else {
-                    st.innerText = `❌ Nepodarilo sa rozpoznať dátum (${rawReply})`;
-                }
-            } catch (err) {
-                st.innerText = `⚠️ Chyba spojenia s Gemini API: ${err.message || 'Skontroluj internet'}`;
+            if (parsed) {
+                document.getElementById(`${prefix}-exp-input`).value = parsed;
+                playBeep('IN');
+                if (st) st.innerText = `✅ AI prečítaný dátum: ${parsed}`;
+                await stopOcrCamera(true);
+            } else if (st) {
+                st.innerText = `❌ Nepodarilo sa rozpoznať dátum (${rawReply})`;
             }
         }
 
@@ -5152,10 +4396,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     saveCatalogLocal();
                     saveNextNumberLocal();
                     saveAndRender();
-                    showToast('✅ Záloha obnovená');
                     updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
                 } catch (err) {
-                    showToast('❌ Chybný súbor zálohy');
                     updateStatus('❌ Chybný súbor zálohy', 'Nepodarilo sa načítať JSON', true);
                 }
             };
@@ -5318,16 +4560,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (document.visibilityState === 'visible') {
                 pullFromCloud();
             } else if (document.visibilityState === 'hidden') {
-                resumeMainCameraAfterOcr = false;
-                if (ocrStream) {
-                    stopOcrCamera(false);
-                }
-                if (isCameraRunning) {
-                    stopCamera();
-                }
-                if (isBuyCameraRunning) {
-                    stopBuyCamera();
-                }
+                stopAllCameras(false);
             }
         });
 
