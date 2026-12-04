@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v63</title>
+    <title>Chladnička Kiosk v64</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -1053,7 +1053,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v63</span>
+                        <span class="ver-badge">v64</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -2148,6 +2148,63 @@
             return String(raw || '').trim().replace(/\s+/g, '');
         }
 
+        function parseGs1Expiry6(yymmdd) {
+            if (!/^\d{6}$/.test(yymmdd)) return '';
+            const yy = Number(yymmdd.slice(0, 2));
+            const mm = Number(yymmdd.slice(2, 4));
+            let dd = Number(yymmdd.slice(4, 6));
+            if (mm < 1 || mm > 12) return '';
+            const year = 2000 + yy;
+            const lastDay = new Date(year, mm, 0).getDate();
+            if (dd === 0) {
+                dd = lastDay;
+            } else if (dd < 1 || dd > lastDay) {
+                return '';
+            }
+            return `${year}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        }
+
+        function parseScannedBarcode(rawText) {
+            const rawStr = String(rawText || '').trim().replace(/^\]d2/i, '');
+            const cleanNoFnc1 = rawStr.replace(/\x1d/g, '');
+            const gs1Match = /^01(\d{14})(.*)$/.exec(cleanNoFnc1);
+
+            if (gs1Match) {
+                const gtin14 = gs1Match[1];
+                const ean = gtin14.startsWith('0') ? gtin14.slice(1) : gtin14;
+                const restClean = gs1Match[2] || '';
+
+                const rawGs1Match = /^01\d{14}(.*)$/.exec(rawStr);
+                const restWithFnc1 = rawGs1Match ? (rawGs1Match[1] || '') : restClean;
+
+                let expiry = '';
+                const fnc1ExpiryRegex = /(?:^|\x1d)17(\d{6})/g;
+                let match;
+                while ((match = fnc1ExpiryRegex.exec(restWithFnc1)) !== null) {
+                    const candidate = parseGs1Expiry6(match[1]);
+                    if (candidate) {
+                        expiry = candidate;
+                        break;
+                    }
+                }
+
+                if (!expiry) {
+                    const fallbackExpiryRegex = /17(\d{6})/g;
+                    while ((match = fallbackExpiryRegex.exec(restClean)) !== null) {
+                        const candidate = parseGs1Expiry6(match[1]);
+                        if (candidate) {
+                            expiry = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                return { ean, expiry, isGs1: true };
+            }
+
+            return { ean: normalizeCode(cleanNoFnc1), expiry: '', isGs1: false };
+        }
+
         function getCodeVariants(rawCode) {
             const code = normalizeCode(rawCode);
             if (!code) return [];
@@ -2229,17 +2286,21 @@
             return null;
         }
 
-        function isValidEanChecksum(code) {
+        function isValidEanChecksum(code, isGs1 = false) {
+            if (!code) return false;
             if (code.startsWith('BEZ-EAN-')) return true;
-            if (!/^\d{8}$|^\d{12}$|^\d{13}$/.test(code)) return false;
-            const digits = code.split('').map(Number);
-            const checkDigit = digits.pop();
-            let sum = 0;
-            digits.reverse().forEach((d, idx) => {
-                sum += d * (idx % 2 === 0 ? 3 : 1);
-            });
-            const calc = (10 - (sum % 10)) % 10;
-            return calc === checkDigit;
+            if (/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/.test(code)) {
+                const digits = code.split('').map(Number);
+                const checkDigit = digits.pop();
+                let sum = 0;
+                digits.reverse().forEach((d, idx) => {
+                    sum += d * (idx % 2 === 0 ? 3 : 1);
+                });
+                const calc = (10 - (sum % 10)) % 10;
+                if (calc === checkDigit) return true;
+            }
+            if (isGs1 && /^\d{13,14}$/.test(code)) return true;
+            return false;
         }
 
         function playBeep(type) {
@@ -2500,7 +2561,7 @@
             if (activeMode === 'IN') {
                 if (!overrideMode && !scannedCode.startsWith('BEZ-EAN-')) {
                     playBeep('IN');
-                    openPurchaseModal(scannedCode);
+                    openPurchaseModal(scannedCode, customExp);
                     return;
                 }
 
@@ -2575,7 +2636,7 @@
             document.getElementById('sources-modal').style.display = 'none';
         }
 
-        function openPurchaseModal(rawCode) {
+        function openPurchaseModal(rawCode, scannedExpiry = '') {
             ocrUseFront = false;
 
             const scannedCode = normalizeCode(rawCode);
@@ -2626,18 +2687,31 @@
                 }
             }
 
+            const used2dExpiry = !scanPrefill.exp && !!scannedExpiry;
+            const effectiveExp = scanPrefill.exp || scannedExpiry || '';
+
             document.getElementById('buy-qty-input').value = '1';
             const prefillDays = scanPrefill.afterOpenDays !== null ? scanPrefill.afterOpenDays : latestStoredDays;
             document.getElementById('buy-after-open-input').value = prefillDays !== '' ? prefillDays : '';
-            document.getElementById('buy-exp-input').value = scanPrefill.exp || '';
+            document.getElementById('buy-exp-input').value = effectiveExp;
             document.getElementById('buy-opened-check').checked = scanPrefill.opened;
-            document.getElementById('buy-ocr-status').innerText = '';
             document.getElementById('buy-db-status').innerText = '⏳ Prehľadávam databázy... (ťukni pre zobrazenie zdrojov)';
 
             renderPurchaseSuggestions();
             document.getElementById('buy-modal').style.display = 'flex';
             updateStatus(`🟢 Nákup: ${scannedCode}`, `Nová šarža #${nextItemNumber} – potvrď údaje`);
-            startOcrCamera('buy');
+
+            const ocrWrap = document.getElementById('buy-ocr-video-wrap');
+            const ocrStatusEl = document.getElementById('buy-ocr-status');
+            if (used2dExpiry) {
+                if (ocrWrap) ocrWrap.style.display = 'none';
+                updateOcrToggleButton('buy', false);
+                ocrStatusEl.innerText = '✅ Dátum načítaný z 2D kódu lieku';
+            } else {
+                if (ocrWrap) ocrWrap.style.display = 'block';
+                ocrStatusEl.innerText = '';
+                startOcrCamera('buy');
+            }
 
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
@@ -2925,9 +2999,9 @@
         function manualScan() {
             unlockAudio();
             const inp = document.getElementById('manual-ean');
-            const val = normalizeCode(inp.value);
-            if (val) {
-                processProductCode(val, null, false, 1);
+            const parsed = parseScannedBarcode(inp.value);
+            if (parsed.ean) {
+                processProductCode(parsed.ean, null, false, 1, parsed.expiry);
                 inp.value = '';
             }
         }
@@ -3034,7 +3108,7 @@
             const btn = document.getElementById('btn-toggle-empty');
             if (!btn) return;
             const eyeOpenSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
-            const eyeOffSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.81 21.81 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+            const eyeOffSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.81 21.81 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.81 21.81 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
             if (!hideEmptyItems) {
                 btn.classList.add('active');
                 btn.innerHTML = `${eyeOpenSvg}<span>0 ks</span>`;
@@ -3583,7 +3657,7 @@
             if (!nativeDetector) {
                 try {
                     nativeDetector = new window.BarcodeDetector({
-                        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+                        formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix']
                     });
                 } catch (e) {
                     return;
@@ -3614,9 +3688,9 @@
                     const barcodes = await nativeDetector.detect(turboCanvas);
                     if (barcodes && barcodes.length > 0) {
                         for (const bc of barcodes) {
-                            const code = normalizeCode(bc.rawValue);
-                            if (isValidEanChecksum(code)) {
-                                processProductCode(code, null, true, 1);
+                            const parsed = parseScannedBarcode(bc.rawValue);
+                            if (isValidEanChecksum(parsed.ean, parsed.isGs1)) {
+                                processProductCode(parsed.ean, null, true, 1, parsed.expiry);
                                 break;
                             }
                         }
@@ -3682,7 +3756,8 @@
                         Html5QrcodeSupportedFormats.EAN_13,
                         Html5QrcodeSupportedFormats.EAN_8,
                         Html5QrcodeSupportedFormats.UPC_A,
-                        Html5QrcodeSupportedFormats.UPC_E
+                        Html5QrcodeSupportedFormats.UPC_E,
+                        Html5QrcodeSupportedFormats.DATA_MATRIX
                     ]
                 });
             } else if (isCameraRunning) {
@@ -3709,9 +3784,9 @@
                     },
                     (decodedText) => {
                         if (isSubModalOpen()) return;
-                        const code = normalizeCode(decodedText);
-                        if (isValidEanChecksum(code)) {
-                            processProductCode(code, null, true, 1);
+                        const parsed = parseScannedBarcode(decodedText);
+                        if (isValidEanChecksum(parsed.ean, parsed.isGs1)) {
+                            processProductCode(parsed.ean, null, true, 1, parsed.expiry);
                         }
                     },
                     () => {}
@@ -3891,7 +3966,7 @@
                 await stopCamera(true);
             }
 
-            if (prefix === 'scan' && wrap) {
+            if (wrap) {
                 wrap.style.display = 'block';
             }
             video.classList.toggle('mirrored', ocrUseFront);
