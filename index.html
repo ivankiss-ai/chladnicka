@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v68</title>
+    <title>Chladnička Kiosk v69</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -114,6 +114,16 @@
             color: #000000;
         }
 
+        .scanner-mode-header.mode-ai-name {
+            background: #1e3a8a;
+            color: #ffffff;
+        }
+
+        .scanner-mode-header.mode-ai-exp {
+            background: #713f12;
+            color: #fef08a;
+        }
+
         .camera-block {
             background: #16161a;
             border: 1px solid #2e2e36;
@@ -148,6 +158,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
+        }
+
+        #camera-overlay-modal .camera-wrapper {
+            height: 220px;
         }
 
         #reader {
@@ -561,8 +575,14 @@
 
         #buy-modal .modal-content {
             border: 4px solid var(--color-in);
-            padding: 12px;
-            gap: 8px;
+            padding: 14px;
+            gap: 10px;
+        }
+
+        #camera-overlay-modal .modal-content {
+            border: 4px solid var(--color-in);
+            padding: 14px;
+            gap: 10px;
         }
 
         .buy-cam-actions {
@@ -573,9 +593,9 @@
 
         .buy-cam-btn {
             border: 2px solid #3f3f46;
-            border-radius: 9px;
-            padding: 9px 4px;
-            font-size: 0.78rem;
+            border-radius: 10px;
+            padding: 11px 6px;
+            font-size: 0.82rem;
             font-weight: 800;
             cursor: pointer;
             background: #27272a;
@@ -586,14 +606,17 @@
             gap: 4px;
             text-align: center;
             line-height: 1.15;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
         }
 
-        .buy-cam-btn.scan-btn.active {
-            background: var(--color-in);
-            border-color: #86efac;
-            color: #000000;
-            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+        .buy-cam-btn:active {
+            transform: scale(0.97);
+        }
+
+        .buy-cam-btn.scan-btn {
+            background: #14532d;
+            border-color: var(--color-in);
+            color: #dcfce7;
         }
 
         .buy-cam-btn.ai-name-btn {
@@ -656,7 +679,7 @@
         .buy-details-grid {
             display: grid;
             grid-template-columns: 1.35fr 0.75fr;
-            gap: 6px 8px;
+            gap: 8px;
             align-items: end;
         }
 
@@ -840,8 +863,8 @@
         }
 
         #buy-modal .form-block {
-            padding: 8px;
-            gap: 6px;
+            padding: 10px;
+            gap: 8px;
         }
 
         .mgmt-btn {
@@ -990,9 +1013,9 @@
             border: 1px solid #3f3f46;
             border-left: 4px solid var(--color-in);
             border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 0.78rem;
-            line-height: 1.3;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            line-height: 1.35;
         }
 
         .toast-banner {
@@ -1180,7 +1203,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v68</span>
+                        <span class="ver-badge">v69</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1281,12 +1304,10 @@
         <div class="modal-content">
             <div class="scanner-mode-header mode-in">🟢 NÁKUP – Vložiť do chladničky</div>
 
-            <div id="buy-camera-slot"></div>
-
             <div class="buy-cam-actions">
-                <button type="button" id="buy-btn-scan-mode" class="buy-cam-btn scan-btn active" onclick="activateBuyScanMode()">📊 KÓD</button>
-                <button type="button" id="buy-btn-ai-name" class="buy-cam-btn ai-name-btn" onclick="readProductNameWithAi()">🤖 NÁZOV</button>
-                <button type="button" id="buy-btn-ai-exp" class="buy-cam-btn ai-exp-btn" onclick="captureBuyDateWithAi()">📅 SPOTREBA</button>
+                <button type="button" id="buy-btn-scan-mode" class="buy-cam-btn scan-btn" onclick="openBuyCameraOverlay('CODE')">📊 KÓD</button>
+                <button type="button" id="buy-btn-ai-name" class="buy-cam-btn ai-name-btn" onclick="openBuyCameraOverlay('NAME')">🤖 NÁZOV</button>
+                <button type="button" id="buy-btn-ai-exp" class="buy-cam-btn ai-exp-btn" onclick="openBuyCameraOverlay('EXP')">📅 SPOTREBA</button>
             </div>
 
             <div class="buy-status-banner" id="buy-current-status"></div>
@@ -1300,7 +1321,7 @@
                 </div>
 
                 <label for="buy-name-input">NÁZOV produktu</label>
-                <input type="text" id="buy-name-input" placeholder="Zadaj názov alebo odfotiť 🤖 NÁZOV..." oninput="onBuyNameManualInput()">
+                <input type="text" id="buy-name-input" placeholder="Zadaj názov..." oninput="onBuyNameManualInput()">
 
                 <div class="buy-details-grid">
                     <div class="buy-field">
@@ -1329,6 +1350,14 @@
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()">✖ Zavrieť</button>
                 <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Vložiť do chladničky</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal" id="camera-overlay-modal" style="z-index: 110;">
+        <div class="modal-content">
+            <div id="camera-overlay-header" class="scanner-mode-header mode-in">📊 Naskenuj KÓD (EAN / DataMatrix)</div>
+            <div id="camera-overlay-slot"></div>
+            <div id="camera-overlay-actions" class="modal-actions"></div>
         </div>
     </div>
 
@@ -1365,7 +1394,7 @@
                 </button>
                 <button type="button" class="mgmt-btn" onclick="copyAiStarterPrompt();">
                     <span class="mgmt-btn-title">📋 Kopírovať prompt pre AI</span>
-                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v68 do schránky</span>
+                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v69 do schránky</span>
                 </button>
                 <button type="button" class="mgmt-btn warn" onclick="closeManagementModal(); clearEmptyItems();">
                     <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
@@ -1469,7 +1498,7 @@
 
     <script>
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v68 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v69 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1477,21 +1506,22 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v68:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v69:
 1. Kiosk režimy (horná lišta):
    - 🔴 VÝBER: odoberanie produktov cez #scanner-modal (kamera, manuálny EAN alebo názov/#č.) s výberom šarže zoradenej podľa priority spotreby a potvrdením odobratia (-1 ks).
-   - 🟢 NÁKUP: priame otvorenie zjednotenej obrazovky nákupu (#buy-modal) bez medziobrazovky – podporuje položky s EAN, 2D GS1 DataMatrix aj bez EAN.
+   - 🟢 NÁKUP: prehľadný formulár nákupu (#buy-modal) bez vloženej kamery + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110), ktorý sa otvorí dopredu, vykoná akciu a hneď sa zavrie.
    - ⚙️ SPRÁVA: prístup ku cloudu, reportu, zálohám, čisteniu dát a kopírovaniu AI promptu.
-2. Zjednotený NÁKUP (#buy-modal) s jednou spoločnou kamerou a 3 tlačidlami:
-   - Dynamicky zdieľaný kamerový blok (#shared-camera-block s #reader) medzi #scanner-modal a #buy-modal bez duplicitnej inštancie Html5Qrcode.
-   - Automatické spustenie kamery a aktívny režim skenovania kódov hneď po otvorení #buy-modal.
-   - Tri akčné tlačidlá priamo pod kamerou:
-     * 📊 KÓD: aktivuje/obnoví čítanie čiarového alebo 2D kódu z bežiacej kamery (po načítaní kódu sa čítanie kódov automaticky pozastaví, pričom kamera ostáva zapnutá pre odfotenie názvu/spotreby).
-     * 🤖 NÁZOV: odfotí snímok z aktívnej kamery a cez Gemini API (gemini-3.5-flash-lite) zapíše obchodný názov produktu/lieku do poľa NÁZOV (kamera ostáva zapnutá).
-     * 📅 SPOTREBA: odfotí snímok z aktívnej kamery a cez Gemini API (gemini-3.5-flash-lite) zapíše dátum spotreby do poľa SPOTREBA (kamera ostáva zapnutá).
-   - Tri vstupné riadky pod tlačidlami: KÓD (+ manuálny vstup s OK + tlačidlo 🔍 Zdroje pre #sources-modal), NÁZOV (bez automatického vypĺňania zástupného textu "Produkt (...)"), SPOTREBA / Počet ks / Po otvorení (dni) / Otvorené.
-   - GS1 DataMatrix (lieky): automatické doplnenie dátumu exspirácie (AI 17YYMMDD) a prípadného GTIN (AI 01); ak 2D kód nemá GTIN, KÓD ostane prázdny a vyplní sa iba SPOTREBA.
-   - Kontinuálne skenovanie: kliknutie na "✅ Vložiť do chladničky" uloží šaržu (#X), zapíše názov do katalógu (ak je zadaný kód aj názov), vyčistí formulár a ihneď reaktivuje režim 📊 KÓD pre ďalší kus.
+2. NÁKUP (#buy-modal) a vyskakovacia kamera (#camera-overlay-modal):
+   - Čistý formulár #buy-modal zmestí všetky polia na jednu obrazovku bez scrollovania:
+     * Tlačidlá pre vyskakovaciu kameru: 📊 KÓD, 🤖 NÁZOV, 📅 SPOTREBA.
+     * Stavový banner (#buy-current-status), vstup KÓD (+ OK + 🔍 Zdroje pre #sources-modal), NÁZOV (placeholder "Zadaj názov..."), SPOTREBA, Počet ks, Po otvorení (dni), Otvorené.
+   - Zdieľaný blok kamery (#shared-camera-block s #reader) sa dynamicky presúva medzi #scanner-camera-slot (pre VÝBER) a #camera-overlay-slot (pre NÁKUP).
+   - Vyskakovací modál #camera-overlay-modal sa prispôsobuje účelu (buyCameraPurpose = 'CODE' | 'NAME' | 'EXP'):
+     * 'CODE': laserová čiara zapnutá, aktívny dekodér EAN/DataMatrix; po načítaní kódu pípne, vyplní KÓD (pri DataMatrixe aj SPOTREBU), vyhľadá názov a automaticky zavrie #camera-overlay-modal. Dolné tlačidlá: "⌨️ Zadať ručne / Bez EAN" a "✖ Zrušiť".
+     * 'NAME': laser skrytý, dekodér pozastavený; tlačidlo "📸 ODFOTIŤ NÁZOV" cez Gemini API (gemini-3.5-flash-lite) prečíta názov produktu do #buy-name-input a po úspechu automaticky zavrie #camera-overlay-modal.
+     * 'EXP': laser skrytý, dekodér pozastavený; tlačidlo "📸 ODFOTIŤ SPOTREBU" cez Gemini API (gemini-3.5-flash-lite) prečíta dátum spotreby do #buy-exp-input a po úspechu automaticky zavrie #camera-overlay-modal.
+   - Kontinuálne skenovanie: kliknutie na 🟢 NÁKUP otvorí #buy-modal a ihneď otvorí #camera-overlay-modal v režime 'CODE'. Kliknutie na "✅ Vložiť do chladničky" uloží šaržu (#X), zapíše názov do katalógu, vyčistí formulár a ihneď znova otvorí #camera-overlay-modal v režime 'CODE'. Kliknutie na "✖ Zavrieť" vypne kamery a zavrie oba modály.
+   - Spoľahlivé automatické doplnenie názvu z online databáz (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) v fetchPurchaseDatabaseNames() vrátane variantov kódu, pokiaľ je pole #buy-name-input prázdne a nebolo ručne upravené.
 3. Skener kódov (#scanner-modal pre VÝBER):
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E a 2D GS1 DataMatrix (html5-qrcode + natívny BarcodeDetector turbo dekodér) alebo manuálne zadanie EAN / názvu / #čísla.
    - Prepínanie predná/zadná kamera, automatické zrkadlenie prednej kamery, automatické vypnutie po 120 s nečinnosti a pri skrytí karty.
@@ -1548,7 +1578,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         let purchaseSessionId = 0;
         let purchaseDbRows = [];
         let purchaseNameManuallyEdited = false;
-        let buyScanActive = true;
+        let buyScanActive = false;
+        let buyCameraPurpose = 'CODE';
 
         let sharedAudioCtx = null;
 
@@ -2147,8 +2178,8 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         function shouldScannerDecode() {
             if (!isCameraRunning || isOverlayModalOpen()) return false;
             if (currentMode === 'IN') {
-                const buyOpen = document.getElementById('buy-modal')?.style.display === 'flex';
-                return buyOpen && buyScanActive;
+                const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+                return camOverlayOpen && buyCameraPurpose === 'CODE' && buyScanActive;
             }
             return document.getElementById('scanner-modal')?.style.display === 'flex';
         }
@@ -2320,7 +2351,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const laser = document.getElementById('reader-laser-line');
             if (!laser) return;
             if (currentMode === 'IN') {
-                laser.style.display = buyScanActive ? 'block' : 'none';
+                laser.style.display = (buyCameraPurpose === 'CODE' && buyScanActive) ? 'block' : 'none';
             } else {
                 laser.style.display = 'block';
             }
@@ -2332,7 +2363,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 await openPurchaseModal();
                 return;
             }
+            document.getElementById('camera-overlay-modal').style.display = 'none';
             document.getElementById('buy-modal').style.display = 'none';
+            setBuyScanActive(false);
             setMode('OUT');
             await attachCameraBlockTo('scanner-camera-slot');
             updateLaserLineVisibility();
@@ -2749,7 +2782,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return batchKey;
         }
 
-        function processScannedResult(parsed, fromCamera = false) {
+        async function processScannedResult(parsed, fromCamera = false) {
             const scannedCode = normalizeCode(parsed.ean || '');
             const scannedExpiry = parsed.expiry || '';
             if (!scannedCode && !(parsed.isGs1 && scannedExpiry)) return;
@@ -2775,17 +2808,17 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
                 if (scannedCode) {
                     lookupPurchaseCode(scannedCode);
-                    updateStatus(
-                        `✅ Kód načítaný: ${scannedCode}`,
+                    showToast(
                         scannedExpiry
-                            ? `Spotreba ${formatShortDateSk(scannedExpiry)} doplnená • sken kódov pozastavený`
-                            : 'Sken kódov pozastavený – môžeš odfotiť 🤖 NÁZOV alebo 📅 SPOTREBU'
+                            ? `✅ Kód ${scannedCode} + spotreba ${formatShortDateSk(scannedExpiry)}`
+                            : `✅ Kód načítaný: ${scannedCode}`
                     );
                 } else {
-                    updateStatus(
-                        `✅ Spotreba z 2D kódu: ${formatShortDateSk(scannedExpiry)}`,
-                        '2D kód bez GTIN • doplň názov alebo stlač 📊 KÓD pre čiarový kód'
-                    );
+                    showToast(`✅ Spotreba z 2D kódu: ${formatShortDateSk(scannedExpiry)}`);
+                }
+
+                if (fromCamera) {
+                    await closeBuyCameraOverlay();
                 }
                 return;
             }
@@ -2810,27 +2843,97 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         function setBuyScanActive(active) {
             buyScanActive = !!active;
-            const scanBtn = document.getElementById('buy-btn-scan-mode');
-            if (scanBtn) {
-                scanBtn.classList.toggle('active', buyScanActive);
-            }
             updateLaserLineVisibility();
         }
 
-        function activateBuyScanMode() {
+        function renderBuyCameraOverlayUi() {
+            const headerEl = document.getElementById('camera-overlay-header');
+            const actionsEl = document.getElementById('camera-overlay-actions');
+            const modalContentEl = document.querySelector('#camera-overlay-modal .modal-content');
+            if (!headerEl || !actionsEl || !modalContentEl) return;
+
+            if (buyCameraPurpose === 'CODE') {
+                modalContentEl.style.borderColor = 'var(--color-in)';
+                headerEl.className = 'scanner-mode-header mode-in';
+                headerEl.innerText = '📊 Naskenuj KÓD (EAN / DataMatrix)';
+                actionsEl.innerHTML = `
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="closeBuyCameraOverlay(true)">⌨️ Zadať ručne / Bez EAN</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zrušiť</button>
+                `;
+            } else if (buyCameraPurpose === 'NAME') {
+                modalContentEl.style.borderColor = '#3b82f6';
+                headerEl.className = 'scanner-mode-header mode-ai-name';
+                headerEl.innerText = '🤖 Odfoť NÁZOV produktu z obalu';
+                actionsEl.innerHTML = `
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureBuyNameFromOverlay()">📸 ODFOTIŤ NÁZOV</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zavrieť</button>
+                `;
+            } else {
+                modalContentEl.style.borderColor = '#eab308';
+                headerEl.className = 'scanner-mode-header mode-ai-exp';
+                headerEl.innerText = '📅 Odfoť dátum SPOTREBY z obalu';
+                actionsEl.innerHTML = `
+                    <button type="button" style="background:#eab308; color:#000000;" onclick="captureBuyDateFromOverlay()">📸 ODFOTIŤ SPOTREBU</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zavrieť</button>
+                `;
+            }
+        }
+
+        async function openBuyCameraOverlay(purpose = 'CODE') {
             unlockAudio();
-            lastScannedEan = null;
-            lastScanTime = 0;
-            setBuyScanActive(true);
+            buyCameraPurpose = (purpose === 'NAME' || purpose === 'EXP') ? purpose : 'CODE';
+
+            if (buyCameraPurpose === 'CODE') {
+                lastScannedEan = null;
+                lastScanTime = 0;
+                setBuyScanActive(true);
+            } else {
+                setBuyScanActive(false);
+            }
+
+            renderBuyCameraOverlayUi();
+            await attachCameraBlockTo('camera-overlay-slot');
+            updateLaserLineVisibility();
+
+            document.getElementById('camera-overlay-modal').style.display = 'flex';
+
             if (!isCameraRunning) {
                 if (cameras.length > 0) {
-                    startSelectedCamera();
+                    await startSelectedCamera();
                 } else {
-                    initCameras();
+                    await initCameras();
                 }
             } else {
                 resetCameraInactivityTimer();
+            }
+
+            if (buyCameraPurpose === 'CODE') {
                 updateStatus('📊 Skenovanie KÓDU aktívne', 'Namier kameru na čiarový alebo 2D kód');
+            } else if (buyCameraPurpose === 'NAME') {
+                if (!(cloudConfig.geminiKey || '').trim()) {
+                    updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v ⚙️ SPRÁVA → ☁️ Cloud');
+                } else {
+                    updateStatus('🤖 Namier na názov produktu', 'Keď bude ostrý, stlač 📸 ODFOTIŤ NÁZOV');
+                }
+            } else {
+                if (!(cloudConfig.geminiKey || '').trim()) {
+                    updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v ⚙️ SPRÁVA → ☁️ Cloud');
+                } else {
+                    updateStatus('📅 Namier na dátum spotreby', 'Keď bude ostrý, stlač 📸 ODFOTIŤ SPOTREBU');
+                }
+            }
+        }
+
+        async function closeBuyCameraOverlay(focusManual = false) {
+            blurActiveElement();
+            setBuyScanActive(false);
+            await stopCamera(true);
+            document.getElementById('camera-overlay-modal').style.display = 'none';
+            if (focusManual) {
+                const nameInp = document.getElementById('buy-name-input');
+                if (nameInp) {
+                    setTimeout(() => nameInp.focus(), 50);
+                }
             }
         }
 
@@ -2856,21 +2959,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             unlockAudio();
             document.getElementById('scanner-modal').style.display = 'none';
             setMode('IN');
-            await attachCameraBlockTo('buy-camera-slot');
             resetPurchaseForm();
-            setBuyScanActive(true);
             document.getElementById('buy-modal').style.display = 'flex';
-            updateStatus('📊 Pripravený na nákup', 'Skenuj KÓD, zadaj položku bez EAN alebo použi AI tlačidlá');
-
-            if (!isCameraRunning) {
-                if (cameras.length > 0) {
-                    startSelectedCamera();
-                } else {
-                    initCameras();
-                }
-            } else {
-                resetCameraInactivityTimer();
-            }
+            await openBuyCameraOverlay('CODE');
         }
 
         function manualBuyCodeLookup() {
@@ -2883,12 +2974,10 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
 
             if (parsed.ean) {
-                setBuyScanActive(false);
                 lookupPurchaseCode(parsed.ean);
             } else if (parsed.isGs1 && parsed.expiry) {
                 document.getElementById('buy-code-input').value = '';
-                setBuyScanActive(false);
-                updateStatus(`✅ Spotreba z 2D kódu: ${formatShortDateSk(parsed.expiry)}`, 'Kód neobsahoval GTIN');
+                showToast(`✅ Spotreba z 2D kódu: ${formatShortDateSk(parsed.expiry)}`);
             } else {
                 lookupPurchaseCode('');
             }
@@ -2941,6 +3030,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             ];
 
             const nameInput = document.getElementById('buy-name-input');
+            if (nameInput.value.trim() === '') {
+                purchaseNameManuallyEdited = false;
+            }
             if (!purchaseNameManuallyEdited) {
                 nameInput.value = localMatch ? localMatch.name : '';
             }
@@ -3052,7 +3144,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
         }
 
-        async function readProductNameWithAi() {
+        async function captureBuyNameFromOverlay() {
             unlockAudio();
             if (!(cloudConfig.geminiKey || '').trim()) {
                 updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v ⚙️ SPRÁVA → ☁️ Cloud');
@@ -3061,7 +3153,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
 
             if (!isCameraRunning) {
-                updateStatus('📷 Zapínam kameru...', 'Namier na názov a ťukni znova na 🤖 NÁZOV');
+                updateStatus('📷 Zapínam kameru...', 'Namier na názov a ťukni znova na 📸 ODFOTIŤ NÁZOV');
                 if (cameras.length > 0) {
                     await startSelectedCamera();
                 } else {
@@ -3090,10 +3182,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             purchaseNameManuallyEdited = true;
             renderPurchaseSuggestions();
             playBeep('IN');
-            updateStatus(`✅ AI názov: ${cleanName}`, 'Kamera ostáva zapnutá pre prípadné ďalšie čítanie');
+            showToast(`✅ AI názov: ${cleanName}`);
+            await closeBuyCameraOverlay(false);
         }
 
-        async function captureBuyDateWithAi() {
+        async function captureBuyDateFromOverlay() {
             unlockAudio();
             if (!(cloudConfig.geminiKey || '').trim()) {
                 updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v ⚙️ SPRÁVA → ☁️ Cloud');
@@ -3102,7 +3195,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
 
             if (!isCameraRunning) {
-                updateStatus('📷 Zapínam kameru...', 'Namier na dátum a ťukni znova na 📅 SPOTREBA');
+                updateStatus('📷 Zapínam kameru...', 'Namier na dátum a ťukni znova na 📸 ODFOTIŤ SPOTREBU');
                 if (cameras.length > 0) {
                     await startSelectedCamera();
                 } else {
@@ -3131,14 +3224,16 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (parsed) {
                 document.getElementById('buy-exp-input').value = parsed;
                 playBeep('IN');
-                updateStatus(`✅ AI spotreba: ${formatShortDateSk(parsed)}`, 'Kamera ostáva zapnutá pre prípadné ďalšie čítanie');
+                showToast(`✅ AI spotreba: ${formatShortDateSk(parsed)}`);
+                await closeBuyCameraOverlay(false);
             } else {
-                updateStatus(`❌ Nepodarilo sa rozpoznať dátum`, `AI odpoveď: ${rawReply}`);
+                updateStatus('❌ Nepodarilo sa rozpoznať dátum', `AI odpoveď: ${rawReply}`);
             }
         }
 
         function onBuyNameManualInput() {
-            purchaseNameManuallyEdited = true;
+            const val = document.getElementById('buy-name-input').value.trim();
+            purchaseNameManuallyEdited = val !== '';
             renderPurchaseSuggestions();
         }
 
@@ -3199,7 +3294,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 if (!res.ok) return '';
                 const data = await res.json();
                 if (data && data.status === 1 && data.product) {
-                    const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name;
+                    const rawName = data.product.product_name_sk || data.product.product_name_cs || data.product.product_name || data.product.generic_name || data.product.abbreviated_product_name;
                     if (rawName && rawName.trim()) {
                         let resolved = rawName.trim();
                         const brand = (data.product.brands || '').split(',')[0].trim();
@@ -3235,8 +3330,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (resolved) {
                 row.status = 'found';
                 row.name = resolved;
-                if (!purchaseNameManuallyEdited && !document.getElementById('buy-name-input').value.trim()) {
-                    document.getElementById('buy-name-input').value = resolved;
+                const nameInput = document.getElementById('buy-name-input');
+                if (nameInput && !purchaseNameManuallyEdited && nameInput.value.trim() === '') {
+                    nameInput.value = resolved;
                 }
             } else {
                 row.status = 'not_found';
@@ -3306,12 +3402,19 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         async function fetchPurchaseDatabaseNames(ean, sessionId) {
             const onlineIds = ['off', 'obf', 'opf', 'fda'];
+            const variants = getCodeVariants(ean);
 
             await Promise.allSettled(onlineIds.map(async (dbId) => {
                 const row = purchaseDbRows.find(r => r.id === dbId);
                 if (!row) return;
 
-                const resolved = await querySingleDatabase(dbId, ean);
+                let resolved = '';
+                for (const variant of variants) {
+                    resolved = await querySingleDatabase(dbId, variant);
+                    if (sessionId !== purchaseSessionId) return;
+                    if (resolved) break;
+                }
+
                 if (sessionId !== purchaseSessionId) return;
 
                 if (resolved) {
@@ -3319,7 +3422,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     row.name = resolved;
 
                     const nameInput = document.getElementById('buy-name-input');
-                    if (!purchaseNameManuallyEdited && !nameInput.value.trim()) {
+                    if (nameInput && !purchaseNameManuallyEdited && nameInput.value.trim() === '') {
                         nameInput.value = resolved;
                     }
                 } else {
@@ -3340,7 +3443,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             blurActiveElement();
             window.scrollTo(0, 0);
             closeSourcesModal();
+            setBuyScanActive(false);
             await stopAllCameras(true);
+            document.getElementById('camera-overlay-modal').style.display = 'none';
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
@@ -3348,7 +3453,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             lastScanTime = Date.now();
         }
 
-        function confirmPurchaseModal() {
+        async function confirmPurchaseModal() {
             const codeInput = normalizeCode(document.getElementById('buy-code-input').value);
             const rawName = document.getElementById('buy-name-input').value.trim();
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
@@ -3385,7 +3490,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             lastScannedCode = batchKey;
             lastScannedEan = null;
             lastScanTime = 0;
-            resetCameraInactivityTimer();
 
             playBeep('IN');
             const msg = `✅ +${qtyDelta} ks: ${finalName} (#${createdItem.itemNumber})`;
@@ -3394,8 +3498,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             highlightAndSaveItem(batchKey);
 
             resetPurchaseForm();
-            setBuyScanActive(true);
-            updateStatus(msg, 'Pripravený na ďalší nákup – režim 📊 KÓD je aktívny');
+            await openBuyCameraOverlay('CODE');
         }
 
         function manualScan() {
@@ -4172,10 +4275,16 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
                 startTurboDecoder();
 
-                updateStatus(
-                    '✅ Kamera beží',
-                    isFrontCamera ? 'Predná kamera: drž kód cca 30–40 cm od kamery' : (cam.label || `Kamera ${currentCameraIndex + 1}`)
-                );
+                if (currentMode === 'IN' && buyCameraPurpose === 'NAME') {
+                    updateStatus('✅ Kamera beží – odfoť názov', 'Namier na názov produktu a stlač 📸 ODFOTIŤ NÁZOV');
+                } else if (currentMode === 'IN' && buyCameraPurpose === 'EXP') {
+                    updateStatus('✅ Kamera beží – odfoť spotrebu', 'Namier na dátum spotreby a stlač 📸 ODFOTIŤ SPOTREBU');
+                } else {
+                    updateStatus(
+                        '✅ Kamera beží',
+                        isFrontCamera ? 'Predná kamera: drž kód cca 30–40 cm od kamery' : (cam.label || `Kamera ${currentCameraIndex + 1}`)
+                    );
+                }
             } catch (err) {
                 isCameraRunning = false;
                 clearCameraInactivityTimer();
@@ -4379,7 +4488,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 resumeMainCameraAfterOcr = false;
                 const anyCamModalOpen =
                     document.getElementById('scanner-modal')?.style.display === 'flex' ||
-                    document.getElementById('buy-modal')?.style.display === 'flex';
+                    document.getElementById('camera-overlay-modal')?.style.display === 'flex';
                 if (anyCamModalOpen) {
                     await startSelectedCamera();
                 }
