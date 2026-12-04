@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v69</title>
+    <title>Chladnička Kiosk v70</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -585,6 +585,41 @@
             gap: 10px;
         }
 
+        .overlay-manual-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .overlay-manual-row input {
+            flex: 1;
+            min-width: 0;
+            width: auto !important;
+            min-height: 46px;
+            font-size: 0.96rem !important;
+        }
+
+        .overlay-manual-row button {
+            background: #22c55e;
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            padding: 0 18px;
+            min-height: 46px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        #camera-overlay-actions button {
+            min-height: 54px;
+            padding: 15px 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            border-radius: 10px;
+        }
+
         .buy-cam-actions {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -655,19 +690,19 @@
         }
 
         .buy-db-status {
-            font-size: 0.76rem;
+            width: 100%;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #e4e4e7;
             background: #121214;
             border: 1px solid #3f3f46;
-            padding: 0 9px;
+            padding: 8px 10px;
             border-radius: 8px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            white-space: nowrap;
-            flex-shrink: 0;
+            gap: 6px;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
@@ -1203,7 +1238,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v69</span>
+                        <span class="ver-badge">v70</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1317,11 +1352,11 @@
                 <div class="buy-code-row">
                     <input type="text" id="buy-code-input" placeholder="Naskenuj alebo zadaj EAN..." inputmode="numeric" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()">
                     <button type="button" class="buy-ok-btn" onclick="manualBuyCodeLookup()">OK</button>
-                    <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje</button>
                 </div>
 
                 <label for="buy-name-input">NÁZOV produktu</label>
                 <input type="text" id="buy-name-input" placeholder="Zadaj názov..." oninput="onBuyNameManualInput()">
+                <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje názvu</button>
 
                 <div class="buy-details-grid">
                     <div class="buy-field">
@@ -1357,6 +1392,7 @@
         <div class="modal-content">
             <div id="camera-overlay-header" class="scanner-mode-header mode-in">📊 Naskenuj KÓD (EAN / DataMatrix)</div>
             <div id="camera-overlay-slot"></div>
+            <div id="camera-overlay-manual-row" class="overlay-manual-row"></div>
             <div id="camera-overlay-actions" class="modal-actions"></div>
         </div>
     </div>
@@ -1394,7 +1430,7 @@
                 </button>
                 <button type="button" class="mgmt-btn" onclick="copyAiStarterPrompt();">
                     <span class="mgmt-btn-title">📋 Kopírovať prompt pre AI</span>
-                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v69 do schránky</span>
+                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v70 do schránky</span>
                 </button>
                 <button type="button" class="mgmt-btn warn" onclick="closeManagementModal(); clearEmptyItems();">
                     <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
@@ -1498,7 +1534,7 @@
 
     <script>
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v69 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v70 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1506,22 +1542,20 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v69:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v70:
 1. Kiosk režimy (horná lišta):
    - 🔴 VÝBER: odoberanie produktov cez #scanner-modal (kamera, manuálny EAN alebo názov/#č.) s výberom šarže zoradenej podľa priority spotreby a potvrdením odobratia (-1 ks).
    - 🟢 NÁKUP: prehľadný formulár nákupu (#buy-modal) bez vloženej kamery + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110), ktorý sa otvorí dopredu, vykoná akciu a hneď sa zavrie.
    - ⚙️ SPRÁVA: prístup ku cloudu, reportu, zálohám, čisteniu dát a kopírovaniu AI promptu.
-2. NÁKUP (#buy-modal) a vyskakovacia kamera (#camera-overlay-modal):
-   - Čistý formulár #buy-modal zmestí všetky polia na jednu obrazovku bez scrollovania:
-     * Tlačidlá pre vyskakovaciu kameru: 📊 KÓD, 🤖 NÁZOV, 📅 SPOTREBA.
-     * Stavový banner (#buy-current-status), vstup KÓD (+ OK + 🔍 Zdroje pre #sources-modal), NÁZOV (placeholder "Zadaj názov..."), SPOTREBA, Počet ks, Po otvorení (dni), Otvorené.
-   - Zdieľaný blok kamery (#shared-camera-block s #reader) sa dynamicky presúva medzi #scanner-camera-slot (pre VÝBER) a #camera-overlay-slot (pre NÁKUP).
-   - Vyskakovací modál #camera-overlay-modal sa prispôsobuje účelu (buyCameraPurpose = 'CODE' | 'NAME' | 'EXP'):
-     * 'CODE': laserová čiara zapnutá, aktívny dekodér EAN/DataMatrix; po načítaní kódu pípne, vyplní KÓD (pri DataMatrixe aj SPOTREBU), vyhľadá názov a automaticky zavrie #camera-overlay-modal. Dolné tlačidlá: "⌨️ Zadať ručne / Bez EAN" a "✖ Zrušiť".
-     * 'NAME': laser skrytý, dekodér pozastavený; tlačidlo "📸 ODFOTIŤ NÁZOV" cez Gemini API (gemini-3.5-flash-lite) prečíta názov produktu do #buy-name-input a po úspechu automaticky zavrie #camera-overlay-modal.
-     * 'EXP': laser skrytý, dekodér pozastavený; tlačidlo "📸 ODFOTIŤ SPOTREBU" cez Gemini API (gemini-3.5-flash-lite) prečíta dátum spotreby do #buy-exp-input a po úspechu automaticky zavrie #camera-overlay-modal.
+2. NÁKUP (#buy-modal) a vyskakovacia kamera (#camera-overlay-modal) – vylepšenia v70 pre dotykový displej:
+   - Riadok KÓD v #buy-modal obsahuje iba vstup #buy-code-input a tlačidlo "OK". Tlačidlo "🔍 Zdroje názvu" (#buy-db-status) je presunuté priamo pod pole NÁZOV (#buy-name-input) na celú šírku riadku a po kliknutí otvára #sources-modal.
+   - Vyskakovacia kamera #camera-overlay-modal má zväčšené dotykové tlačidlá v #camera-overlay-actions (min-height: 54px, padding: 15px 12px, font-size: 1rem, font-weight: 800).
+   - Priamy riadok na ručné zadanie (#camera-overlay-manual-row) medzi #camera-overlay-slot a #camera-overlay-actions podľa účelu (buyCameraPurpose):
+     * 'CODE': laser zapnutý, EAN/DataMatrix dekodér + priame ručné zadanie EAN kódu (inputmode="numeric", Enter / "OK"), ktoré zapíše kód, spustí lookupPurchaseCode(), pípne a zavrie overlay.
+     * 'NAME': AI čítanie názvu cez Gemini API (gemini-3.5-flash-lite) + priame ručné zadanie názvu predvyplnené z #buy-name-input (Enter / "OK"), ktoré zapíše názov, označí manuálnu úpravu, pípne a zavrie overlay.
+     * 'EXP': AI čítanie dátumu spotreby cez Gemini API + priame zadanie dátumu cez <input type="date"> predvyplnené z #buy-exp-input ("OK"), ktoré zapíše dátum, pípne a zavrie overlay.
    - Kontinuálne skenovanie: kliknutie na 🟢 NÁKUP otvorí #buy-modal a ihneď otvorí #camera-overlay-modal v režime 'CODE'. Kliknutie na "✅ Vložiť do chladničky" uloží šaržu (#X), zapíše názov do katalógu, vyčistí formulár a ihneď znova otvorí #camera-overlay-modal v režime 'CODE'. Kliknutie na "✖ Zavrieť" vypne kamery a zavrie oba modály.
-   - Spoľahlivé automatické doplnenie názvu z online databáz (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) v fetchPurchaseDatabaseNames() vrátane variantov kódu, pokiaľ je pole #buy-name-input prázdne a nebolo ručne upravené.
+   - Automatické doplnenie názvu z online databáz (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) v fetchPurchaseDatabaseNames() vrátane variantov kódu, pokiaľ je pole #buy-name-input prázdne a nebolo ručne upravené.
 3. Skener kódov (#scanner-modal pre VÝBER):
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E a 2D GS1 DataMatrix (html5-qrcode + natívny BarcodeDetector turbo dekodér) alebo manuálne zadanie EAN / názvu / #čísla.
    - Prepínanie predná/zadná kamera, automatické zrkadlenie prednej kamery, automatické vypnutie po 120 s nečinnosti a pri skrytí karty.
@@ -2846,16 +2880,89 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             updateLaserLineVisibility();
         }
 
+        async function confirmOverlayManualInput() {
+            unlockAudio();
+            const inp = document.getElementById('camera-overlay-manual-input');
+            if (!inp) return;
+
+            if (buyCameraPurpose === 'CODE') {
+                const rawVal = inp.value;
+                const parsed = parseScannedBarcode(rawVal);
+
+                if (parsed.expiry) {
+                    document.getElementById('buy-exp-input').value = parsed.expiry;
+                }
+
+                if (parsed.ean) {
+                    document.getElementById('buy-code-input').value = parsed.ean;
+                    lookupPurchaseCode(parsed.ean);
+                    showToast(
+                        parsed.expiry
+                            ? `✅ Kód ${parsed.ean} + spotreba ${formatShortDateSk(parsed.expiry)}`
+                            : `✅ Kód zadaný: ${parsed.ean}`
+                    );
+                } else {
+                    document.getElementById('buy-code-input').value = '';
+                    lookupPurchaseCode('');
+                    if (parsed.isGs1 && parsed.expiry) {
+                        showToast(`✅ Spotreba z 2D kódu: ${formatShortDateSk(parsed.expiry)}`);
+                    }
+                }
+
+                playBeep('IN');
+                await closeBuyCameraOverlay(false);
+            } else if (buyCameraPurpose === 'NAME') {
+                const nameVal = inp.value.trim();
+                document.getElementById('buy-name-input').value = nameVal;
+                purchaseNameManuallyEdited = nameVal !== '';
+                renderPurchaseSuggestions();
+                if (nameVal) {
+                    showToast(`✅ Názov zadaný: ${nameVal}`);
+                }
+                playBeep('IN');
+                await closeBuyCameraOverlay(false);
+            } else {
+                const expVal = inp.value;
+                document.getElementById('buy-exp-input').value = expVal;
+                if (expVal) {
+                    showToast(`✅ Spotreba zadaná: ${formatShortDateSk(expVal)}`);
+                }
+                playBeep('IN');
+                await closeBuyCameraOverlay(false);
+            }
+        }
+
         function renderBuyCameraOverlayUi() {
             const headerEl = document.getElementById('camera-overlay-header');
+            const manualRowEl = document.getElementById('camera-overlay-manual-row');
             const actionsEl = document.getElementById('camera-overlay-actions');
             const modalContentEl = document.querySelector('#camera-overlay-modal .modal-content');
-            if (!headerEl || !actionsEl || !modalContentEl) return;
+            if (!headerEl || !manualRowEl || !actionsEl || !modalContentEl) return;
+
+            manualRowEl.innerHTML = '';
+            const inp = document.createElement('input');
+            inp.id = 'camera-overlay-manual-input';
+            inp.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    confirmOverlayManualInput();
+                }
+            };
+
+            const okBtn = document.createElement('button');
+            okBtn.type = 'button';
+            okBtn.innerText = 'OK';
+            okBtn.onclick = confirmOverlayManualInput;
 
             if (buyCameraPurpose === 'CODE') {
                 modalContentEl.style.borderColor = 'var(--color-in)';
                 headerEl.className = 'scanner-mode-header mode-in';
                 headerEl.innerText = '📊 Naskenuj KÓD (EAN / DataMatrix)';
+
+                inp.type = 'text';
+                inp.placeholder = 'Alebo zadaj EAN kód ručne...';
+                inp.setAttribute('inputmode', 'numeric');
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="closeBuyCameraOverlay(true)">⌨️ Zadať ručne / Bez EAN</button>
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zrušiť</button>
@@ -2864,6 +2971,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 modalContentEl.style.borderColor = '#3b82f6';
                 headerEl.className = 'scanner-mode-header mode-ai-name';
                 headerEl.innerText = '🤖 Odfoť NÁZOV produktu z obalu';
+
+                inp.type = 'text';
+                inp.placeholder = 'Alebo napíš názov ručne...';
+                inp.value = document.getElementById('buy-name-input')?.value || '';
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureBuyNameFromOverlay()">📸 ODFOTIŤ NÁZOV</button>
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zavrieť</button>
@@ -2872,11 +2984,18 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 modalContentEl.style.borderColor = '#eab308';
                 headerEl.className = 'scanner-mode-header mode-ai-exp';
                 headerEl.innerText = '📅 Odfoť dátum SPOTREBY z obalu';
+
+                inp.type = 'date';
+                inp.value = document.getElementById('buy-exp-input')?.value || '';
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#eab308; color:#000000;" onclick="captureBuyDateFromOverlay()">📸 ODFOTIŤ SPOTREBU</button>
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zavrieť</button>
                 `;
             }
+
+            manualRowEl.appendChild(inp);
+            manualRowEl.appendChild(okBtn);
         }
 
         async function openBuyCameraOverlay(purpose = 'CODE') {
@@ -2950,7 +3069,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             document.getElementById('buy-qty-input').value = '1';
             document.getElementById('buy-after-open-input').value = '';
             document.getElementById('buy-opened-check').checked = false;
-            document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
+            document.getElementById('buy-db-status').innerText = '🔍 Zdroje názvu';
             document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
             renderPurchaseSuggestions();
         }
@@ -2993,7 +3112,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 purchaseEan = null;
                 purchaseDbRows = [];
                 document.getElementById('buy-code-input').value = '';
-                document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
+                document.getElementById('buy-db-status').innerText = '🔍 Zdroje názvu';
                 document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka (bez kódu)</strong> • 🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
                 renderPurchaseSuggestions();
                 return;
@@ -3048,7 +3167,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 }
             }
 
-            document.getElementById('buy-db-status').innerText = '🔍 Zdroje (⏳)';
+            document.getElementById('buy-db-status').innerText = '🔍 Zdroje názvu (⏳)';
             renderPurchaseSuggestions();
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
@@ -3345,7 +3464,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         function updateBuyDbSummary() {
             if (!purchaseDbRows.length) {
-                document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
+                document.getElementById('buy-db-status').innerText = '🔍 Zdroje názvu';
                 return;
             }
             const stillSearching = purchaseDbRows.some(r => r.status === 'searching' || r.status === 'retrying');
@@ -3353,7 +3472,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
             const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
             const totalSources = purchaseDbRows.length;
-            document.getElementById('buy-db-status').innerText = `🔍 Zdroje (${foundCount}/${totalSources})`;
+            document.getElementById('buy-db-status').innerText = `🔍 Zdroje názvu (${foundCount}/${totalSources})`;
         }
 
         function renderPurchaseSuggestions() {
