@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v73</title>
+    <title>Chladnička Kiosk v74</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
@@ -642,52 +642,6 @@
             border-radius: 10px;
         }
 
-        .buy-cam-actions {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-
-        .buy-cam-btn {
-            border: 2px solid #3f3f46;
-            border-radius: 10px;
-            padding: 11px 6px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            cursor: pointer;
-            background: #27272a;
-            color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            text-align: center;
-            line-height: 1.15;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
-        }
-
-        .buy-cam-btn:active {
-            transform: scale(0.97);
-        }
-
-        .buy-cam-btn.scan-btn {
-            background: #14532d;
-            border-color: var(--color-in);
-            color: #dcfce7;
-        }
-
-        .buy-cam-btn.ai-name-btn {
-            background: #1e3a8a;
-            border-color: #3b82f6;
-            color: #ffffff;
-        }
-
-        .buy-cam-btn.ai-exp-btn {
-            background: #713f12;
-            border-color: #eab308;
-            color: #fef08a;
-        }
-
         .buy-db-status {
             display: flex;
             width: fit-content;
@@ -714,13 +668,6 @@
             background: #18181b;
         }
 
-        .buy-details-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            align-items: end;
-        }
-
         .buy-field {
             display: flex;
             flex-direction: column;
@@ -732,37 +679,31 @@
             margin-bottom: 0;
         }
 
+        .buy-open-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 6px;
+            align-items: end;
+        }
+
+        .buy-opened-box {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #121214;
+            border: 1px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
         #buy-modal .form-block input[type="date"],
         #buy-modal .form-block input[type="number"] {
             height: 40px;
             min-height: 40px;
             min-width: 0;
-        }
-
-        .buy-opened-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: #121214;
-            border: 1px solid #444;
-            border-radius: 8px;
-            padding: 8px 10px;
-            height: 40px;
-            width: 100%;
-            cursor: pointer;
-        }
-
-        .buy-opened-wrap span {
-            font-size: 0.82rem;
-            color: #d4d4d8;
-            font-weight: 600;
-        }
-
-        .buy-opened-wrap input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
         }
 
         .alerts-sections-wrap {
@@ -968,30 +909,46 @@
             margin-bottom: -4px;
         }
 
-        .modal-content label.buy-lbl-code,
-        .modal-content label.buy-lbl-name,
-        .modal-content label.buy-lbl-exp {
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 0.75rem;
-            display: block;
-            margin-bottom: 2px;
+        .modal-content .buy-field label {
+            margin-bottom: 0;
         }
 
-        .modal-content label.buy-lbl-code {
+        .buy-lbl-code,
+        .buy-lbl-name,
+        .buy-lbl-exp {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .buy-lbl-code:active,
+        .buy-lbl-name:active,
+        .buy-lbl-exp:active {
+            transform: scale(0.98);
+        }
+
+        .buy-lbl-code {
             background: #14532d;
             color: #dcfce7;
             border: 1px solid #22c55e;
         }
 
-        .modal-content label.buy-lbl-name {
+        .buy-lbl-name {
             background: #1e3a8a;
             color: #dbeafe;
             border: 1px solid #3b82f6;
         }
 
-        .modal-content label.buy-lbl-exp {
+        .buy-lbl-exp {
             background: #713f12;
             color: #fef08a;
             border: 1px solid #eab308;
@@ -1278,7 +1235,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v73</span>
+                        <span class="ver-badge">v74</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -1379,46 +1336,38 @@
         <div class="modal-content">
             <div class="scanner-mode-header mode-in"><span class="mode-circle in">+</span> NÁKUP (Vložiť)</div>
 
-            <div class="buy-cam-actions">
-                <button type="button" id="buy-btn-scan-mode" class="buy-cam-btn scan-btn" onclick="openBuyCameraOverlay('CODE')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg> KÓD</button>
-                <button type="button" id="buy-btn-ai-name" class="buy-cam-btn ai-name-btn" onclick="openBuyCameraOverlay('NAME')">🏷️ NÁZOV</button>
-                <button type="button" id="buy-btn-ai-exp" class="buy-cam-btn ai-exp-btn" onclick="openBuyCameraOverlay('EXP')">📅 SPOTREBA</button>
-            </div>
-
             <div class="buy-status-banner" id="buy-current-status"></div>
 
             <div class="form-block">
-                <label for="buy-code-input" class="buy-lbl-code">KÓD</label>
+                <button type="button" class="buy-lbl-code" onclick="openBuyCameraOverlay('CODE')">📷 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg> KÓD</button>
                 <input type="text" id="buy-code-input" placeholder="Naskenuj alebo zadaj EAN..." inputmode="numeric" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()" onchange="manualBuyCodeLookup()">
 
-                <label for="buy-name-input" class="buy-lbl-name">NÁZOV</label>
+                <button type="button" class="buy-lbl-name" onclick="openBuyCameraOverlay('NAME')">📷 🏷️ NÁZOV</button>
                 <input type="text" id="buy-name-input" placeholder="Zadaj názov..." oninput="onBuyNameManualInput()">
 
                 <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje názvu</button>
 
-                <div class="buy-details-grid">
-                    <div class="buy-field">
-                        <label for="buy-exp-input" class="buy-lbl-exp">SPOTREBA</label>
-                        <input type="date" id="buy-exp-input">
-                    </div>
-                    <div class="buy-field">
-                        <label for="buy-qty-input">POČET KS</label>
-                        <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
-                    </div>
-                    <div class="buy-field">
-                        <label for="buy-added-date-input">Dátum nákupu</label>
-                        <input type="date" id="buy-added-date-input">
-                    </div>
+                <button type="button" class="buy-lbl-exp" onclick="openBuyCameraOverlay('EXP')">📷 📅 SPOTREBA</button>
+                <input type="date" id="buy-exp-input">
+
+                <div class="buy-field">
+                    <label for="buy-qty-input">Počet ks</label>
+                    <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
+                </div>
+
+                <div class="buy-field">
+                    <label for="buy-added-date-input">Dátum nákupu</label>
+                    <input type="date" id="buy-added-date-input">
+                </div>
+
+                <div class="buy-open-row">
                     <div class="buy-field">
                         <label for="buy-opened-date-input">Dátum otvorenia</label>
                         <input type="date" id="buy-opened-date-input" onchange="onBuyOpenedDateChange()">
                     </div>
-                    <div class="buy-field">
-                        <label class="buy-opened-wrap" for="buy-opened-check">
-                            <span>Otvorený</span>
-                            <input type="checkbox" id="buy-opened-check" onchange="onBuyOpenedToggle()">
-                        </label>
-                    </div>
+                    <label class="buy-opened-box" for="buy-opened-check" title="Otvorený">
+                        <input type="checkbox" id="buy-opened-check" onchange="onBuyOpenedToggle()" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                    </label>
                     <div class="buy-field">
                         <label for="buy-after-open-input">Počet dní do spotreby</label>
                         <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
@@ -1475,7 +1424,7 @@
                 </button>
                 <button type="button" class="mgmt-btn" onclick="copyAiStarterPrompt();">
                     <span class="mgmt-btn-title">📋 Kopírovať prompt pre AI</span>
-                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v73 do schránky</span>
+                    <span class="mgmt-btn-sub">Skopíruje štartovací text s popisom verzie v74 do schránky</span>
                 </button>
                 <button type="button" class="mgmt-btn warn" onclick="closeManagementModal(); clearEmptyItems();">
                     <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
@@ -1581,7 +1530,7 @@
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v73 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v74 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1589,20 +1538,20 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v73:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v74:
 1. Kiosk režimy (horná lišta) a zjednotené hlavičky okien:
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal s hlavičkou "− SPOTREBA – Odobrať" na odoberanie produktov (kamera, manuálny EAN alebo názov/#č.) s výberom šarže zoradenej podľa priority spotreby a potvrdením odobratia (-1 ks).
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal s hlavičkou "+ NÁKUP (Vložiť)" + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - ⚙️ SPRÁVA: prístup ku cloudu, reportu, zálohám, čisteniu dát a kopírovaniu AI promptu.
-2. NÁKUP (#buy-modal) a vyskakovacia kamera (#camera-overlay-modal) – vylepšenia v73:
-   - Nadpis okna nákupu zmenený na "+ NÁKUP (Vložiť)" (zátvorky namiesto pomlčky).
-   - Odstránené nadbytočné tlačidlo "OK" pri poli KÓD (#buy-code-input na celú šírku riadku); vyhľadávanie kódu manualBuyCodeLookup() sa spúšťa automaticky pri Enteri aj onchange.
-   - Farebne podfarbené popisky zladené s hornými tlačidlami kamery: "KÓD" (.buy-lbl-code, zelený), "NÁZOV" (.buy-lbl-name, modrý), "SPOTREBA" (.buy-lbl-exp, žltý/jantárový).
-   - Vycentrované tlačidlo zdrojov (#buy-db-status) pod poľom NÁZOV so šírkou fit-content a textom "🔍 Produkt sa vyskytuje v (X/Y) zdrojoch" po vyhľadaní (počas hľadania "🔍 Hľadám v zdrojoch...", pred hľadaním "🔍 Zdroje názvu").
-   - Kompaktná 2-stĺpcová mriežka (.buy-details-grid, 1fr 1fr):
-     * Riadok 1: vľavo "SPOTREBA" (.buy-lbl-exp + #buy-exp-input), vpravo "POČET KS" (#buy-qty-input).
-     * Riadok 2: vľavo "Dátum nákupu" (#buy-added-date-input), vpravo "Dátum otvorenia" (#buy-opened-date-input – výber dátumu automaticky zaškrtne #buy-opened-check a prepočíta SPOTREBU).
-     * Riadok 3: vľavo prepínač "Otvorený" (#buy-opened-check), vpravo skrátený popisok "Počet dní do spotreby" (#buy-after-open-input) pre lepšie zobrazenie na jeden riadok.
+2. NÁKUP (#buy-modal) a vyskakovacia kamera (#camera-overlay-modal) – úpravy v74:
+   - Odstránené horné 3 tlačidlá kamery (.buy-cam-actions). Samotné farebné pásy KÓD, NÁZOV a SPOTREBA sú premenené priamo na veľké dotykové tlačidlá (<button type="button">) na celú šírku riadku (min-height: 44px):
+     * Zelené tlačidlo KÓD (.buy-lbl-code, onclick="openBuyCameraOverlay('CODE')"): ikona 📷 + čiarový kód SVG + "KÓD", pod ním #buy-code-input na celú šírku.
+     * Modré tlačidlo NÁZOV (.buy-lbl-name, onclick="openBuyCameraOverlay('NAME')"): ikona 📷 + "🏷️ NÁZOV", pod ním #buy-name-input na celú šírku a vycentrované tlačidlo zdrojov #buy-db-status.
+     * Žlté/jantárové tlačidlo SPOTREBA (.buy-lbl-exp, onclick="openBuyCameraOverlay('EXP')"): ikona 📷 + "📅 SPOTREBA", pod ním #buy-exp-input na celú šírku riadku.
+   - Nové rozloženie spodných polí v #buy-modal:
+     * Samostatný riadok na celú šírku pre "Počet ks" (malými písmenami) + #buy-qty-input.
+     * Samostatný riadok na celú šírku pre "Dátum nákupu" + #buy-added-date-input.
+     * Kompaktný 1-riadkový blok (.buy-open-row, grid-template-columns: 1fr auto 1fr) pre otvorenie: vľavo "Dátum otvorenia" (#buy-opened-date-input), v strede štvorcový box 40x40 px so zafajknutím (#buy-opened-check), vpravo "Počet dní do spotreby" (#buy-after-open-input).
    - Kontinuálne skenovanie: otvorenie 🟢 NÁKUP otvorí #buy-modal a ihneď otvorí #camera-overlay-modal v režime 'CODE'; "✅ Zapísať" uloží šaržu (#X), zapíše názov do katalógu, vyčistí formulár a ihneď znova otvorí kameru v režime 'CODE'.
    - Automatické doplnenie názvu z online databáz (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) v fetchPurchaseDatabaseNames() vrátane variantov kódu, pokiaľ je pole #buy-name-input prázdne a nebolo ručne upravené.
 3. Skener kódov (#scanner-modal pre SPOTREBU):
