@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v78</title>
+    <title>Chladnička Kiosk v79</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -844,6 +844,33 @@
             min-width: 0;
         }
 
+        .date-placeholder-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .date-placeholder-wrap input[type="date"] {
+            color: transparent;
+        }
+
+        .date-placeholder-wrap input[type="date"].has-value {
+            color: #ffffff;
+        }
+
+        .date-placeholder-text {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0a0ab;
+            font-size: 0.88rem;
+            pointer-events: none;
+        }
+
+        .date-placeholder-wrap input[type="date"].has-value + .date-placeholder-text {
+            display: none;
+        }
+
         .alerts-sections-wrap {
             display: flex;
             flex-direction: column;
@@ -1078,8 +1105,9 @@
             color: #000000;
             border: none;
             border-radius: 7px;
-            padding: 6px 9px;
-            font-size: 0.76rem;
+            min-width: 40px;
+            padding: 6px 10px;
+            font-size: 0.86rem;
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
@@ -1090,10 +1118,18 @@
             color: #ffffff;
             border: none;
             border-radius: 7px;
-            padding: 6px 8px;
-            font-size: 0.82rem;
+            min-width: 36px;
+            padding: 6px 9px;
+            font-size: 0.86rem;
             font-weight: 800;
             cursor: pointer;
+        }
+
+        .shopping-legend {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.3;
         }
 
         .form-block {
@@ -1506,7 +1542,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v78</span>
+                        <span class="ver-badge">v79</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1569,6 +1605,7 @@
                 <button type="button" onclick="addManualShoppingItem()">+ Pridať</button>
             </div>
             <div id="shopping-list" class="shopping-list-wrap"></div>
+            <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Kúpiť a zapísať do zásob &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
             <div class="modal-actions">
                 <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:white; display:none;" onclick="clearShoppingList()">🧹 Vyčistiť zoznam</button>
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()">✖ Zavrieť</button>
@@ -1653,7 +1690,10 @@
                 <input type="text" id="buy-name-input" placeholder="Naskenuj alebo zadaj názov..." oninput="onBuyNameManualInput()">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'BUY')">📷 📅 SPOTREBA</button>
-                <input type="text" id="buy-exp-input" placeholder="Naskenuj alebo vyplň" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'">
+                <div class="date-placeholder-wrap">
+                    <input type="date" id="buy-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
+                    <span class="date-placeholder-text">Naskenuj alebo vyplň...</span>
+                </div>
 
                 <div class="buy-open-row">
                     <div class="buy-field">
@@ -1714,7 +1754,7 @@
                             <span class="mgmt-btn-sub">Prenos na ďalšie zariadenie</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Verzia v78</span>
+                            <span class="mgmt-btn-title">🏷️ Verzia v79</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1797,7 +1837,10 @@
                 <input type="text" id="edit-name-input" placeholder="Naskenuj alebo zadaj názov...">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'EDIT')">📷 📅 SPOTREBA</button>
-                <input type="text" id="edit-exp-input" placeholder="Naskenuj alebo vyplň" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'">
+                <div class="date-placeholder-wrap">
+                    <input type="date" id="edit-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
+                    <span class="date-placeholder-text">Naskenuj alebo vyplň...</span>
+                </div>
 
                 <div class="buy-open-row">
                     <div class="buy-field">
@@ -1849,12 +1892,30 @@
         <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
             <h3>📱 Zdieľať Cloud (QR)</h3>
             <div id="cloud-qr-info" style="font-size:0.82rem; color:var(--text-muted);"></div>
-            <div id="cloud-qr-box" class="cloud-qr-box"></div>
+            <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
+                <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN na zašifrovanie QR kódu:</p>
+                <input type="password" id="cloud-qr-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
+                <button type="button" style="background:#2563eb; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer;" onclick="generateEncryptedCloudQr()">🔐 Vygenerovať QR</button>
+            </div>
+            <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
             <div id="cloud-qr-warning" style="display:none; background:#450a0a; border:1px solid #ef4444; color:#fecaca; padding:12px; border-radius:10px; font-size:0.86rem; font-weight:600;">
                 ⚠️ Najprv nastav URL cloudu v ☁️ Cloud nastavenie.
             </div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudQrModal()">✖ Zavrieť</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="cloud-pin-unlock-modal" style="z-index: 130;">
+        <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
+            <h3>🔐 Odomknúť Cloud QR</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN kód pre dešifrovanie nastavení Cloudu:</p>
+            <input type="password" id="cloud-pin-unlock-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-miestny PIN" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
+            <div id="cloud-pin-unlock-error" style="display:none; color:#f87171; font-size:0.82rem; font-weight:700;">❌ Nesprávny PIN</div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudPinUnlockModal()">✖ Zrušiť</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="unlockEncryptedCloudQr()">🔓 Odomknúť</button>
             </div>
         </div>
     </div>
@@ -1867,7 +1928,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v78 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v79 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1875,28 +1936,23 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v78:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov (kamera, manuálny EAN alebo názov/#č.) s výberom šarže zoradenej podľa priority spotreby a potvrdením odobratia (-1 ks).
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
-   - • SPRÁVA (Dáta a cloud): modrý krúžok s bielou bodkou (.mode-circle.mgmt), podnadpis na 1 riadok ("Dáta a cloud"), jednotná výška všetkých troch tlačidiel (.mode-btn { min-height: 58px; }).
-2. Nákupný zoznam v78 (#shopping-modal, oddelený pre každý priestor):
-   - Dátový model shoppingList: pole položiek { id, ean, name, qty, addedAt } ukladané pod fridge_shopping_<roomId> a synchronizované cez Firebase Realtime Database aj JSON zálohy.
-   - Tlačidlo košíka #btn-shopping ("🛒" + počet) v hornej lište vedľa zvončeka #btn-alerts, zvýraznené triedou .has-items pri >= 1 položke.
-   - Automatické pridanie pri minutí posledného kusu (0 ks) v deductFromBatch() aj saveEditModal() (ak nezostala žiadna iná aktívna šarža s rovnakým EAN/názvom) + toast s tlačidlom "Späť".
-   - Rýchle ručné pridanie položky bez EAN, úprava počtu kusov (−/+), tlačidlo "+ NÁKUP" (otvorí #buy-modal bez kamery a predvyplní NÁZOV, POČET KS a KÓD), odstránenie položky "✓" a automatické odškrtnutie po zapísaní v confirmPurchaseModal().
-   - Tlačidlo "🛒 Do nákupu" aj v okne UPRAVIŤ POLOŽKU (#edit-modal).
+   - • SPRÁVA (Dáta a cloud): modrý krúžok s bielou bodkou (.mode-circle.mgmt), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
+2. Nákupný zoznam v79 (#shopping-modal, oddelený pre každý priestor):
+   - Tlačidlá "+✓" (kúpiť a zapísať do zásob) a "✓" (iba odškrtnúť zo zoznamu) s jednoriadkovou vysvetlivkou nad .modal-actions.
+   - Automatické pridanie pri minutí posledného kusu (0 ks) v deductFromBatch() aj saveEditModal() + toast s tlačidlom "Späť", ručné pridanie, úprava počtu (−/+), tlačidlo "🛒 Do nákupu" v #edit-modal.
 3. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
+   - Natívne <input type="date"> polia SPOTREBA (#buy-exp-input, #edit-exp-input) v .date-placeholder-wrap s trvalým prekryvným predpisom "Naskenuj alebo vyplň..." a zachovanou kalendárovou šípkou.
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
-4. SPRÁVA (#management-modal) na 1 obrazovku:
-   - Cloud nastavenie, Zdieľať Cloud (QR), Verzia v78 (kopíruje AI prompt), STAV ZÁSOB (PDF/Excel), Záloha dát (.json), Obnoviť databázu (.json), Vymazať minuté (0 ks), Vyprázdniť zásoby, Katalóg čistenie.
+4. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
+   - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM cez Web Crypto API PBKDF2, payload fridgeCloudEnc: 1) + dešifrovací modál #cloud-pin-unlock-modal pri skenovaní + spätná kompatibilita pre nešifrované QR (fridgeCloudSync: 1).
+   - Cloud nastavenie, Verzia v79 (kopíruje AI prompt), STAV ZÁSOB (PDF/Excel), Záloha dát (.json), Obnoviť databázu (.json), Vymazať minuté (0 ks), Vyprázdniť zásoby, Katalóg čistenie.
 5. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (html5-qrcode + natívny BarcodeDetector), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
-
-BUDÚCE NÁPADY NA VYLEPŠENIE:
-- História spotreby a jednoduchý prehľad spotrebovaných vs. vyhodených potravín.
-- Rýchle šablóny pre často kupované položky bez EAN (ovocie, pečivo, domáce jedlá).
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -1935,20 +1991,83 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         let buyCameraPurpose = 'CODE';
         let cameraTargetModal = 'BUY';
         let activeShoppingItemId = null;
+        let pendingEncryptedCloudPayload = null;
 
         let sharedAudioCtx = null;
+
+        function syncDatePlaceholder(el) {
+            if (!el) return;
+            el.classList.toggle('has-value', String(el.value || '').trim() !== '');
+        }
 
         function setDateInputValue(id, val) {
             const el = document.getElementById(id);
             if (!el) return;
-            const cleanVal = String(val || '').trim();
-            if (cleanVal) {
-                el.type = 'date';
-                el.value = cleanVal;
-            } else {
-                el.value = '';
-                el.type = 'text';
+            el.value = String(val || '').trim();
+            syncDatePlaceholder(el);
+        }
+
+        function bytesToBase64(bytes) {
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
             }
+            return btoa(bin);
+        }
+
+        function base64ToBytes(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function derivePinAesKey(pin, saltBytes) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(String(pin)),
+                { name: 'PBKDF2' },
+                false,
+                ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: saltBytes,
+                    iterations: 100000,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function encryptCloudPayloadWithPin(payloadObj, pin) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await derivePinAesKey(pin, salt);
+            const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+            const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+            return {
+                fridgeCloudEnc: 1,
+                salt: bytesToBase64(salt),
+                iv: bytesToBase64(iv),
+                data: bytesToBase64(new Uint8Array(cipherBuf))
+            };
+        }
+
+        async function decryptCloudPayloadWithPin(encObj, pin) {
+            const salt = base64ToBytes(encObj.salt);
+            const iv = base64ToBytes(encObj.iv);
+            const cipherBytes = base64ToBytes(encObj.data);
+            const key = await derivePinAesKey(pin, salt);
+            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+            return JSON.parse(new TextDecoder().decode(plainBuf));
         }
 
         function showToast(message, durationMs = 3200, undoCallback = null) {
@@ -2014,7 +2133,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
 
             const msg = copied
-                ? '✅ Štartovací prompt v78 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v79 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2526,10 +2645,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return formatLocalDate(d);
         }
 
-        function calculateDateAfterDays(days) {
-            return calculateDateAfterDaysFrom('', days);
-        }
-
         function onAfterOpenDaysInput(prefix) {
             const daysInput = document.getElementById(`${prefix}-after-open-input`);
             if (!daysInput) return;
@@ -2610,6 +2725,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 'edit-modal',
                 'cloud-modal',
                 'cloud-qr-modal',
+                'cloud-pin-unlock-modal',
                 'management-modal'
             ];
             return overlayModalIds.some(id => {
@@ -2622,7 +2738,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -2813,14 +2929,15 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 const buyBtn = document.createElement('button');
                 buyBtn.type = 'button';
                 buyBtn.className = 'shop-buy-btn';
-                buyBtn.innerText = '+ NÁKUP';
+                buyBtn.innerText = '+✓';
+                buyBtn.title = 'Kúpiť a zapísať do zásob';
                 buyBtn.onclick = () => buyFromShoppingList(item.id);
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'shop-del-btn';
                 delBtn.innerText = '✓';
-                delBtn.title = 'Odstrániť zo zoznamu';
+                delBtn.title = 'Iba odškrtnúť zo zoznamu bez uloženia do zásob';
                 delBtn.onclick = () => removeShoppingItem(item.id);
 
                 ctrls.appendChild(minusBtn);
@@ -3440,6 +3557,18 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return batchKey;
         }
 
+        function applyDecodedCloudSettings(parsedObj) {
+            const urlInput = document.getElementById('cloud-url-input');
+            const roomInput = document.getElementById('cloud-room-input');
+            const secretInput = document.getElementById('cloud-secret-input');
+            const geminiInput = document.getElementById('cloud-gemini-key-input');
+
+            if (urlInput) urlInput.value = String(parsedObj.url || '').trim();
+            if (roomInput) roomInput.value = String(parsedObj.room || '').trim().toLowerCase();
+            if (secretInput) secretInput.value = String(parsedObj.secret || '').trim();
+            if (geminiInput) geminiInput.value = String(parsedObj.geminiKey || '').trim();
+        }
+
         async function handleCloudQrDecoded(rawText) {
             const now = Date.now();
             const cleanText = String(rawText || '').trim();
@@ -3458,6 +3587,17 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 parsedObj = null;
             }
 
+            if (parsedObj && typeof parsedObj === 'object' && parsedObj.fridgeCloudEnc === 1 && parsedObj.salt && parsedObj.iv && parsedObj.data) {
+                pendingEncryptedCloudPayload = parsedObj;
+                playBeep('IN');
+                await closeBuyCameraOverlay(false);
+                document.getElementById('cloud-pin-unlock-input').value = '';
+                document.getElementById('cloud-pin-unlock-error').style.display = 'none';
+                document.getElementById('cloud-pin-unlock-modal').style.display = 'flex';
+                setTimeout(() => document.getElementById('cloud-pin-unlock-input').focus(), 50);
+                return;
+            }
+
             if (!parsedObj || typeof parsedObj !== 'object' || parsedObj.fridgeCloudSync !== 1) {
                 playBeep('ERR');
                 updateStatus('⚠️ Neplatný QR kód', 'Tento QR kód neobsahuje konfiguráciu Cloudu');
@@ -3465,20 +3605,40 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 return;
             }
 
-            const urlInput = document.getElementById('cloud-url-input');
-            const roomInput = document.getElementById('cloud-room-input');
-            const secretInput = document.getElementById('cloud-secret-input');
-            const geminiInput = document.getElementById('cloud-gemini-key-input');
-
-            if (urlInput) urlInput.value = String(parsedObj.url || '').trim();
-            if (roomInput) roomInput.value = String(parsedObj.room || '').trim().toLowerCase();
-            if (secretInput) secretInput.value = String(parsedObj.secret || '').trim();
-            if (geminiInput) geminiInput.value = String(parsedObj.geminiKey || '').trim();
-
+            applyDecodedCloudSettings(parsedObj);
             playBeep('IN');
             await closeBuyCameraOverlay(false);
             showToast('✅ Cloud nastavenia načítané z QR kódu');
             updateStatus('✅ Cloud nastavenia načítané z QR kódu', 'Skontroluj údaje a stlač Pripojiť', true);
+        }
+
+        function closeCloudPinUnlockModal() {
+            blurActiveElement();
+            pendingEncryptedCloudPayload = null;
+            document.getElementById('cloud-pin-unlock-modal').style.display = 'none';
+        }
+
+        async function unlockEncryptedCloudQr() {
+            const pin = document.getElementById('cloud-pin-unlock-input').value.trim();
+            const errEl = document.getElementById('cloud-pin-unlock-error');
+            if (!/^\d{4}$/.test(pin) || !pendingEncryptedCloudPayload) {
+                errEl.style.display = 'block';
+                playBeep('ERR');
+                return;
+            }
+
+            try {
+                const decrypted = await decryptCloudPayloadWithPin(pendingEncryptedCloudPayload, pin);
+                applyDecodedCloudSettings(decrypted);
+                pendingEncryptedCloudPayload = null;
+                document.getElementById('cloud-pin-unlock-modal').style.display = 'none';
+                playBeep('IN');
+                showToast('✅ Cloud nastavenia odomknuté a načítané');
+                updateStatus('✅ Cloud nastavenia odomknuté a načítané', 'Skontroluj údaje a stlač Pripojiť', true);
+            } catch (e) {
+                errEl.style.display = 'block';
+                playBeep('ERR');
+            }
         }
 
         async function processScannedResult(parsed, fromCamera = false) {
@@ -3729,10 +3889,6 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     updateStatus('📅 Namier na dátum spotreby', 'Keď bude ostrý, stlač 📸 ODFOTIŤ SPOTREBU');
                 }
             }
-        }
-
-        async function openBuyCameraOverlay(purpose = 'CODE') {
-            return openCameraOverlay(purpose, 'BUY');
         }
 
         function openCloudQrScanner() {
@@ -5458,30 +5614,59 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const box = document.getElementById('cloud-qr-box');
             const warn = document.getElementById('cloud-qr-warning');
             const info = document.getElementById('cloud-qr-info');
-            if (!box || !warn || !info) return;
+            const pinStep = document.getElementById('cloud-qr-pin-step');
+            const pinInput = document.getElementById('cloud-qr-pin-input');
+            if (!box || !warn || !info || !pinStep || !pinInput) return;
 
             box.innerHTML = '';
+            box.style.display = 'none';
             const hasUrl = !!(cloudConfig.url && cloudConfig.url.trim());
             const roomText = getCurrentRoomId();
 
             if (!hasUrl) {
                 info.innerText = '';
-                box.style.display = 'none';
+                pinStep.style.display = 'none';
                 warn.style.display = 'block';
             } else {
                 warn.style.display = 'none';
-                box.style.display = 'flex';
                 info.innerText = `Domácnosť / priestor: ${roomText} (${getCurrentRoomLabel()})`;
+                pinInput.value = '';
+                pinStep.style.display = 'flex';
+            }
 
-                const payload = JSON.stringify({
-                    fridgeCloudSync: 1,
+            document.getElementById('cloud-qr-modal').style.display = 'flex';
+            if (hasUrl) {
+                setTimeout(() => pinInput.focus(), 50);
+            }
+        }
+
+        async function generateEncryptedCloudQr() {
+            const pinInput = document.getElementById('cloud-qr-pin-input');
+            const pinStep = document.getElementById('cloud-qr-pin-step');
+            const box = document.getElementById('cloud-qr-box');
+            const warn = document.getElementById('cloud-qr-warning');
+            const pin = (pinInput?.value || '').trim();
+
+            if (!/^\d{4}$/.test(pin)) {
+                playBeep('ERR');
+                showToast('⚠️ Zadaj presne 4 číslice PINu');
+                return;
+            }
+
+            try {
+                const encObj = await encryptCloudPayloadWithPin({
                     url: cloudConfig.url || '',
                     room: cloudConfig.room || '',
                     secret: cloudConfig.secret || '',
                     geminiKey: cloudConfig.geminiKey || ''
-                });
+                }, pin);
+
+                const payload = JSON.stringify(encObj);
+                pinStep.style.display = 'none';
+                box.innerHTML = '';
 
                 if (typeof QRCode !== 'undefined') {
+                    box.style.display = 'flex';
                     new QRCode(box, {
                         text: payload,
                         width: 220,
@@ -5490,17 +5675,20 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                         colorLight: '#ffffff',
                         correctLevel: QRCode.CorrectLevel.M
                     });
+                    playBeep('IN');
                 } else {
                     box.style.display = 'none';
                     warn.innerText = '⚠️ Knižnica QRCode sa nepodarila načítať (skontroluj internet).';
                     warn.style.display = 'block';
                 }
+            } catch (e) {
+                playBeep('ERR');
+                showToast('❌ Chyba šifrovania QR kódu');
             }
-
-            document.getElementById('cloud-qr-modal').style.display = 'flex';
         }
 
         function closeCloudQrModal() {
+            blurActiveElement();
             document.getElementById('cloud-qr-modal').style.display = 'none';
             lastScanTime = Date.now();
         }
