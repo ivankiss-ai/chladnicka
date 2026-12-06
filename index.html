@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v79</title>
+    <title>Chladnička Kiosk v80</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -92,7 +92,7 @@
 
         .mode-circle.out { background: var(--color-out); }
         .mode-circle.in { background: var(--color-in); }
-        .mode-circle.mgmt { background: #2563eb; }
+        .mode-circle.mgmt { background: #2563eb; font-size: 1.38rem; line-height: 1; }
 
         .mode-btn span.sub {
             font-size: 0.68rem;
@@ -194,6 +194,26 @@
 
         #camera-overlay-modal .camera-wrapper {
             height: 220px;
+        }
+
+        #camera-overlay-modal.qr-square-mode .camera-wrapper {
+            height: 280px;
+        }
+
+        #qr-square-guide {
+            display: none;
+            width: 210px;
+            height: 210px;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            position: absolute;
+            z-index: 6;
+        }
+
+        #camera-overlay-modal.qr-square-mode #qr-square-guide {
+            display: block;
         }
 
         #reader {
@@ -1145,21 +1165,21 @@
         .mgmt-sections {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
         }
 
         .mgmt-section {
             background: #16161a;
             border: 1px solid #2e2e36;
             border-radius: 10px;
-            padding: 7px 8px;
+            padding: 6px 8px;
             display: flex;
             flex-direction: column;
             gap: 5px;
         }
 
         .mgmt-section-title {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 800;
             color: var(--text-muted);
             text-transform: uppercase;
@@ -1178,7 +1198,7 @@
             color: #ffffff;
             border: 1px solid #3f3f46;
             border-radius: 9px;
-            padding: 7px 9px;
+            padding: 6px 9px;
             text-align: left;
             cursor: pointer;
             display: flex;
@@ -1216,13 +1236,13 @@
         }
 
         .mgmt-btn-title {
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 800;
             line-height: 1.2;
         }
 
         .mgmt-btn-sub {
-            font-size: 0.67rem;
+            font-size: 0.66rem;
             color: #d4d4d8;
             line-height: 1.2;
         }
@@ -1542,7 +1562,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v79</span>
+                        <span class="ver-badge">v80</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1598,14 +1618,14 @@
 
     <div class="modal" id="shopping-modal" style="z-index: 95;">
         <div class="modal-content">
-            <div class="modal-border-title mode-in">🛒 NÁKUPNÝ ZOZNAM</div>
+            <div class="modal-border-title mode-in"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> NÁKUPNÝ ZOZNAM</div>
             <div id="shopping-fridge-label" style="font-size:0.78rem; color:var(--text-muted); text-align:center;"></div>
             <div class="shopping-add-row">
                 <input type="text" id="shopping-manual-input" placeholder="Pridať položku do nákupu..." onkeydown="if(event.key==='Enter') addManualShoppingItem()">
                 <button type="button" onclick="addManualShoppingItem()">+ Pridať</button>
             </div>
             <div id="shopping-list" class="shopping-list-wrap"></div>
-            <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Kúpiť a zapísať do zásob &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
+            <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Pridať do zásob a odškrtnúť si to &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
             <div class="modal-actions">
                 <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:white; display:none;" onclick="clearShoppingList()">🧹 Vyčistiť zoznam</button>
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()">✖ Zavrieť</button>
@@ -1623,6 +1643,7 @@
                         <div class="camera-wrapper">
                             <div id="reader"></div>
                             <div id="reader-laser-line" class="laser-line"></div>
+                            <div id="qr-square-guide"></div>
                             <div id="start-cam-overlay">
                                 <button type="button" class="big-start-btn" onclick="initCameras()">📷 ZAPNÚŤ KAMERU</button>
                             </div>
@@ -1722,6 +1743,7 @@
             <div id="camera-overlay-header" class="scanner-mode-header mode-in">Naskenuj KÓD (EAN / DataMatrix)</div>
             <div id="camera-overlay-slot"></div>
             <div id="camera-overlay-manual-row" class="overlay-manual-row"></div>
+            <input type="file" id="cloud-qr-file-input" accept="image/*" style="display:none" onchange="scanCloudQrFromImageFile(event)">
             <div id="camera-overlay-actions" class="modal-actions"></div>
         </div>
     </div>
@@ -1743,10 +1765,10 @@
 
             <div class="mgmt-sections">
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">☁️ Cloud a aplikácia</div>
+                    <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn" onclick="closeManagementModal(); openCloudModal();">
-                            <span class="mgmt-btn-title">☁️ Cloud nastavenie</span>
+                            <span class="mgmt-btn-title">☁️ Cloud</span>
                             <span class="mgmt-btn-sub">Firebase, heslo a API</span>
                         </button>
                         <button type="button" class="mgmt-btn" onclick="closeManagementModal(); openCloudQrModal();">
@@ -1754,19 +1776,25 @@
                             <span class="mgmt-btn-sub">Prenos na ďalšie zariadenie</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Verzia v79</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v80</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">📊 Report a zálohy</div>
+                    <div class="mgmt-section-title">📊 REPORTY</div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); exportFridgeStatus();">
-                            <span class="mgmt-btn-title">📋 STAV ZÁSOB</span>
+                            <span class="mgmt-btn-title">📋 Stav zásob</span>
                             <span class="mgmt-btn-sub">Prehľad zásob s exportom do PDF a EXCELU (otvorí sa nová karta)</span>
                         </button>
+                    </div>
+                </div>
+
+                <div class="mgmt-section">
+                    <div class="mgmt-section-title">🗄️ ZÁLOHY</div>
+                    <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn" onclick="closeManagementModal(); exportBackup();">
                             <span class="mgmt-btn-title">💾 Záloha dát</span>
                             <span class="mgmt-btn-sub">Stiahnuť súbor .json</span>
@@ -1779,7 +1807,7 @@
                 </div>
 
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">🧹 Čistenie údajov</div>
+                    <div class="mgmt-section-title">🧹 ČISTENIE ÚDAJOV</div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn full warn" onclick="closeManagementModal(); clearEmptyItems();">
                             <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
@@ -1898,8 +1926,9 @@
                 <button type="button" style="background:#2563eb; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer;" onclick="generateEncryptedCloudQr()">🔐 Vygenerovať QR</button>
             </div>
             <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
+            <button type="button" id="cloud-qr-copy-btn" style="display:none; background:#1d4ed8; color:#ffffff; border:none; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="copyEncryptedCloudCode()">📋 Kopírovať šifrovaný kód</button>
             <div id="cloud-qr-warning" style="display:none; background:#450a0a; border:1px solid #ef4444; color:#fecaca; padding:12px; border-radius:10px; font-size:0.86rem; font-weight:600;">
-                ⚠️ Najprv nastav URL cloudu v ☁️ Cloud nastavenie.
+                ⚠️ Najprv nastav URL cloudu v ☁️ Cloud.
             </div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudQrModal()">✖ Zavrieť</button>
@@ -1928,7 +1957,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v79 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v80 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1936,21 +1965,23 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v80:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
-   - • SPRÁVA (Dáta a cloud): modrý krúžok s bielou bodkou (.mode-circle.mgmt), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
-2. Nákupný zoznam v79 (#shopping-modal, oddelený pre každý priestor):
-   - Tlačidlá "+✓" (kúpiť a zapísať do zásob) a "✓" (iba odškrtnúť zo zoznamu) s jednoriadkovou vysvetlivkou nad .modal-actions.
+   - • SPRÁVA (Dáta a cloud): modrý krúžok s väčšou bielou bodkou (.mode-circle.mgmt), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
+2. Nákupný zoznam v80 (#shopping-modal, oddelený pre každý priestor):
+   - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" (kúpiť a zapísať do zásob) a "✓" (iba odškrtnúť zo zoznamu) s vysvetlivkou "+✓ Pridať do zásob a odškrtnúť si to • ✓ Iba odškrtnúť".
+   - Automatický návrat späť do #shopping-modal po zapísaní položky spustenej cez "+✓".
    - Automatické pridanie pri minutí posledného kusu (0 ks) v deductFromBatch() aj saveEditModal() + toast s tlačidlom "Späť", ručné pridanie, úprava počtu (−/+), tlačidlo "🛒 Do nákupu" v #edit-modal.
 3. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Natívne <input type="date"> polia SPOTREBA (#buy-exp-input, #edit-exp-input) v .date-placeholder-wrap s trvalým prekryvným predpisom "Naskenuj alebo vyplň..." a zachovanou kalendárovou šípkou.
+   - Natívne <input type="date"> polia SPOTREBA (#buy-exp-input, #edit-exp-input) v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
-4. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM cez Web Crypto API PBKDF2, payload fridgeCloudEnc: 1) + dešifrovací modál #cloud-pin-unlock-modal pri skenovaní + spätná kompatibilita pre nešifrované QR (fridgeCloudSync: 1).
-   - Cloud nastavenie, Verzia v79 (kopíruje AI prompt), STAV ZÁSOB (PDF/Excel), Záloha dát (.json), Obnoviť databázu (.json), Vymazať minuté (0 ks), Vyprázdniť zásoby, Katalóg čistenie.
+4. SPRÁVA (#management-modal) a šifrovaný Cloud QR v80:
+   - 4 sekcie v #management-modal: ⚙️ NASTAVENIA (☁️ Cloud, 📱 Zdieľať Cloud (QR), 🏷️ Aplikácia verzia v80), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (💾 Záloha dát, 📂 Obnoviť databázu), 🧹 ČISTENIE ÚDAJOV.
+   - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, payload fridgeCloudEnc: 1) + tlačidlo "📋 Kopírovať šifrovaný kód".
+   - Čítanie Cloud QR v štvorcovom režime (.qr-square-mode, 280px, #qr-square-guide, štvorcový qrbox) + "🖼 Nahrať QR z obrázka" + vloženie šifrovaného kódu ako textu + #cloud-pin-unlock-modal.
 5. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (html5-qrcode + natívny BarcodeDetector), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
 ====================================================================`;
@@ -1992,6 +2023,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
         let cameraTargetModal = 'BUY';
         let activeShoppingItemId = null;
         let pendingEncryptedCloudPayload = null;
+        let lastGeneratedCloudEncString = '';
 
         let sharedAudioCtx = null;
 
@@ -2105,11 +2137,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             }
         }
 
-        async function copyAiStarterPrompt() {
+        async function copyTextToClipboard(text) {
             let copied = false;
             try {
                 if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    await navigator.clipboard.writeText(AI_STARTER_PROMPT);
+                    await navigator.clipboard.writeText(text);
                     copied = true;
                 }
             } catch (e) {
@@ -2119,7 +2151,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             if (!copied) {
                 try {
                     const ta = document.createElement('textarea');
-                    ta.value = AI_STARTER_PROMPT;
+                    ta.value = text;
                     ta.style.position = 'fixed';
                     ta.style.left = '-9999px';
                     document.body.appendChild(ta);
@@ -2131,9 +2163,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                     copied = false;
                 }
             }
+            return copied;
+        }
 
+        async function copyAiStarterPrompt() {
+            const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v79 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v80 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2144,6 +2180,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             }
             showToast(msg);
             updateStatus(msg, copied ? 'Vlož ho do novej AI konverzácie' : 'Skús povoliť prístup ku schránke', true);
+        }
+
+        async function copyEncryptedCloudCode() {
+            if (!lastGeneratedCloudEncString) return;
+            const copied = await copyTextToClipboard(lastGeneratedCloudEncString);
+            if (copied) {
+                playBeep('IN');
+                showToast('✅ Šifrovaný kód skopírovaný (chránený PINom)');
+            } else {
+                playBeep('ERR');
+                showToast('⚠️ Nepodarilo sa skopírovať kód');
+            }
         }
 
         function resetCameraInactivityTimer() {
@@ -2930,14 +2978,14 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                 buyBtn.type = 'button';
                 buyBtn.className = 'shop-buy-btn';
                 buyBtn.innerText = '+✓';
-                buyBtn.title = 'Kúpiť a zapísať do zásob';
+                buyBtn.title = 'Pridať do zásob a odškrtnúť si to';
                 buyBtn.onclick = () => buyFromShoppingList(item.id);
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'shop-del-btn';
                 delBtn.innerText = '✓';
-                delBtn.title = 'Iba odškrtnúť zo zoznamu bez uloženia do zásob';
+                delBtn.title = 'Iba odškrtnúť';
                 delBtn.onclick = () => removeShoppingItem(item.id);
 
                 ctrls.appendChild(minusBtn);
@@ -3115,8 +3163,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
 
         function updateLaserLineVisibility() {
             const laser = document.getElementById('reader-laser-line');
+            const camOverlay = document.getElementById('camera-overlay-modal');
+            const camOverlayOpen = camOverlay?.style.display === 'flex';
+            if (camOverlay) {
+                camOverlay.classList.toggle('qr-square-mode', camOverlayOpen && buyCameraPurpose === 'CLOUD_QR');
+            }
             if (!laser) return;
-            const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
                 laser.style.display = (buyCameraPurpose === 'CODE' && buyScanActive) ? 'block' : 'none';
             } else {
@@ -3569,16 +3621,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             if (geminiInput) geminiInput.value = String(parsedObj.geminiKey || '').trim();
         }
 
-        async function handleCloudQrDecoded(rawText) {
+        async function handleCloudQrDecoded(rawText, fromCamera = true) {
             const now = Date.now();
             const cleanText = String(rawText || '').trim();
             if (!cleanText) return;
-            if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
-            if (cleanText === lastScannedEan && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
-
-            lastScanTime = now;
-            lastScannedEan = cleanText;
-            resetCameraInactivityTimer();
+            if (fromCamera) {
+                if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
+                if (cleanText === lastScannedEan && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) return;
+                lastScanTime = now;
+                lastScannedEan = cleanText;
+                resetCameraInactivityTimer();
+            }
 
             let parsedObj = null;
             try {
@@ -3600,8 +3653,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
 
             if (!parsedObj || typeof parsedObj !== 'object' || parsedObj.fridgeCloudSync !== 1) {
                 playBeep('ERR');
-                updateStatus('⚠️ Neplatný QR kód', 'Tento QR kód neobsahuje konfiguráciu Cloudu');
-                showToast('⚠️ Neplatný QR kód pre Cloud');
+                updateStatus('⚠️ Neplatný QR kód', 'Tento kód neobsahuje konfiguráciu Cloudu');
+                showToast('⚠️ Neplatný QR / textový kód pre Cloud');
                 return;
             }
 
@@ -3610,6 +3663,32 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             await closeBuyCameraOverlay(false);
             showToast('✅ Cloud nastavenia načítané z QR kódu');
             updateStatus('✅ Cloud nastavenia načítané z QR kódu', 'Skontroluj údaje a stlač Pripojiť', true);
+        }
+
+        async function scanCloudQrFromImageFile(event) {
+            const file = event?.target?.files?.[0];
+            if (event?.target) event.target.value = '';
+            if (!file) return;
+
+            try {
+                let decodedText = '';
+                if (html5QrCode && !isCameraRunning) {
+                    decodedText = await html5QrCode.scanFile(file, false);
+                } else {
+                    const tempScanner = new Html5Qrcode('reader', {
+                        useBarCodeDetectorIfSupported: true,
+                        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
+                    });
+                    decodedText = await tempScanner.scanFile(file, false);
+                    try { tempScanner.clear(); } catch (e) {}
+                }
+                if (decodedText) {
+                    await handleCloudQrDecoded(decodedText, false);
+                }
+            } catch (err) {
+                playBeep('ERR');
+                showToast('❌ QR kód sa v obrázku nepodarilo prečítať');
+            }
         }
 
         function closeCloudPinUnlockModal() {
@@ -3711,6 +3790,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             const inp = document.getElementById('camera-overlay-manual-input');
             if (!inp) return;
 
+            if (buyCameraPurpose === 'CLOUD_QR') {
+                const rawVal = inp.value.trim();
+                if (!rawVal) return;
+                await handleCloudQrDecoded(rawVal, false);
+                return;
+            }
+
             if (buyCameraPurpose === 'CODE') {
                 const rawVal = inp.value;
                 const parsed = parseScannedBarcode(rawVal);
@@ -3770,19 +3856,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             if (!headerEl || !manualRowEl || !actionsEl || !modalContentEl) return;
 
             manualRowEl.innerHTML = '';
-
-            if (buyCameraPurpose === 'CLOUD_QR') {
-                modalContentEl.style.borderColor = '#2563eb';
-                headerEl.className = 'scanner-mode-header mode-mgmt';
-                headerEl.innerText = '📷 Načítať Cloud nastavenia z QR kódu';
-                manualRowEl.style.display = 'none';
-                actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zrušiť</button>
-                `;
-                return;
-            }
-
             manualRowEl.style.display = 'flex';
+
             const inp = document.createElement('input');
             inp.id = 'camera-overlay-manual-input';
             inp.onkeydown = (e) => {
@@ -3797,7 +3872,19 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             okBtn.innerText = 'OK';
             okBtn.onclick = confirmOverlayManualInput;
 
-            if (buyCameraPurpose === 'CODE') {
+            if (buyCameraPurpose === 'CLOUD_QR') {
+                modalContentEl.style.borderColor = '#2563eb';
+                headerEl.className = 'scanner-mode-header mode-mgmt';
+                headerEl.innerText = '📷 Načítať Cloud nastavenia z QR kódu';
+
+                inp.type = 'text';
+                inp.placeholder = 'Alebo vlož zašifrovaný textový kód...';
+
+                actionsEl.innerHTML = `
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR z obrázka</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">✖ Zrušiť</button>
+                `;
+            } else if (buyCameraPurpose === 'CODE') {
                 modalContentEl.style.borderColor = 'var(--color-in)';
                 headerEl.className = 'scanner-mode-header mode-in';
                 headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenuj KÓD (EAN / DataMatrix)</span>`;
@@ -3858,9 +3945,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
 
             renderBuyCameraOverlayUi();
             await attachCameraBlockTo('camera-overlay-slot');
-            updateLaserLineVisibility();
-
             document.getElementById('camera-overlay-modal').style.display = 'flex';
+            updateLaserLineVisibility();
 
             if (!isCameraRunning) {
                 if (cameras.length > 0) {
@@ -3899,7 +3985,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             blurActiveElement();
             setBuyScanActive(false);
             await stopCamera(true);
-            document.getElementById('camera-overlay-modal').style.display = 'none';
+            const camOverlay = document.getElementById('camera-overlay-modal');
+            if (camOverlay) {
+                camOverlay.style.display = 'none';
+                camOverlay.classList.remove('qr-square-mode');
+            }
             if (focusManual && cameraTargetModal === 'BUY') {
                 const nameInp = document.getElementById('buy-name-input');
                 if (nameInp) {
@@ -4431,7 +4521,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             closeSourcesModal();
             setBuyScanActive(false);
             await stopAllCameras(true);
-            document.getElementById('camera-overlay-modal').style.display = 'none';
+            const camOverlay = document.getElementById('camera-overlay-modal');
+            if (camOverlay) {
+                camOverlay.style.display = 'none';
+                camOverlay.classList.remove('qr-square-mode');
+            }
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
@@ -4441,6 +4535,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
         }
 
         async function confirmPurchaseModal() {
+            const cameFromShopping = !!activeShoppingItemId;
             const codeInput = normalizeCode(document.getElementById('buy-code-input').value);
             const rawName = document.getElementById('buy-name-input').value.trim();
             const qtyDelta = Math.max(1, parseInt(document.getElementById('buy-qty-input').value, 10) || 1);
@@ -4500,6 +4595,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             showToast(msg);
             updateLastScannedBar(msg, '#22c55e');
             highlightAndSaveItem(batchKey);
+
+            if (cameFromShopping) {
+                await closePurchaseModal();
+                openShoppingModal();
+                return;
+            }
 
             resetPurchaseForm();
             await openCameraOverlay('CODE', 'BUY');
@@ -5161,7 +5262,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                     if (barcodes && barcodes.length > 0) {
                         for (const bc of barcodes) {
                             if (isQrCloudMode) {
-                                handleCloudQrDecoded(bc.rawValue);
+                                handleCloudQrDecoded(bc.rawValue, true);
                                 break;
                             }
                             const parsed = parseScannedBarcode(bc.rawValue, bc.format);
@@ -5249,10 +5350,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                     cam.id,
                     {
                         fps: targetFps,
-                        qrbox: (viewfinderWidth, viewfinderHeight) => ({
-                            width: Math.floor(viewfinderWidth * 0.94),
-                            height: Math.floor(viewfinderHeight * 0.72)
-                        }),
+                        qrbox: (viewfinderWidth, viewfinderHeight) => {
+                            const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+                            if (camOverlayOpen && buyCameraPurpose === 'CLOUD_QR') {
+                                const side = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.82);
+                                return { width: side, height: side };
+                            }
+                            return {
+                                width: Math.floor(viewfinderWidth * 0.94),
+                                height: Math.floor(viewfinderHeight * 0.72)
+                            };
+                        },
                         disableFlip: false,
                         videoConstraints: {
                             deviceId: { exact: cam.id }
@@ -5262,7 +5370,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                         if (!shouldScannerDecode()) return;
                         const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
                         if (camOverlayOpen && buyCameraPurpose === 'CLOUD_QR') {
-                            handleCloudQrDecoded(decodedText);
+                            handleCloudQrDecoded(decodedText, true);
                             return;
                         }
                         const fmt = decodedResult?.result?.format?.formatName || '';
@@ -5612,14 +5720,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
 
         function openCloudQrModal() {
             const box = document.getElementById('cloud-qr-box');
+            const copyBtn = document.getElementById('cloud-qr-copy-btn');
             const warn = document.getElementById('cloud-qr-warning');
             const info = document.getElementById('cloud-qr-info');
             const pinStep = document.getElementById('cloud-qr-pin-step');
             const pinInput = document.getElementById('cloud-qr-pin-input');
             if (!box || !warn || !info || !pinStep || !pinInput) return;
 
+            lastGeneratedCloudEncString = '';
             box.innerHTML = '';
             box.style.display = 'none';
+            if (copyBtn) copyBtn.style.display = 'none';
             const hasUrl = !!(cloudConfig.url && cloudConfig.url.trim());
             const roomText = getCurrentRoomId();
 
@@ -5644,6 +5755,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
             const pinInput = document.getElementById('cloud-qr-pin-input');
             const pinStep = document.getElementById('cloud-qr-pin-step');
             const box = document.getElementById('cloud-qr-box');
+            const copyBtn = document.getElementById('cloud-qr-copy-btn');
             const warn = document.getElementById('cloud-qr-warning');
             const pin = (pinInput?.value || '').trim();
 
@@ -5662,6 +5774,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                 }, pin);
 
                 const payload = JSON.stringify(encObj);
+                lastGeneratedCloudEncString = payload;
                 pinStep.style.display = 'none';
                 box.innerHTML = '';
 
@@ -5675,9 +5788,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v79:
                         colorLight: '#ffffff',
                         correctLevel: QRCode.CorrectLevel.M
                     });
+                    if (copyBtn) copyBtn.style.display = 'block';
                     playBeep('IN');
                 } else {
                     box.style.display = 'none';
+                    if (copyBtn) copyBtn.style.display = 'block';
                     warn.innerText = '⚠️ Knižnica QRCode sa nepodarila načítať (skontroluj internet).';
                     warn.style.display = 'block';
                 }
