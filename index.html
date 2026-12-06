@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v84</title>
+    <title>Chladnička Kiosk v85</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -154,7 +154,7 @@
 
         .camera-controls-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1fr 1fr;
             gap: 6px;
         }
 
@@ -1289,7 +1289,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v84</span>
+                        <span class="ver-badge">v85</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1385,6 +1385,7 @@
                         <div class="camera-controls-row">
                             <button type="button" id="btn-toggle-cam" class="tool-btn start-cam-btn" onclick="toggleCamera()">📷 Zapnúť kameru</button>
                             <button type="button" class="tool-btn" onclick="switchCamera()">🔄 Predná / Zadná</button>
+                            <button type="button" id="btn-mirror-cam" class="tool-btn" onclick="toggleCameraMirror()">🪞 Zrkadlo</button>
                         </div>
                     </div>
                 </div>
@@ -1504,7 +1505,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v84</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v85</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1679,13 +1680,15 @@
 
     <div id="toast-banner" class="toast-banner"></div>
     <canvas id="ocr-canvas" style="display:none;"></canvas>
+    <div id="qr-file-temp-reader" style="display:none;"></div>
+    <div id="qr-mirror-temp-reader" style="display:none;"></div>
 
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v84 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v85 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1693,12 +1696,12 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v84:
-- Odstránené všetky <input type="password"> elementy z DOM: PIN polia (#cloud-qr-pin-input, #cloud-pin-unlock-input) používajú type="text" inputmode="numeric" s CSS triedou .pin-masked-input (-webkit-text-security: disc), čím sa vypla ponuka mobilného prehliadača "Uložiť heslo" pri zadávaní názvu produktu.
-- Potlačený autocomplete/autocorrect na všetkých textových vstupoch (autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other").
-- Predvolené zoradenie produktov zmenené na "Zmena ↓ (najnovšia)" (change-desc).
+NOVINKY VO VERZII v85 (Optimalizácia pre iPad / iOS Safari & Chrome):
+- Bezpečný formát Cloud kódu FC1:<base64> bez úvodzoviek pre QR kód aj kopírovanie (eliminácia deformácie smart quotes na iPadOS) + čistenie typografických úvodzoviek pri vstupe so zachovaním spätnej kompatibility.
+- Spoľahlivé načítanie QR kódu z obrázka na iPade: zmenšenie obrázka na max 900 px na biele pozadie pred dekódovaním cez izolovaný #qr-file-temp-reader.
+- Podpora Apple Safari a zrýchlenie čítania na iPade: atribúty playsinline/muted na video elemente, 3-tlačidlová lišta kamery s tlačidlom "🪞 Zrkadlo" (toggleCameraMirror), vyššie rozlíšenie videa (1280x720) a fps (20 fps bez natívneho BarcodeDetector), plus doplnkový zrkadlovo preklopený skenovací prechod (450 ms) pre prednú kameru iPadu.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v85:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1712,8 +1715,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v84), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
-   - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, payload fridgeCloudEnc: 1) + kopírovanie šifrovaného kódu.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v85), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
 ====================================================================`;
@@ -1734,12 +1737,16 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
         let cameras = [];
         let currentCameraIndex = 0;
         let isFrontCamera = true;
+        let isCameraMirrored = false;
         let html5QrCode = null;
         let isCameraRunning = false;
         let cameraInactivityTimer = null;
         const CAM_INACTIVITY_TIMEOUT_MS = 120000;
 
         let turboInterval = null;
+        let mirrorInterval = null;
+        let mirrorScanner = null;
+        let isMirrorDetecting = false;
         let nativeDetector = null;
         let isTurboDetecting = false;
 
@@ -1902,7 +1909,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v84 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v85 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3408,7 +3415,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
 
         async function handleCloudQrDecoded(rawText, fromCamera = true) {
             const now = Date.now();
-            const cleanText = String(rawText || '').trim();
+            const cleanText = String(rawText || '')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+                .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+                .trim();
             if (!cleanText) return;
             if (fromCamera) {
                 if ((now - lastScanTime) < ANY_CODE_COOLDOWN_MS) return;
@@ -3420,7 +3431,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
 
             let parsedObj = null;
             try {
-                parsedObj = JSON.parse(cleanText);
+                if (cleanText.startsWith('FC1:')) {
+                    parsedObj = JSON.parse(atob(cleanText.slice(4)));
+                } else {
+                    parsedObj = JSON.parse(cleanText);
+                }
             } catch (e) {
                 parsedObj = null;
             }
@@ -3455,24 +3470,50 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
             if (event?.target) event.target.value = '';
             if (!file) return;
 
+            let objectUrl = '';
+            let tempScanner = null;
             try {
-                let decodedText = '';
-                if (html5QrCode && !isCameraRunning) {
-                    decodedText = await html5QrCode.scanFile(file, false);
-                } else {
-                    const tempScanner = new Html5Qrcode('reader', {
-                        useBarCodeDetectorIfSupported: true,
-                        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
-                    });
-                    decodedText = await tempScanner.scanFile(file, false);
-                    try { tempScanner.clear(); } catch (e) {}
-                }
+                objectUrl = URL.createObjectURL(file);
+                const img = await new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => resolve(image);
+                    image.onerror = reject;
+                    image.src = objectUrl;
+                });
+
+                const maxSide = 900;
+                const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+                const w = Math.max(1, Math.round((img.width || 1) * scale));
+                const h = Math.max(1, Math.round((img.height || 1) * scale));
+
+                const canvas = document.getElementById('ocr-canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+                const resizedFile = new File([blob], 'qr.jpg', { type: 'image/jpeg' });
+
+                tempScanner = new Html5Qrcode('qr-file-temp-reader', {
+                    useBarCodeDetectorIfSupported: true,
+                    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
+                });
+                const decodedText = await tempScanner.scanFile(resizedFile, false);
                 if (decodedText) {
                     await handleCloudQrDecoded(decodedText, false);
                 }
             } catch (err) {
                 playBeep('ERR');
                 showToast('❌ QR kód sa v obrázku nepodarilo prečítať');
+            } finally {
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                if (tempScanner) {
+                    try { tempScanner.clear(); } catch (e) {}
+                }
             }
         }
 
@@ -4974,17 +5015,93 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
             updateStatus('📋 Stav zásob otvorený v novej karte', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
 
+        function stopMirrorDecoder() {
+            if (mirrorInterval) {
+                clearInterval(mirrorInterval);
+                mirrorInterval = null;
+            }
+            isMirrorDetecting = false;
+            if (mirrorScanner) {
+                try { mirrorScanner.clear(); } catch (e) {}
+                mirrorScanner = null;
+            }
+        }
+
+        function startMirrorDecoder() {
+            stopMirrorDecoder();
+            if (('BarcodeDetector' in window) || !isCameraMirrored || !isCameraRunning) return;
+
+            const mirrorCanvas = document.createElement('canvas');
+            const ctx = mirrorCanvas.getContext('2d', { willReadFrequently: true });
+            mirrorScanner = new Html5Qrcode('qr-mirror-temp-reader', {
+                useBarCodeDetectorIfSupported: false,
+                formatsToSupport: [
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.DATA_MATRIX,
+                    Html5QrcodeSupportedFormats.QR_CODE
+                ]
+            });
+
+            mirrorInterval = setInterval(async () => {
+                if (!shouldScannerDecode() || !isCameraMirrored || isMirrorDetecting) return;
+                const video = document.querySelector('#reader video');
+                if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+                isMirrorDetecting = true;
+                try {
+                    const vw = video.videoWidth;
+                    const vh = video.videoHeight;
+                    const cropH = Math.floor(vh * 0.65);
+                    const cropY = Math.floor((vh - cropH) / 2);
+
+                    mirrorCanvas.width = vw;
+                    mirrorCanvas.height = cropH;
+                    ctx.save();
+                    ctx.translate(vw, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(video, 0, cropY, vw, cropH, 0, 0, vw, cropH);
+                    ctx.restore();
+
+                    const blob = await new Promise(resolve => mirrorCanvas.toBlob(resolve, 'image/jpeg', 0.85));
+                    if (!blob || !shouldScannerDecode()) return;
+                    const file = new File([blob], 'mirror.jpg', { type: 'image/jpeg' });
+                    const decodedText = await mirrorScanner.scanFile(file, false);
+                    if (decodedText) {
+                        const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+                        if (camOverlayOpen && buyCameraPurpose === 'CLOUD_QR') {
+                            handleCloudQrDecoded(decodedText, true);
+                        } else {
+                            const parsed = parseScannedBarcode(decodedText, '');
+                            if ((parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) || (parsed.isGs1 && parsed.expiry)) {
+                                processScannedResult(parsed, true);
+                            }
+                        }
+                    }
+                } catch (e) {
+                } finally {
+                    isMirrorDetecting = false;
+                }
+            }, 450);
+        }
+
         function stopTurboDecoder() {
             if (turboInterval) {
                 clearInterval(turboInterval);
                 turboInterval = null;
             }
             isTurboDetecting = false;
+            stopMirrorDecoder();
         }
 
         function startTurboDecoder() {
             stopTurboDecoder();
-            if (!('BarcodeDetector' in window)) return;
+            if (!('BarcodeDetector' in window)) {
+                startMirrorDecoder();
+                return;
+            }
 
             if (!nativeDetector) {
                 try {
@@ -5040,6 +5157,30 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
             }, 350);
         }
 
+        function updateMirrorButton() {
+            const btn = document.getElementById('btn-mirror-cam');
+            if (btn) {
+                btn.classList.toggle('start-cam-btn', isCameraMirrored);
+            }
+        }
+
+        function toggleCameraMirror() {
+            unlockAudio();
+            isCameraMirrored = !isCameraMirrored;
+            const vid = document.querySelector('#reader video');
+            if (vid) {
+                vid.classList.toggle('mirrored', isCameraMirrored);
+            }
+            updateMirrorButton();
+            if (isCameraRunning && !('BarcodeDetector' in window)) {
+                if (isCameraMirrored) {
+                    startMirrorDecoder();
+                } else {
+                    stopMirrorDecoder();
+                }
+            }
+        }
+
         function updateCameraToggleButton() {
             const btn = document.getElementById('btn-toggle-cam');
             if (!btn) return;
@@ -5083,6 +5224,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
             if (!cameras.length) return;
             const cam = cameras[currentCameraIndex];
             isFrontCamera = /front|user|predn|čelní|facetime/i.test(cam.label || '');
+            isCameraMirrored = isFrontCamera;
+            updateMirrorButton();
 
             stopTurboDecoder();
 
@@ -5106,7 +5249,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
             }
 
             try {
-                const targetFps = ('BarcodeDetector' in window) ? 5 : 12;
+                const targetFps = ('BarcodeDetector' in window) ? 6 : 20;
                 await html5QrCode.start(
                     cam.id,
                     {
@@ -5124,7 +5267,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
                         },
                         disableFlip: false,
                         videoConstraints: {
-                            deviceId: { exact: cam.id }
+                            deviceId: { exact: cam.id },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
                         }
                     },
                     (decodedText, decodedResult) => {
@@ -5150,7 +5295,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
 
                 const vid = document.querySelector('#reader video');
                 if (vid) {
-                    vid.classList.toggle('mirrored', isFrontCamera);
+                    vid.setAttribute('playsinline', 'true');
+                    vid.setAttribute('muted', 'true');
+                    vid.muted = true;
+                    vid.classList.toggle('mirrored', isCameraMirrored);
                     if (isFrontCamera && vid.srcObject) {
                         const track = vid.srcObject.getVideoTracks()[0];
                         if (track && track.getCapabilities) {
@@ -5534,7 +5682,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
                     geminiKey: cloudConfig.geminiKey || ''
                 }, pin);
 
-                const payload = JSON.stringify(encObj);
+                const payload = "FC1:" + btoa(JSON.stringify(encObj));
                 lastGeneratedCloudEncString = payload;
                 pinStep.style.display = 'none';
                 box.innerHTML = '';
