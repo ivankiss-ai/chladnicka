@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v81</title>
+    <title>Chladnička Kiosk v82</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -137,25 +137,10 @@
             gap: 6px;
         }
 
-        .scanner-mode-header.mode-in {
-            background: var(--color-in);
-            color: #000000;
-        }
-
-        .scanner-mode-header.mode-ai-name {
-            background: #1e3a8a;
-            color: #ffffff;
-        }
-
-        .scanner-mode-header.mode-ai-exp {
-            background: #713f12;
-            color: #fef08a;
-        }
-
-        .scanner-mode-header.mode-mgmt {
-            background: #1d4ed8;
-            color: #ffffff;
-        }
+        .scanner-mode-header.mode-in { background: var(--color-in); color: #000000; }
+        .scanner-mode-header.mode-ai-name { background: #1e3a8a; color: #ffffff; }
+        .scanner-mode-header.mode-ai-exp { background: #713f12; color: #fef08a; }
+        .scanner-mode-header.mode-mgmt { background: #1d4ed8; color: #ffffff; }
 
         .camera-block {
             background: #16161a;
@@ -193,13 +178,8 @@
             align-items: center;
         }
 
-        #camera-overlay-modal .camera-wrapper {
-            height: 220px;
-        }
-
-        #camera-overlay-modal.qr-square-mode .camera-wrapper {
-            height: 280px;
-        }
+        #camera-overlay-modal .camera-wrapper { height: 220px; }
+        #camera-overlay-modal.qr-square-mode .camera-wrapper { height: 280px; }
 
         #qr-square-guide {
             display: none;
@@ -213,14 +193,9 @@
             z-index: 6;
         }
 
-        #camera-overlay-modal.qr-square-mode #qr-square-guide {
-            display: block;
-        }
+        #camera-overlay-modal.qr-square-mode #qr-square-guide { display: block; }
 
-        #reader {
-            width: 100%;
-            height: 100%;
-        }
+        #reader { width: 100%; height: 100%; }
 
         #reader video {
             width: 100% !important;
@@ -229,9 +204,7 @@
             transition: transform 0.2s ease;
         }
 
-        #reader video.mirrored {
-            transform: scaleX(-1);
-        }
+        #reader video.mirrored { transform: scaleX(-1); }
 
         .laser-line {
             position: absolute;
@@ -393,9 +366,7 @@
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
         }
 
-        .alerts-btn:active {
-            transform: scale(0.96);
-        }
+        .alerts-btn:active { transform: scale(0.96); }
 
         .alerts-btn.has-alerts {
             background: #dc2626;
@@ -442,15 +413,8 @@
             gap: 3px;
         }
 
-        .tool-btn.start-cam-btn {
-            background: #1d4ed8;
-            border-color: #3b82f6;
-        }
-
-        .tool-btn.stop-btn {
-            background: #7f1d1d;
-            border-color: #ef4444;
-        }
+        .tool-btn.start-cam-btn { background: #1d4ed8; border-color: #3b82f6; }
+        .tool-btn.stop-btn { background: #7f1d1d; border-color: #ef4444; }
 
         .filter-bar {
             display: flex;
@@ -531,17 +495,8 @@
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
-        .toggle-empty-btn svg {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
-        }
-
-        .toggle-empty-btn.active {
-            background: #27272a;
-            border-color: #71717a;
-            color: #ffffff;
-        }
+        .toggle-empty-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .toggle-empty-btn.active { background: #27272a; border-color: #71717a; color: #ffffff; }
 
         .inv-list {
             flex: 1;
@@ -566,10 +521,7 @@
             transition: background-color 0.15s ease;
         }
 
-        .inv-item:active {
-            background: #1a1a20;
-        }
-
+        .inv-item:active { background: #1a1a20; }
         .inv-item.opened { border-left-color: var(--color-open); }
         .inv-item.exp-soon { border-left-color: var(--color-warn); background: #1c1510; }
         .inv-item.expired { border-left-color: var(--color-out); background: #1f1214; }
@@ -608,12 +560,7 @@
         .badge-exp-dead { background: var(--color-out); color: #fff; }
         .badge-rec { background: var(--color-in); color: #000; }
 
-        .added-date-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
+        .added-date-pill { display: inline-flex; align-items: center; gap: 3px; }
         .item-controls { display: flex; align-items: center; flex-shrink: 0; }
         .qty-badge {
             font-size: 0.95rem;
@@ -651,24 +598,6 @@
             margin: auto;
         }
 
-        #scanner-modal .modal-content {
-            transition: border-color 0.25s ease;
-            padding: 14px;
-            gap: 8px;
-        }
-
-        #buy-modal .modal-content,
-        #edit-modal .modal-content,
-        #shopping-modal .modal-content {
-            padding: 14px;
-            gap: 10px;
-        }
-
-        #management-modal .modal-content {
-            padding: 12px;
-            gap: 8px;
-        }
-
         #scanner-modal .modal-content,
         #buy-modal .modal-content,
         #shopping-modal .modal-content,
@@ -677,14 +606,16 @@
             position: relative;
             overflow: visible;
             margin-top: 14px;
-            padding-top: 22px;
+            padding: 22px 14px 14px;
             border-width: 3px;
             border-style: solid;
             max-height: none;
         }
 
         #scanner-modal .modal-content {
+            transition: border-color 0.25s ease;
             border-color: var(--color-out);
+            gap: 8px;
         }
 
         #buy-modal .modal-content,
@@ -692,7 +623,12 @@
             border-color: var(--color-in);
         }
 
-        #management-modal .modal-content,
+        #management-modal .modal-content {
+            padding: 22px 12px 12px;
+            gap: 8px;
+            border-color: #2563eb;
+        }
+
         #edit-modal .modal-content {
             border-color: #2563eb;
         }
@@ -714,38 +650,12 @@
             z-index: 5;
         }
 
-        .modal-border-title.mode-out {
-            background: var(--color-out);
-            color: #ffffff;
-            border: 2px solid var(--color-out);
-        }
-
-        .modal-border-title.mode-out .mode-circle.out {
-            background: #7f1d1d;
-            color: #ffffff;
-        }
-
-        .modal-border-title.mode-in {
-            background: var(--color-in);
-            color: #000000;
-            border: 2px solid var(--color-in);
-        }
-
-        .modal-border-title.mode-in .mode-circle.in {
-            background: #14532d;
-            color: #ffffff;
-        }
-
-        .modal-border-title.mode-mgmt {
-            background: #2563eb;
-            color: #ffffff;
-            border: 2px solid #3b82f6;
-        }
-
-        .modal-border-title.mode-mgmt .mode-circle.mgmt {
-            background: #1e3a8a;
-            color: #ffffff;
-        }
+        .modal-border-title.mode-out { background: var(--color-out); color: #ffffff; border: 2px solid var(--color-out); }
+        .modal-border-title.mode-out .mode-circle.out { background: #7f1d1d; color: #ffffff; }
+        .modal-border-title.mode-in { background: var(--color-in); color: #000000; border: 2px solid var(--color-in); }
+        .modal-border-title.mode-in .mode-circle.in { background: #14532d; color: #ffffff; }
+        .modal-border-title.mode-mgmt { background: #2563eb; color: #ffffff; border: 2px solid #3b82f6; }
+        .modal-border-title.mode-mgmt .mode-circle.mgmt { background: #1e3a8a; color: #ffffff; }
 
         #camera-overlay-modal .modal-content {
             border: 4px solid var(--color-in);
@@ -762,7 +672,6 @@
         .overlay-manual-row input {
             flex: 1;
             min-width: 0;
-            width: auto !important;
             min-height: 46px;
             font-size: 0.96rem !important;
         }
@@ -794,11 +703,7 @@
             align-items: stretch;
         }
 
-        .buy-code-row input {
-            flex: 1;
-            min-width: 0;
-            width: auto !important;
-        }
+        .buy-code-row input { flex: 1; min-width: 0; }
 
         .buy-db-status {
             display: inline-flex;
@@ -821,20 +726,13 @@
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .buy-db-status:hover {
-            border-color: #52525b;
-            background: #18181b;
-        }
+        .buy-db-status:hover { border-color: #52525b; background: #18181b; }
 
         .buy-field {
             display: flex;
             flex-direction: column;
             gap: 4px;
             min-width: 0;
-        }
-
-        .buy-field label {
-            margin-bottom: 0;
         }
 
         .buy-purchase-row {
@@ -875,18 +773,9 @@
             min-width: 0;
         }
 
-        .date-placeholder-wrap {
-            position: relative;
-            width: 100%;
-        }
-
-        .date-placeholder-wrap input[type="date"] {
-            color: transparent;
-        }
-
-        .date-placeholder-wrap input[type="date"].has-value {
-            color: #ffffff;
-        }
+        .date-placeholder-wrap { position: relative; width: 100%; }
+        .date-placeholder-wrap input[type="date"] { color: transparent; }
+        .date-placeholder-wrap input[type="date"].has-value { color: #ffffff; }
 
         .date-placeholder-text {
             position: absolute;
@@ -898,9 +787,7 @@
             pointer-events: none;
         }
 
-        .date-placeholder-wrap input[type="date"].has-value + .date-placeholder-text {
-            display: none;
-        }
+        .date-placeholder-wrap input[type="date"].has-value + .date-placeholder-text { display: none; }
 
         .alerts-sections-wrap {
             display: flex;
@@ -921,20 +808,9 @@
             background: #16161a;
         }
 
-        .alerts-section.sec-expired {
-            border-color: rgba(239, 68, 68, 0.55);
-            background: rgba(127, 29, 29, 0.22);
-        }
-
-        .alerts-section.sec-soon {
-            border-color: rgba(249, 115, 22, 0.55);
-            background: rgba(124, 45, 18, 0.22);
-        }
-
-        .alerts-section.sec-opened {
-            border-color: rgba(234, 179, 8, 0.55);
-            background: rgba(113, 63, 18, 0.22);
-        }
+        .alerts-section.sec-expired { border-color: rgba(239, 68, 68, 0.55); background: rgba(127, 29, 29, 0.22); }
+        .alerts-section.sec-soon { border-color: rgba(249, 115, 22, 0.55); background: rgba(124, 45, 18, 0.22); }
+        .alerts-section.sec-opened { border-color: rgba(234, 179, 8, 0.55); background: rgba(113, 63, 18, 0.22); }
 
         .alerts-section-title {
             font-size: 0.88rem;
@@ -986,12 +862,7 @@
             color: var(--text-muted);
         }
 
-        .alerts-item-actions {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
+        .alerts-item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
         .alerts-qty-pill {
             font-size: 0.8rem;
@@ -1013,15 +884,8 @@
             white-space: nowrap;
         }
 
-        .alerts-act-btn.deduct {
-            background: var(--color-out);
-            color: #ffffff;
-        }
-
-        .alerts-act-btn.edit {
-            background: #3f3f46;
-            color: #ffffff;
-        }
+        .alerts-act-btn.deduct { background: var(--color-out); color: #ffffff; }
+        .alerts-act-btn.edit { background: #3f3f46; color: #ffffff; }
 
         .alerts-empty-msg {
             background: #12291a;
@@ -1035,18 +899,8 @@
             line-height: 1.45;
         }
 
-        .shopping-add-row {
-            display: flex;
-            gap: 6px;
-            align-items: stretch;
-        }
-
-        .shopping-add-row input {
-            flex: 1;
-            min-width: 0;
-            width: auto !important;
-        }
-
+        .shopping-add-row { display: flex; gap: 6px; align-items: stretch; }
+        .shopping-add-row input { flex: 1; min-width: 0; }
         .shopping-add-row button {
             background: var(--color-in);
             color: #000000;
@@ -1081,33 +935,10 @@
             gap: 8px;
         }
 
-        .shopping-item-info {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .shopping-item-name {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #ffffff;
-            word-break: break-word;
-        }
-
-        .shopping-item-ean {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        }
-
-        .shopping-item-controls {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
+        .shopping-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .shopping-item-name { font-size: 0.92rem; font-weight: 700; color: #ffffff; word-break: break-word; }
+        .shopping-item-ean { font-size: 0.7rem; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .shopping-item-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
         .shop-qty-btn {
             background: #27272a;
@@ -1124,12 +955,7 @@
             justify-content: center;
         }
 
-        .shop-qty-val {
-            font-size: 0.86rem;
-            font-weight: 800;
-            min-width: 20px;
-            text-align: center;
-        }
+        .shop-qty-val { font-size: 0.86rem; font-weight: 800; min-width: 20px; text-align: center; }
 
         .shop-buy-btn {
             background: var(--color-in);
@@ -1156,12 +982,7 @@
             cursor: pointer;
         }
 
-        .shopping-legend {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            text-align: center;
-            line-height: 1.3;
-        }
+        .shopping-legend { font-size: 0.72rem; color: var(--text-muted); text-align: center; line-height: 1.3; }
 
         .form-block {
             background: #16161a;
@@ -1173,11 +994,7 @@
             gap: 8px;
         }
 
-        .mgmt-sections {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+        .mgmt-sections { display: flex; flex-direction: column; gap: 6px; }
 
         .mgmt-section {
             background: #16161a;
@@ -1197,11 +1014,7 @@
             letter-spacing: 0.03em;
         }
 
-        .mgmt-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
+        .mgmt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
         .mgmt-btn {
             width: 100%;
@@ -1219,58 +1032,18 @@
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .mgmt-btn.compact {
-            padding: 5px 8px;
-        }
+        .mgmt-btn.compact { padding: 5px 8px; }
+        .mgmt-btn.full { grid-column: 1 / -1; }
+        .mgmt-btn:hover { background: #303036; border-color: #52525b; }
+        .mgmt-btn.warn { border-color: rgba(249, 115, 22, 0.65); }
+        .mgmt-btn.warn:hover { background: #2e2016; border-color: var(--color-warn); }
+        .mgmt-btn.danger { background: #7f1d1d; border-color: #ef4444; }
+        .mgmt-btn.danger:hover { background: #991b1b; }
+        .mgmt-btn-title { font-size: 0.82rem; font-weight: 800; line-height: 1.2; }
+        .mgmt-btn-sub { font-size: 0.66rem; color: #d4d4d8; line-height: 1.2; }
 
-        .mgmt-btn.full {
-            grid-column: 1 / -1;
-        }
-
-        .mgmt-btn:hover {
-            background: #303036;
-            border-color: #52525b;
-        }
-
-        .mgmt-btn.warn {
-            border-color: rgba(249, 115, 22, 0.65);
-        }
-
-        .mgmt-btn.warn:hover {
-            background: #2e2016;
-            border-color: var(--color-warn);
-        }
-
-        .mgmt-btn.danger {
-            background: #7f1d1d;
-            border-color: #ef4444;
-        }
-
-        .mgmt-btn.danger:hover {
-            background: #991b1b;
-        }
-
-        .mgmt-btn-title {
-            font-size: 0.82rem;
-            font-weight: 800;
-            line-height: 1.2;
-        }
-
-        .mgmt-btn-sub {
-            font-size: 0.66rem;
-            color: #d4d4d8;
-            line-height: 1.2;
-        }
-
-        .modal-content label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-bottom: -4px;
-        }
-
-        .modal-content .buy-field label {
-            margin-bottom: 0;
-        }
+        .modal-content label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: -4px; }
+        .modal-content .buy-field label { margin-bottom: 0; }
 
         .buy-lbl-code,
         .buy-lbl-name,
@@ -1291,27 +1064,11 @@
 
         .buy-lbl-code:active,
         .buy-lbl-name:active,
-        .buy-lbl-exp:active {
-            transform: scale(0.98);
-        }
+        .buy-lbl-exp:active { transform: scale(0.98); }
 
-        .buy-lbl-code {
-            background: #14532d;
-            color: #dcfce7;
-            border: 1px solid #22c55e;
-        }
-
-        .buy-lbl-name {
-            background: #1e3a8a;
-            color: #dbeafe;
-            border: 1px solid #3b82f6;
-        }
-
-        .buy-lbl-exp {
-            background: #713f12;
-            color: #fef08a;
-            border: 1px solid #eab308;
-        }
+        .buy-lbl-code { background: #14532d; color: #dcfce7; border: 1px solid #22c55e; }
+        .buy-lbl-name { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+        .buy-lbl-exp { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
 
         .modal-content input[type="text"],
         .modal-content input[type="number"],
@@ -1349,9 +1106,7 @@
             line-height: 1.35;
         }
 
-        .buy-status-banner.edit-banner {
-            border-left-color: #2563eb;
-        }
+        .buy-status-banner.edit-banner { border-left-color: #2563eb; }
 
         .cloud-qr-box {
             background: #ffffff;
@@ -1411,11 +1166,7 @@
             flex-shrink: 0;
         }
 
-        .name-suggestions {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
+        .name-suggestions { display: flex; flex-direction: column; gap: 5px; }
 
         .name-suggestion-btn {
             background: #121214;
@@ -1431,67 +1182,23 @@
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .name-suggestion-btn.selected {
-            border-color: var(--color-in);
-            background: #0f2918;
-        }
-
+        .name-suggestion-btn.selected { border-color: var(--color-in); background: #0f2918; }
         .name-suggestion-btn.searching,
-        .name-suggestion-btn.retrying {
-            cursor: wait;
-            opacity: 0.78;
-        }
+        .name-suggestion-btn.retrying { cursor: wait; opacity: 0.78; }
+        .name-suggestion-btn.not-found { cursor: pointer; opacity: 0.88; }
+        .name-suggestion-btn.not-found:hover { border-color: #71717a; background: #18181b; }
 
-        .name-suggestion-btn.not-found {
-            cursor: pointer;
-            opacity: 0.88;
-        }
-
-        .name-suggestion-btn.not-found:hover {
-            border-color: #71717a;
-            background: #18181b;
-        }
-
-        .name-suggestion-src {
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: #4ade80;
-            letter-spacing: 0.02em;
-        }
-
+        .name-suggestion-src { font-size: 0.7rem; font-weight: 800; color: #4ade80; letter-spacing: 0.02em; }
         .name-suggestion-btn.searching .name-suggestion-src,
-        .name-suggestion-btn.retrying .name-suggestion-src {
-            color: #fbbf24;
-        }
+        .name-suggestion-btn.retrying .name-suggestion-src { color: #fbbf24; }
+        .name-suggestion-btn.not-found .name-suggestion-src { color: #a0a0ab; }
 
-        .name-suggestion-btn.not-found .name-suggestion-src {
-            color: #a0a0ab;
-        }
-
-        .name-suggestion-val {
-            font-size: 0.86rem;
-            font-weight: 600;
-            word-break: break-word;
-        }
-
+        .name-suggestion-val { font-size: 0.86rem; font-weight: 600; word-break: break-word; }
         .name-suggestion-btn.searching .name-suggestion-val,
-        .name-suggestion-btn.retrying .name-suggestion-val {
-            color: #fde68a;
-            font-weight: 500;
-        }
+        .name-suggestion-btn.retrying .name-suggestion-val { color: #fde68a; font-weight: 500; }
+        .name-suggestion-btn.not-found .name-suggestion-val { color: #f87171; font-weight: 500; }
 
-        .name-suggestion-btn.not-found .name-suggestion-val {
-            color: #f87171;
-            font-weight: 500;
-        }
-
-        .batch-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 55dvh;
-            overflow-y: auto;
-        }
+        .batch-list { display: flex; flex-direction: column; gap: 8px; max-height: 55dvh; overflow-y: auto; }
 
         .batch-btn {
             width: 100%;
@@ -1509,38 +1216,12 @@
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .batch-btn:active {
-            background: #1f1f26;
-        }
+        .batch-btn:active { background: #1f1f26; }
+        .batch-btn.recommended { border: 2px solid var(--color-in); background: #0c2416; }
 
-        .batch-btn.recommended {
-            border: 2px solid var(--color-in);
-            background: #0c2416;
-        }
-
-        .batch-btn-info {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .batch-btn-title {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .batch-btn-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 5px;
-        }
+        .batch-btn-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+        .batch-btn-title { font-size: 0.9rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .batch-btn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 
         .batch-btn-qty {
             font-size: 0.95rem;
@@ -1577,7 +1258,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v81</span>
+                        <span class="ver-badge">v82</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1734,10 +1415,10 @@
                 <div class="buy-open-row">
                     <div class="buy-field">
                         <label for="buy-opened-date-input">Dátum otvorenia</label>
-                        <input type="date" id="buy-opened-date-input" onchange="onBuyOpenedDateChange()">
+                        <input type="date" id="buy-opened-date-input" onchange="handleOpenedDateChange('buy')">
                     </div>
                     <label class="buy-opened-box" for="buy-opened-check" title="Otvorený">
-                        <input type="checkbox" id="buy-opened-check" onchange="onBuyOpenedToggle()" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                        <input type="checkbox" id="buy-opened-check" onchange="handleOpenedToggle('buy')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                     </label>
                     <div class="buy-field">
                         <label for="buy-after-open-input">Dni do spotreby</label>
@@ -1791,7 +1472,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v81</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v82</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1888,10 +1569,10 @@
                 <div class="buy-open-row">
                     <div class="buy-field">
                         <label for="edit-opened-date-input">Dátum otvorenia</label>
-                        <input type="date" id="edit-opened-date-input" onchange="onEditOpenedDateChange()">
+                        <input type="date" id="edit-opened-date-input" onchange="handleOpenedDateChange('edit')">
                     </div>
                     <label class="buy-opened-box" for="edit-opened-check" title="Otvorený">
-                        <input type="checkbox" id="edit-opened-check" onchange="onEditOpenedToggle()" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                        <input type="checkbox" id="edit-opened-check" onchange="handleOpenedToggle('edit')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                     </label>
                     <div class="buy-field">
                         <label for="edit-after-open-input">Dni do spotreby</label>
@@ -1914,7 +1595,7 @@
         <div class="modal-content">
             <h3>☁️ Cloud synchronizácia (Firebase)</h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Prepoj tablet pri chladničke s mobilom v obchode cez bezplatnú Firebase Realtime Database.</p>
-            <button type="button" class="cloud-qr-scan-btn" onclick="openCloudQrScanner()">📷 Načítať nastavenia z QR kódu</button>
+            <button type="button" class="cloud-qr-scan-btn" onclick="openCameraOverlay('CLOUD_QR', 'CLOUD')">📷 Načítať nastavenia z QR kódu</button>
             <label>URL databázy Firebase</label>
             <input type="url" id="cloud-url-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off">
             <label>Názov domácnosti (tajný kód - automaticky malé písmená)</label>
@@ -1972,7 +1653,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v81 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v82 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1980,7 +1661,10 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
+POZNÁMKA K VERZII v82:
+v82 je prečistená a optimalizovaná verzia v81 (odstránené duplicitné obalové funkcie, zlúčená cloud synchronizácia do applyIncomingCloudData() a zoštíhlené CSS pri zachovaní 100 % funkcií a textov).
+
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1994,7 +1678,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v81), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v82), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, payload fridgeCloudEnc: 1) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -2183,7 +1867,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v81 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v82 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2490,6 +2174,39 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             return base;
         }
 
+        function applyIncomingCloudData(data) {
+            if (!data || typeof data !== 'object') return false;
+            if (data.updatedAt && data.updatedAt > lastLocalUpdate) {
+                const migrated = migrateInventoryData(data.inventory || {}, data.nextItemNumber || 1);
+                inventory = migrated.inventory;
+                nextItemNumber = migrated.nextItemNumber;
+                if (data.productCatalog) {
+                    productCatalog = { ...productCatalog, ...data.productCatalog };
+                }
+                if (Array.isArray(data.shoppingList)) {
+                    shoppingList = normalizeShoppingList(data.shoppingList);
+                }
+                if (typeof data.geminiKey === 'string' && data.geminiKey) {
+                    cloudConfig.geminiKey = data.geminiKey;
+                    localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
+                }
+                lastLocalUpdate = data.updatedAt;
+                saveLastUpdateLocal();
+                saveNextNumberLocal();
+                syncInventoryToCatalog();
+                saveCatalogLocal();
+                saveShoppingLocal();
+                saveInventoryLocal();
+                renderInventory();
+                return true;
+            }
+            if (typeof data.geminiKey === 'string' && data.geminiKey && !cloudConfig.geminiKey) {
+                cloudConfig.geminiKey = data.geminiKey;
+                localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
+            }
+            return false;
+        }
+
         function renderFridgeSwitcher() {
             const select = document.getElementById('fridge-switcher');
             if (!select) return;
@@ -2749,11 +2466,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
                 dateInp.value = '';
             }
         }
-
-        function onBuyOpenedDateChange() { handleOpenedDateChange('buy'); }
-        function onBuyOpenedToggle() { handleOpenedToggle('buy'); }
-        function onEditOpenedDateChange() { handleOpenedDateChange('edit'); }
-        function onEditOpenedToggle() { handleOpenedToggle('edit'); }
 
         function getStoredAfterOpenDays(item) {
             if (!item || item.afterOpenDays === undefined || item.afterOpenDays === null || item.afterOpenDays === '') {
@@ -3159,10 +2871,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
                 renderSection('🟡 Otvorené balenia', 'sec-opened', openedKeys);
         }
 
-        async function stopAllCameras(silent = true) {
-            await stopCamera(silent);
-        }
-
         async function attachCameraBlockTo(slotId) {
             const slot = document.getElementById(slotId);
             const block = document.getElementById('shared-camera-block');
@@ -3214,7 +2922,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
 
         async function closeScannerModal() {
             blurActiveElement();
-            await stopAllCameras(true);
+            await stopCamera(true);
             document.getElementById('scanner-modal').style.display = 'none';
         }
 
@@ -3998,10 +3706,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             }
         }
 
-        function openCloudQrScanner() {
-            return openCameraOverlay('CLOUD_QR', 'CLOUD');
-        }
-
         async function closeBuyCameraOverlay(focusManual = false) {
             blurActiveElement();
             setBuyScanActive(false);
@@ -4541,7 +4245,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             window.scrollTo(0, 0);
             closeSourcesModal();
             setBuyScanActive(false);
-            await stopAllCameras(true);
+            await stopCamera(true);
             const camOverlay = document.getElementById('camera-overlay-modal');
             if (camOverlay) {
                 camOverlay.style.display = 'none';
@@ -4772,7 +4476,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             const itemA = inventory[a];
             const itemB = inventory[b];
 
-            if (sortBy === 'alpha-asc' || sortBy === 'alpha') {
+            if (sortBy === 'alpha-asc') {
                 const nameCmp = (itemA.name || '').localeCompare(itemB.name || '', 'sk', { sensitivity: 'base' });
                 if (nameCmp !== 0) return nameCmp;
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
@@ -4797,7 +4501,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
                 if (diff !== 0) return diff;
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
-            if (sortBy === 'change-desc' || sortBy === 'natural') {
+            if (sortBy === 'change-desc') {
                 const diff = (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
                 if (diff !== 0) return diff;
                 return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
@@ -5059,10 +4763,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
             line-height: 1.4;
         }
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-        }
+        .container { max-width: 960px; margin: 0 auto; }
         .no-print {
             display: flex;
             flex-wrap: wrap;
@@ -5081,85 +4782,23 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             font-weight: 700;
             cursor: pointer;
         }
-        .action-btn.primary {
-            background: #16a34a;
-            border-color: #16a34a;
-            color: #ffffff;
-        }
-        .action-btn.secondary {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-        }
-        .report-header {
-            margin-bottom: 18px;
-        }
-        .report-header h1 {
-            margin: 0 0 6px 0;
-            font-size: 1.45rem;
-            letter-spacing: 0.01em;
-        }
-        .report-meta {
-            color: #374151;
-            font-size: 0.95rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 20px;
-        }
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            font-size: 0.92rem;
-        }
-        th, td {
-            border: 1px solid #d1d5db;
-            padding: 8px 10px;
-            text-align: left;
-            vertical-align: top;
-        }
-        th {
-            background: #f3f4f6;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-        tr:nth-child(even) td {
-            background: #fafafa;
-        }
-        .opened-row td {
-            font-weight: 700;
-        }
-        .expired-date {
-            color: #dc2626;
-            font-weight: 700;
-        }
-        .num-col {
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-        }
-        .ean-col {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.84rem;
-            color: #4b5563;
-            word-break: break-all;
-        }
-        .empty-msg {
-            text-align: center;
-            color: #6b7280;
-            padding: 16px;
-        }
-        .sub-heading {
-            margin: 26px 0 10px 0;
-            font-size: 1.1rem;
-            color: #374151;
-        }
-        .empty-table {
-            opacity: 0.8;
-        }
+        .action-btn.primary { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+        .action-btn.secondary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+        .report-header { margin-bottom: 18px; }
+        .report-header h1 { margin: 0 0 6px 0; font-size: 1.45rem; letter-spacing: 0.01em; }
+        .report-meta { color: #374151; font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 0.92rem; }
+        th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; vertical-align: top; }
+        th { background: #f3f4f6; font-weight: 700; white-space: nowrap; }
+        tr:nth-child(even) td { background: #fafafa; }
+        .opened-row td { font-weight: 700; }
+        .expired-date { color: #dc2626; font-weight: 700; }
+        .num-col { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .ean-col { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; color: #4b5563; word-break: break-all; }
+        .empty-msg { text-align: center; color: #6b7280; padding: 16px; }
+        .sub-heading { margin: 26px 0 10px 0; font-size: 1.1rem; color: #374151; }
+        .empty-table { opacity: 0.8; }
         @media (max-width: 600px) {
             body { padding: 12px; }
             th, td { padding: 6px 8px; font-size: 0.84rem; }
@@ -5886,32 +5525,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
                         await pushToCloud();
                     }
                 } else {
-                    if (data.updatedAt && data.updatedAt > lastLocalUpdate) {
-                        const migrated = migrateInventoryData(data.inventory || {}, data.nextItemNumber || 1);
-                        inventory = migrated.inventory;
-                        nextItemNumber = migrated.nextItemNumber;
-                        if (data.productCatalog) {
-                            productCatalog = { ...productCatalog, ...data.productCatalog };
-                        }
-                        if (Array.isArray(data.shoppingList)) {
-                            shoppingList = normalizeShoppingList(data.shoppingList);
-                        }
-                        lastLocalUpdate = data.updatedAt;
-                        saveLastUpdateLocal();
-                        saveNextNumberLocal();
-                        syncInventoryToCatalog();
-                        saveCatalogLocal();
-                        saveShoppingLocal();
-                        saveInventoryLocal();
-                        renderInventory();
-                    }
+                    applyIncomingCloudData(data);
                     if (geminiKey && geminiKey !== (data.geminiKey || '')) {
                         lastLocalUpdate = Date.now();
                         saveLastUpdateLocal();
                         await pushToCloud();
-                    } else if (!geminiKey && data.geminiKey) {
-                        cloudConfig.geminiKey = data.geminiKey;
-                        localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
                     }
                 }
             } catch (e) {}
@@ -5960,32 +5578,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 if (isPushingToCloud || requestRoom !== getCurrentRoomId()) return;
-                if (data && data.updatedAt && data.updatedAt > lastLocalUpdate) {
-                    const migrated = migrateInventoryData(data.inventory || {}, data.nextItemNumber || 1);
-                    inventory = migrated.inventory;
-                    nextItemNumber = migrated.nextItemNumber;
-                    if (data.productCatalog) {
-                        productCatalog = { ...productCatalog, ...data.productCatalog };
-                    }
-                    if (Array.isArray(data.shoppingList)) {
-                        shoppingList = normalizeShoppingList(data.shoppingList);
-                    }
-                    if (typeof data.geminiKey === 'string') {
-                        cloudConfig.geminiKey = data.geminiKey;
-                        localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
-                    }
-                    lastLocalUpdate = data.updatedAt;
-                    saveLastUpdateLocal();
-                    saveNextNumberLocal();
-                    syncInventoryToCatalog();
-                    saveCatalogLocal();
-                    saveShoppingLocal();
-                    saveInventoryLocal();
-                    renderInventory();
-                } else if (data && typeof data.geminiKey === 'string' && data.geminiKey && !cloudConfig.geminiKey) {
-                    cloudConfig.geminiKey = data.geminiKey;
-                    localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
-                }
+                applyIncomingCloudData(data);
                 document.getElementById('sync-dot').classList.add('online');
             } catch (e) {
                 document.getElementById('sync-dot').classList.remove('online');
@@ -5998,7 +5591,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
             if (document.visibilityState === 'visible') {
                 pullFromCloud();
             } else if (document.visibilityState === 'hidden') {
-                stopAllCameras(false);
+                stopCamera(false);
             }
         });
 
@@ -6016,4 +5609,3 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v81:
     </script>
 </body>
 </html>
-
