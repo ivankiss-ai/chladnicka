@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v82</title>
+    <title>Chladnička Kiosk v83</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -176,6 +176,32 @@
             display: flex;
             justify-content: center;
             align-items: center;
+        }
+
+        .camera-wrapper.tap-active { cursor: pointer; }
+
+        .camera-wrapper.shutter-flash {
+            outline: 3px solid #ffffff;
+            opacity: 0.55;
+            transition: opacity 0.18s ease, outline 0.18s ease;
+        }
+
+        #camera-tap-hint {
+            display: none;
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.68);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 6;
+            white-space: nowrap;
         }
 
         #camera-overlay-modal .camera-wrapper { height: 220px; }
@@ -1258,7 +1284,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v82</span>
+                        <span class="ver-badge">v83</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1336,10 +1362,11 @@
             <div class="scanner-panel">
                 <div id="scanner-camera-slot">
                     <div id="shared-camera-block" class="camera-block">
-                        <div class="camera-wrapper">
+                        <div class="camera-wrapper" onclick="onCameraPreviewTap()">
                             <div id="reader"></div>
                             <div id="reader-laser-line" class="laser-line"></div>
                             <div id="qr-square-guide"></div>
+                            <div id="camera-tap-hint">👆 Ťukni na obraz = odfotiť</div>
                             <div id="start-cam-overlay">
                                 <button type="button" class="big-start-btn" onclick="initCameras()">📷 ZAPNÚŤ KAMERU</button>
                             </div>
@@ -1472,7 +1499,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v82</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v83</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1653,7 +1680,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v82 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v83 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1661,10 +1688,11 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-POZNÁMKA K VERZII v82:
-v82 je prečistená a optimalizovaná verzia v81 (odstránené duplicitné obalové funkcie, zlúčená cloud synchronizácia do applyIncomingCloudData() a zoštíhlené CSS pri zachovaní 100 % funkcií a textov).
+NOVINKY VO VERZII v83:
+- Priame ťuknutie na obraz kamery (.camera-wrapper) v režimoch NÁZOV ('NAME') a SPOTREBA ('EXP') pre okamžité odfotenie s vizuálnou nápovedou #camera-tap-hint ("👆 Ťukni na obraz = odfotiť") a efektom spúšte (.shutter-flash).
+- Ochrana proti oneskorenému zápisu z AI (isAiCaptureInProgress + overenie otvoreného modálu, režimu a purchaseSessionId pred zápisom odpovede z Gemini Vision).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1675,10 +1703,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť".
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v82), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v83), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, payload fridgeCloudEnc: 1) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -1719,6 +1747,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
         let buyScanActive = false;
         let buyCameraPurpose = 'CODE';
         let cameraTargetModal = 'BUY';
+        let isAiCaptureInProgress = false;
         let activeShoppingItemId = null;
         let pendingEncryptedCloudPayload = null;
         let lastGeneratedCloudEncString = '';
@@ -1867,7 +1896,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v82 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v83 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2886,15 +2915,43 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
         function updateLaserLineVisibility() {
             const laser = document.getElementById('reader-laser-line');
             const camOverlay = document.getElementById('camera-overlay-modal');
+            const tapHint = document.getElementById('camera-tap-hint');
+            const camWrapper = document.querySelector('#shared-camera-block .camera-wrapper');
             const camOverlayOpen = camOverlay?.style.display === 'flex';
+            const isAiTapMode = camOverlayOpen && (buyCameraPurpose === 'NAME' || buyCameraPurpose === 'EXP');
+
             if (camOverlay) {
                 camOverlay.classList.toggle('qr-square-mode', camOverlayOpen && buyCameraPurpose === 'CLOUD_QR');
+            }
+            if (tapHint) {
+                tapHint.style.display = isAiTapMode ? 'block' : 'none';
+            }
+            if (camWrapper) {
+                camWrapper.classList.toggle('tap-active', isAiTapMode);
             }
             if (!laser) return;
             if (camOverlayOpen) {
                 laser.style.display = (buyCameraPurpose === 'CODE' && buyScanActive) ? 'block' : 'none';
             } else {
                 laser.style.display = 'block';
+            }
+        }
+
+        function onCameraPreviewTap() {
+            const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+            if (!camOverlayOpen) return;
+            if (buyCameraPurpose !== 'NAME' && buyCameraPurpose !== 'EXP') return;
+
+            const camWrapper = document.querySelector('#shared-camera-block .camera-wrapper');
+            if (camWrapper) {
+                camWrapper.classList.add('shutter-flash');
+                setTimeout(() => camWrapper.classList.remove('shutter-flash'), 180);
+            }
+
+            if (buyCameraPurpose === 'NAME') {
+                captureBuyNameFromOverlay();
+            } else {
+                captureBuyDateFromOverlay();
             }
         }
 
@@ -3715,6 +3772,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
                 camOverlay.style.display = 'none';
                 camOverlay.classList.remove('qr-square-mode');
             }
+            updateLaserLineVisibility();
             if (focusManual && cameraTargetModal === 'BUY') {
                 const nameInp = document.getElementById('buy-name-input');
                 if (nameInp) {
@@ -3936,6 +3994,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
         }
 
         async function captureBuyNameFromOverlay() {
+            if (isAiCaptureInProgress) return;
             unlockAudio();
             if (!(cloudConfig.geminiKey || '').trim()) {
                 updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
@@ -3953,34 +4012,47 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
                 return;
             }
 
-            const video = document.querySelector('#reader video');
-            resetCameraInactivityTimer();
-            updateStatus('⏳ AI číta názov produktu...', 'Spracúvam snímok z aktívnej kamery');
+            const capturedSessionId = purchaseSessionId;
+            const capturedTargetModal = cameraTargetModal;
+            isAiCaptureInProgress = true;
+            try {
+                const video = document.querySelector('#reader video');
+                resetCameraInactivityTimer();
+                updateStatus('⏳ AI číta názov produktu...', 'Spracúvam snímok z aktívnej kamery');
 
-            const promptText = "Prečítaj hlavný obchodný názov produktu (prípadne lieku vrátane sily/gramáže, napr. Paralen 500 mg alebo Mlieko trvanlivé 1,5%) z tohto obalu. Odpovedz VÝHRADNE čistým názvom produktu v slovenčine bez úvodzoviek, bez vysvetľovania a bez ďalších viet. Ak názov nie je čitateľný, odpovedz slovom NONE.";
-            const rawReply = await askGeminiVision(video, 0.94, 0.88, 1024, promptText, (errMsg) => {
-                updateStatus(errMsg, 'Skontroluj Gemini API kľúč v ☁️ Cloud');
-            });
-            if (rawReply === null) return;
+                const promptText = "Prečítaj hlavný obchodný názov produktu (prípadne lieku vrátane sily/gramáže, napr. Paralen 500 mg alebo Mlieko trvanlivé 1,5%) z tohto obalu. Odpovedz VÝHRADNE čistým názvom produktu v slovenčine bez úvodzoviek, bez vysvetľovania a bez ďalších viet. Ak názov nie je čitateľný, odpovedz slovom NONE.";
+                const rawReply = await askGeminiVision(video, 0.94, 0.88, 1024, promptText, (errMsg) => {
+                    updateStatus(errMsg, 'Skontroluj Gemini API kľúč v ☁️ Cloud');
+                });
 
-            const cleanName = rawReply.replace(/^["'„“‚‘`]+|["'„“‚‘`]+$/g, '').trim();
-            if (!cleanName || cleanName.toUpperCase() === 'NONE') {
-                updateStatus('❌ Názov nie je čitateľný', 'Namier lepšie na prednú stranu obalu a skús znova');
-                return;
+                const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+                if (!camOverlayOpen || cameraTargetModal !== capturedTargetModal || buyCameraPurpose !== 'NAME') return;
+                if (capturedTargetModal === 'BUY' && capturedSessionId !== purchaseSessionId) return;
+
+                if (rawReply === null) return;
+
+                const cleanName = rawReply.replace(/^["'„“‚‘`]+|["'„“‚‘`]+$/g, '').trim();
+                if (!cleanName || cleanName.toUpperCase() === 'NONE') {
+                    updateStatus('❌ Názov nie je čitateľný', 'Namier lepšie na prednú stranu obalu a skús znova');
+                    return;
+                }
+
+                const targetNameId = capturedTargetModal === 'EDIT' ? 'edit-name-input' : 'buy-name-input';
+                document.getElementById(targetNameId).value = cleanName;
+                if (capturedTargetModal === 'BUY') {
+                    purchaseNameManuallyEdited = true;
+                    renderPurchaseSuggestions();
+                }
+                playBeep('IN');
+                showToast(`✅ AI názov: ${cleanName}`);
+                await closeBuyCameraOverlay(false);
+            } finally {
+                isAiCaptureInProgress = false;
             }
-
-            const targetNameId = cameraTargetModal === 'EDIT' ? 'edit-name-input' : 'buy-name-input';
-            document.getElementById(targetNameId).value = cleanName;
-            if (cameraTargetModal === 'BUY') {
-                purchaseNameManuallyEdited = true;
-                renderPurchaseSuggestions();
-            }
-            playBeep('IN');
-            showToast(`✅ AI názov: ${cleanName}`);
-            await closeBuyCameraOverlay(false);
         }
 
         async function captureBuyDateFromOverlay() {
+            if (isAiCaptureInProgress) return;
             unlockAudio();
             if (!(cloudConfig.geminiKey || '').trim()) {
                 updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
@@ -3998,31 +4070,43 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
                 return;
             }
 
-            const video = document.querySelector('#reader video');
-            resetCameraInactivityTimer();
-            updateStatus('⏳ AI číta dátum spotreby...', 'Spracúvam snímok z aktívnej kamery');
+            const capturedSessionId = purchaseSessionId;
+            const capturedTargetModal = cameraTargetModal;
+            isAiCaptureInProgress = true;
+            try {
+                const video = document.querySelector('#reader video');
+                resetCameraInactivityTimer();
+                updateStatus('⏳ AI číta dátum spotreby...', 'Spracúvam snímok z aktívnej kamery');
 
-            const promptText = "Prečítaj dátum spotreby (minimálnej trvanlivosti) z tohto obalu. Ak je na obale viac dátumov (napr. dátum výroby a dátum spotreby), vyber vždy najneskorší (budúci) dátum spotreby. Ak je uvedený iba mesiac a rok (napr. 01 2028 alebo 01.2027), doplň posledný deň daného mesiaca (napr. 2028-01-31). Odpovedz VÝHRADNE dátumom vo formáte RRRR-MM-DD (napr. 2027-01-31). Ak dátum na obrázku nie je čitateľný, odpovedz slovom NONE.";
-            const rawReply = await askGeminiVision(video, 0.92, 0.78, 900, promptText, (errMsg) => {
-                updateStatus(errMsg, 'Skontroluj Gemini API kľúč v ☁️ Cloud');
-            });
-            if (rawReply === null) return;
+                const promptText = "Prečítaj dátum spotreby (minimálnej trvanlivosti) z tohto obalu. Ak je na obale viac dátumov (napr. dátum výroby a dátum spotreby), vyber vždy najneskorší (budúci) dátum spotreby. Ak je uvedený iba mesiac a rok (napr. 01 2028 alebo 01.2027), doplň posledný deň daného mesiaca (napr. 2028-01-31). Odpovedz VÝHRADNE dátumom vo formáte RRRR-MM-DD (napr. 2027-01-31). Ak dátum na obrázku nie je čitateľný, odpovedz slovom NONE.";
+                const rawReply = await askGeminiVision(video, 0.92, 0.78, 900, promptText, (errMsg) => {
+                    updateStatus(errMsg, 'Skontroluj Gemini API kľúč v ☁️ Cloud');
+                });
 
-            if (!rawReply || rawReply.toUpperCase() === 'NONE') {
-                updateStatus('❌ Dátum nie je čitateľný', 'Priblíž dátum spotreby a skús znova');
-                return;
-            }
+                const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
+                if (!camOverlayOpen || cameraTargetModal !== capturedTargetModal || buyCameraPurpose !== 'EXP') return;
+                if (capturedTargetModal === 'BUY' && capturedSessionId !== purchaseSessionId) return;
 
-            const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawReply) ? rawReply : parseDetectedDate(rawReply);
+                if (rawReply === null) return;
 
-            if (parsed) {
-                const targetExpId = cameraTargetModal === 'EDIT' ? 'edit-exp-input' : 'buy-exp-input';
-                setDateInputValue(targetExpId, parsed);
-                playBeep('IN');
-                showToast(`✅ AI spotreba: ${formatShortDateSk(parsed)}`);
-                await closeBuyCameraOverlay(false);
-            } else {
-                updateStatus('❌ Nepodarilo sa rozpoznať dátum', `AI odpoveď: ${rawReply}`);
+                if (!rawReply || rawReply.toUpperCase() === 'NONE') {
+                    updateStatus('❌ Dátum nie je čitateľný', 'Priblíž dátum spotreby a skús znova');
+                    return;
+                }
+
+                const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawReply) ? rawReply : parseDetectedDate(rawReply);
+
+                if (parsed) {
+                    const targetExpId = capturedTargetModal === 'EDIT' ? 'edit-exp-input' : 'buy-exp-input';
+                    setDateInputValue(targetExpId, parsed);
+                    playBeep('IN');
+                    showToast(`✅ AI spotreba: ${formatShortDateSk(parsed)}`);
+                    await closeBuyCameraOverlay(false);
+                } else {
+                    updateStatus('❌ Nepodarilo sa rozpoznať dátum', `AI odpoveď: ${rawReply}`);
+                }
+            } finally {
+                isAiCaptureInProgress = false;
             }
         }
 
@@ -4251,6 +4335,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v82:
                 camOverlay.style.display = 'none';
                 camOverlay.classList.remove('qr-square-mode');
             }
+            updateLaserLineVisibility();
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
