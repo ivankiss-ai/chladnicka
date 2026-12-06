@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v83</title>
+    <title>Chladnička Kiosk v84</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -1100,7 +1100,7 @@
         .modal-content input[type="number"],
         .modal-content input[type="date"],
         .modal-content input[type="url"],
-        .modal-content input[type="password"] {
+        .modal-content input.pin-masked-input {
             padding: 8px 10px;
             font-size: 0.92rem;
             border-radius: 8px;
@@ -1109,6 +1109,11 @@
             color: white;
             width: 100%;
             user-select: text;
+        }
+
+        .pin-masked-input {
+            -webkit-text-security: disc;
+            text-security: disc;
         }
 
         .modal-actions { display: flex; gap: 8px; margin-top: 2px; }
@@ -1284,7 +1289,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v83</span>
+                        <span class="ver-badge">v84</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1303,16 +1308,16 @@
 
             <div class="filter-bar">
                 <div class="search-wrap">
-                    <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." oninput="renderInventory()">
+                    <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
                     <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
+                        <option value="change-desc" selected>Zmena ↓ (najnovšia)</option>
                         <option value="exp-asc">Spotreba ↑ (najskôr)</option>
                         <option value="exp-desc">Spotreba ↓ (najdlhšia)</option>
                         <option value="batch-desc">Šarža ↓ (#9 → #1)</option>
                         <option value="batch-asc">Šarža ↑ (#1 → #9)</option>
-                        <option value="change-desc">Zmena ↓ (najnovšia)</option>
                         <option value="change-asc">Zmena ↑ (najstaršia)</option>
                         <option value="alpha-asc">Názov A → Z</option>
                         <option value="alpha-desc">Názov Z → A</option>
@@ -1343,7 +1348,7 @@
             <div class="modal-border-title mode-in"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> NÁKUPNÝ ZOZNAM</div>
             <div id="shopping-fridge-label" style="font-size:0.78rem; color:var(--text-muted); text-align:center;"></div>
             <div class="shopping-add-row">
-                <input type="text" id="shopping-manual-input" placeholder="Pridať položku do nákupu..." onkeydown="if(event.key==='Enter') addManualShoppingItem()">
+                <input type="text" id="shopping-manual-input" placeholder="Pridať položku do nákupu..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') addManualShoppingItem()">
                 <button type="button" onclick="addManualShoppingItem()">+ Pridať</button>
             </div>
             <div id="shopping-list" class="shopping-list-wrap"></div>
@@ -1395,7 +1400,7 @@
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-no-ean" placeholder="Názov alebo #číslo..." onkeydown="if(event.key==='Enter') manualNoEan()">
+                    <input type="text" id="manual-no-ean" placeholder="Názov alebo #číslo..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
                     <button type="button" onclick="manualNoEan()">OK</button>
                 </div>
             </div>
@@ -1431,7 +1436,7 @@
                 </div>
 
                 <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'BUY')">📷 🏷️ NÁZOV</button>
-                <input type="text" id="buy-name-input" placeholder="Naskenuj alebo zadaj názov..." oninput="onBuyNameManualInput()">
+                <input type="text" id="buy-name-input" placeholder="Naskenuj alebo zadaj názov..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="onBuyNameManualInput()">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'BUY')">📷 📅 SPOTREBA</button>
                 <div class="date-placeholder-wrap">
@@ -1499,7 +1504,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v83</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v84</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1585,7 +1590,7 @@
                 </div>
 
                 <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'EDIT')">📷 🏷️ NÁZOV</button>
-                <input type="text" id="edit-name-input" placeholder="Naskenuj alebo zadaj názov...">
+                <input type="text" id="edit-name-input" placeholder="Naskenuj alebo zadaj názov..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'EDIT')">📷 📅 SPOTREBA</button>
                 <div class="date-placeholder-wrap">
@@ -1645,7 +1650,7 @@
             <div id="cloud-qr-info" style="font-size:0.82rem; color:var(--text-muted);"></div>
             <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
                 <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN na zašifrovanie QR kódu:</p>
-                <input type="password" id="cloud-qr-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
+                <input type="text" id="cloud-qr-pin-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
                 <button type="button" style="background:#2563eb; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer;" onclick="generateEncryptedCloudQr()">🔐 Vygenerovať QR</button>
             </div>
             <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
@@ -1663,7 +1668,7 @@
         <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
             <h3>🔐 Odomknúť Cloud QR</h3>
             <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN kód pre dešifrovanie nastavení Cloudu:</p>
-            <input type="password" id="cloud-pin-unlock-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4-miestny PIN" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
+            <input type="text" id="cloud-pin-unlock-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
             <div id="cloud-pin-unlock-error" style="display:none; color:#f87171; font-size:0.82rem; font-weight:700;">❌ Nesprávny PIN</div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudPinUnlockModal()">✖ Zrušiť</button>
@@ -1680,7 +1685,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v83 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v84 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1688,11 +1693,12 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v83:
-- Priame ťuknutie na obraz kamery (.camera-wrapper) v režimoch NÁZOV ('NAME') a SPOTREBA ('EXP') pre okamžité odfotenie s vizuálnou nápovedou #camera-tap-hint ("👆 Ťukni na obraz = odfotiť") a efektom spúšte (.shutter-flash).
-- Ochrana proti oneskorenému zápisu z AI (isAiCaptureInProgress + overenie otvoreného modálu, režimu a purchaseSessionId pred zápisom odpovede z Gemini Vision).
+NOVINKY VO VERZII v84:
+- Odstránené všetky <input type="password"> elementy z DOM: PIN polia (#cloud-qr-pin-input, #cloud-pin-unlock-input) používajú type="text" inputmode="numeric" s CSS triedou .pin-masked-input (-webkit-text-security: disc), čím sa vypla ponuka mobilného prehliadača "Uložiť heslo" pri zadávaní názvu produktu.
+- Potlačený autocomplete/autocorrect na všetkých textových vstupoch (autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other").
+- Predvolené zoradenie produktov zmenené na "Zmena ↓ (najnovšia)" (change-desc).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v84:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1703,10 +1709,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť".
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v83), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v84), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, payload fridgeCloudEnc: 1) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -1896,7 +1902,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v83 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v84 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3658,6 +3664,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
 
                 inp.type = 'text';
                 inp.placeholder = 'Alebo vlož zašifrovaný textový kód...';
+                inp.setAttribute('autocomplete', 'off');
+                inp.setAttribute('autocorrect', 'off');
+                inp.setAttribute('spellcheck', 'false');
+                inp.setAttribute('data-lpignore', 'true');
+                inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR z obrázka</button>
@@ -3692,6 +3703,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
                 inp.type = 'text';
                 inp.placeholder = 'Alebo napíš názov ručne...';
                 inp.value = document.getElementById(targetNameId)?.value || '';
+                inp.setAttribute('autocomplete', 'off');
+                inp.setAttribute('autocorrect', 'off');
+                inp.setAttribute('spellcheck', 'false');
+                inp.setAttribute('data-lpignore', 'true');
+                inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureBuyNameFromOverlay()">📸 ODFOTIŤ NÁZOV</button>
@@ -4557,7 +4573,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
             pushToCloud();
         }
 
-        function compareInventoryKeys(a, b, sortBy) {
+        function compareInventoryKeys(a, b, sortBy = 'change-desc') {
             const itemA = inventory[a];
             const itemB = inventory[b];
 
@@ -4586,11 +4602,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
                 if (diff !== 0) return diff;
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
-            if (sortBy === 'change-desc') {
-                const diff = (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
-                if (diff !== 0) return diff;
-                return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
-            }
             if (sortBy === 'exp-desc') {
                 if (!itemA.expiry && !itemB.expiry) return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
                 if (!itemA.expiry) return 1;
@@ -4599,13 +4610,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v83:
                 if (expCmp !== 0) return expCmp;
                 return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
             }
-            if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
-            if (!itemA.expiry && !itemB.expiry) return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
-            if (!itemA.expiry) return 1;
-            if (!itemB.expiry) return -1;
-            const expCmp = itemA.expiry.localeCompare(itemB.expiry);
-            if (expCmp !== 0) return expCmp;
-            return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
+            if (sortBy === 'exp-asc') {
+                if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
+                if (!itemA.expiry && !itemB.expiry) return (Number(itemA.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
+                if (!itemA.expiry) return 1;
+                if (!itemB.expiry) return -1;
+                const expCmp = itemA.expiry.localeCompare(itemB.expiry);
+                if (expCmp !== 0) return expCmp;
+                return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
+            }
+            const diff = (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+            if (diff !== 0) return diff;
+            return (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
         }
 
         function renderInventory() {
