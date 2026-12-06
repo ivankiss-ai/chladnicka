@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v77</title>
+    <title>Chladnička Kiosk v78</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -313,6 +313,13 @@
             gap: 6px;
         }
 
+        .inv-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
         .inv-title-wrap {
             display: flex;
             align-items: center;
@@ -366,6 +373,13 @@
             box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
         }
 
+        .alerts-btn.has-items {
+            background: #16a34a;
+            border-color: #22c55e;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+        }
+
         .alerts-btn .alerts-count {
             background: rgba(0, 0, 0, 0.28);
             color: inherit;
@@ -377,7 +391,8 @@
             text-align: center;
         }
 
-        .alerts-btn.has-alerts .alerts-count {
+        .alerts-btn.has-alerts .alerts-count,
+        .alerts-btn.has-items .alerts-count {
             background: rgba(255, 255, 255, 0.22);
             color: #ffffff;
         }
@@ -612,7 +627,8 @@
         }
 
         #buy-modal .modal-content,
-        #edit-modal .modal-content {
+        #edit-modal .modal-content,
+        #shopping-modal .modal-content {
             padding: 14px;
             gap: 10px;
         }
@@ -624,6 +640,7 @@
 
         #scanner-modal .modal-content,
         #buy-modal .modal-content,
+        #shopping-modal .modal-content,
         #management-modal .modal-content,
         #edit-modal .modal-content {
             position: relative;
@@ -639,7 +656,8 @@
             border-color: var(--color-out);
         }
 
-        #buy-modal .modal-content {
+        #buy-modal .modal-content,
+        #shopping-modal .modal-content {
             border-color: var(--color-in);
         }
 
@@ -959,6 +977,125 @@
             line-height: 1.45;
         }
 
+        .shopping-add-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .shopping-add-row input {
+            flex: 1;
+            min-width: 0;
+            width: auto !important;
+        }
+
+        .shopping-add-row button {
+            background: var(--color-in);
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .shopping-list-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 54dvh;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .shopping-item-row {
+            background: #121214;
+            border: 1px solid #2e2e36;
+            border-left: 4px solid var(--color-in);
+            border-radius: 10px;
+            padding: 9px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shopping-item-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .shopping-item-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffffff;
+            word-break: break-word;
+        }
+
+        .shopping-item-ean {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .shopping-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .shop-qty-btn {
+            background: #27272a;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            border-radius: 7px;
+            width: 28px;
+            height: 30px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shop-qty-val {
+            font-size: 0.86rem;
+            font-weight: 800;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .shop-buy-btn {
+            background: var(--color-in);
+            color: #000000;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .shop-del-btn {
+            background: #3f3f46;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
         .form-block {
             background: #16161a;
             border: 1px solid #2e2e36;
@@ -1186,6 +1323,21 @@
             display: none;
             text-align: center;
             max-width: 92vw;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .toast-undo-btn {
+            background: #ffffff;
+            color: #14532d;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
         }
 
         .name-suggestions {
@@ -1354,13 +1506,19 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong style="font-size:0.95rem;">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v77</span>
+                        <span class="ver-badge">v78</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
-                    <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
-                        <span>🔔</span>
-                        <span class="alerts-count" id="alerts-count">0</span>
-                    </button>
+                    <div class="inv-top-actions">
+                        <button type="button" id="btn-shopping" class="alerts-btn" onclick="openShoppingModal()" title="Nákupný zoznam">
+                            <span>🛒</span>
+                            <span class="alerts-count" id="shopping-count">0</span>
+                        </button>
+                        <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
+                            <span>🔔</span>
+                            <span class="alerts-count" id="alerts-count">0</span>
+                        </button>
+                    </div>
                 </div>
                 <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
             </div>
@@ -1398,6 +1556,22 @@
             <div id="alerts-body" class="alerts-sections-wrap"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeAlertsModal()">Zavrieť</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="shopping-modal" style="z-index: 95;">
+        <div class="modal-content">
+            <div class="modal-border-title mode-in">🛒 NÁKUPNÝ ZOZNAM</div>
+            <div id="shopping-fridge-label" style="font-size:0.78rem; color:var(--text-muted); text-align:center;"></div>
+            <div class="shopping-add-row">
+                <input type="text" id="shopping-manual-input" placeholder="Pridať položku do nákupu..." onkeydown="if(event.key==='Enter') addManualShoppingItem()">
+                <button type="button" onclick="addManualShoppingItem()">+ Pridať</button>
+            </div>
+            <div id="shopping-list" class="shopping-list-wrap"></div>
+            <div class="modal-actions">
+                <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:white; display:none;" onclick="clearShoppingList()">🧹 Vyčistiť zoznam</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()">✖ Zavrieť</button>
             </div>
         </div>
     </div>
@@ -1540,7 +1714,7 @@
                             <span class="mgmt-btn-sub">Prenos na ďalšie zariadenie</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Verzia v77</span>
+                            <span class="mgmt-btn-title">🏷️ Verzia v78</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1640,6 +1814,8 @@
                 </div>
             </div>
 
+            <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Do nákupu</button>
+
             <div class="modal-actions">
                 <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()">✖ Zrušiť</button>
@@ -1691,7 +1867,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v77 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v78 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1699,37 +1875,26 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v77:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v78:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov (kamera, manuálny EAN alebo názov/#č.) s výberom šarže zoradenej podľa priority spotreby a potvrdením odobratia (-1 ks).
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA (Dáta a cloud): modrý krúžok s bielou bodkou (.mode-circle.mgmt), podnadpis na 1 riadok ("Dáta a cloud"), jednotná výška všetkých troch tlačidiel (.mode-btn { min-height: 58px; }).
-2. Zelená ikona pri dátume vkladu/nákupu:
-   - V getItemDateDisplay() je emoji 📥 nahradené ostrou zelenou inline SVG ikonou šípky nadol do zásobníka (#22c55e, 13x13 px).
-3. NÁKUP (#buy-modal) – úpravy v77:
-   - Na samý vrch formulára (.form-block) pred tlačidlo KÓD je presunutý riadok .buy-purchase-row ("Dátum nákupu" vľavo + "Počet ks" vpravo).
-   - Pod zeleným tlačidlom KÓD je flex riadok (.buy-code-row): zúžený vstup #buy-code-input ("Naskenuj alebo zadaj kód...") + napravo kompaktné tlačidlo #buy-db-status ("🔍 Zdroje", počas hľadania "🔍 Zdroje ⏳", po nájdení "🔍 Zdroje X/5").
-   - Vstup #buy-name-input má placeholder "Naskenuj alebo zadaj názov...".
-   - Prázdny vstup #buy-exp-input zobrazuje placeholder "Naskenuj alebo vyplň" (prepínanie type text/date cez onfocus/onblur a helper setDateInputValue()).
-   - Spodný riadok otvorenia (.buy-open-row) má v pravom stĺpci skrátený popis "Dni do spotreby".
-4. SPRÁVA (#management-modal) na 1 obrazovku bez slova "chladnička":
-   - Tlačidlá v 3 kompaktných sekciách (.mgmt-section) a 2-stĺpcovej mriežke (.mgmt-grid) bez scrollovania:
-     * "☁️ Cloud a aplikácia": Cloud nastavenie, Zdieľať Cloud (QR), Verzia v77 (kopíruje AI prompt).
-     * "📊 Report a zálohy": STAV ZÁSOB (nová karta PDF/Excel, nadpis "STAV ZÁSOB:"), Záloha dát (.json), Obnoviť databázu (.json).
-     * "🧹 Čistenie údajov": Vymazať minuté (0 ks), Vyprázdniť zásoby (zachová katalóg), Katalóg čistenie.
-5. Zdieľanie Cloud konfigurácie cez QR kód (v77):
-   - Knižnica QRCode.js z CDN: okno #cloud-qr-modal (z-index 125) s bielym boxom #cloud-qr-box kóduje JSON { fridgeCloudSync: 1, url, room, secret, geminiKey }.
-   - V #cloud-modal je tlačidlo "📷 Načítať nastavenia z QR kódu", ktoré otvorí #camera-overlay-modal v režime 'CLOUD_QR' (QR_CODE v Html5Qrcode aj nativeDetector) a automaticky vyplní všetky polia cloudu.
-6. Redizajn obrazovky UPRAVIŤ POLOŽKU (#edit-modal) podľa NÁKUPU (v77):
-   - Modré 3px orámovanie a horný štítok .modal-border-title.mode-mgmt "✏️ UPRAVIŤ POLOŽKU".
-   - Odstránená stará vložená OCR kamera – tlačidlá "📷 🏷️ NÁZOV" a "📷 📅 SPOTREBA" znovupoužívajú #camera-overlay-modal cez cameraTargetModal = 'BUY' | 'EDIT'.
-   - Uzamknutý horný banner (#edit-current-status) zobrazuje šaržu (#X) a KÓD (read-only).
-   - Editovateľné polia: Dátum nákupu + Počet ks, NÁZOV, SPOTREBA ("Naskenuj alebo vyplň"), Dátum otvorenia + Otvorené + Dni do spotreby; tlačidlá "🗑 Zmazať" | "✖ Zrušiť" | "✅ Uložiť".
-7. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (html5-qrcode + natívny BarcodeDetector), online databázy názvov, Gemini AI Vision čítanie názvu a spotreby, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
+2. Nákupný zoznam v78 (#shopping-modal, oddelený pre každý priestor):
+   - Dátový model shoppingList: pole položiek { id, ean, name, qty, addedAt } ukladané pod fridge_shopping_<roomId> a synchronizované cez Firebase Realtime Database aj JSON zálohy.
+   - Tlačidlo košíka #btn-shopping ("🛒" + počet) v hornej lište vedľa zvončeka #btn-alerts, zvýraznené triedou .has-items pri >= 1 položke.
+   - Automatické pridanie pri minutí posledného kusu (0 ks) v deductFromBatch() aj saveEditModal() (ak nezostala žiadna iná aktívna šarža s rovnakým EAN/názvom) + toast s tlačidlom "Späť".
+   - Rýchle ručné pridanie položky bez EAN, úprava počtu kusov (−/+), tlačidlo "+ NÁKUP" (otvorí #buy-modal bez kamery a predvyplní NÁZOV, POČET KS a KÓD), odstránenie položky "✓" a automatické odškrtnutie po zapísaní v confirmPurchaseModal().
+   - Tlačidlo "🛒 Do nákupu" aj v okne UPRAVIŤ POLOŽKU (#edit-modal).
+3. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR.
+   - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
+4. SPRÁVA (#management-modal) na 1 obrazovku:
+   - Cloud nastavenie, Zdieľať Cloud (QR), Verzia v78 (kopíruje AI prompt), STAV ZÁSOB (PDF/Excel), Záloha dát (.json), Obnoviť databázu (.json), Vymazať minuté (0 ks), Vyprázdniť zásoby, Katalóg čistenie.
+5. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (html5-qrcode + natívny BarcodeDetector), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
 
 BUDÚCE NÁPADY NA VYLEPŠENIE:
-- Automatický nákupný zoznam generovaný z minutých položiek (0 ks) alebo položiek pod minimálnym počtom kusov.
 - História spotreby a jednoduchý prehľad spotrebovaných vs. vyhodených potravín.
 - Rýchle šablóny pre často kupované položky bez EAN (ovocie, pečivo, domáce jedlá).
 ====================================================================`;
@@ -1769,6 +1934,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         let buyScanActive = false;
         let buyCameraPurpose = 'CODE';
         let cameraTargetModal = 'BUY';
+        let activeShoppingItemId = null;
 
         let sharedAudioCtx = null;
 
@@ -1785,12 +1951,30 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
         }
 
-        function showToast(message, durationMs = 3200) {
+        function showToast(message, durationMs = 3200, undoCallback = null) {
             const toast = document.getElementById('toast-banner');
             if (!toast) return;
             clearTimeout(toastTimer);
-            toast.innerText = message;
-            toast.style.display = 'block';
+            toast.innerHTML = '';
+
+            const msgSpan = document.createElement('span');
+            msgSpan.innerText = message;
+            toast.appendChild(msgSpan);
+
+            if (typeof undoCallback === 'function') {
+                const undoBtn = document.createElement('button');
+                undoBtn.type = 'button';
+                undoBtn.className = 'toast-undo-btn';
+                undoBtn.innerText = 'Späť';
+                undoBtn.onclick = () => {
+                    clearTimeout(toastTimer);
+                    toast.style.display = 'none';
+                    undoCallback();
+                };
+                toast.appendChild(undoBtn);
+            }
+
+            toast.style.display = 'flex';
             toastTimer = setTimeout(() => {
                 toast.style.display = 'none';
             }, durationMs);
@@ -1830,7 +2014,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
 
             const msg = copied
-                ? '✅ Štartovací prompt v77 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v78 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -1898,6 +2082,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             return {
                 inventory: `fridge_inventory_${roomId}`,
                 catalog: `fridge_catalog_${roomId}`,
+                shopping: `fridge_shopping_${roomId}`,
                 lastUpdate: `fridge_last_update_${roomId}`,
                 nextNumber: `fridge_next_num_${roomId}`
             };
@@ -1947,6 +2132,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
         let inventory = {};
         let productCatalog = {};
+        let shoppingList = [];
         let lastLocalUpdate = 0;
         let nextItemNumber = 1;
 
@@ -2051,12 +2237,29 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             localStorage.setItem(getStorageKeys().inventory, JSON.stringify(inventory));
         }
 
+        function saveShoppingLocal() {
+            localStorage.setItem(getStorageKeys().shopping, JSON.stringify(shoppingList));
+        }
+
         function saveLastUpdateLocal() {
             localStorage.setItem(getStorageKeys().lastUpdate, String(lastLocalUpdate));
         }
 
         function saveNextNumberLocal() {
             localStorage.setItem(getStorageKeys().nextNumber, String(nextItemNumber));
+        }
+
+        function normalizeShoppingList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            return rawList
+                .filter(it => it && typeof it === 'object' && String(it.name || '').trim() !== '')
+                .map(it => ({
+                    id: String(it.id || ('shop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                    ean: normalizeCode(it.ean || ''),
+                    name: String(it.name).trim(),
+                    qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                    addedAt: Number(it.addedAt) || Date.now()
+                }));
         }
 
         function loadRoomData(roomId = getCurrentRoomId()) {
@@ -2071,6 +2274,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 productCatalog = JSON.parse(localStorage.getItem(keys.catalog)) || {};
             } catch (e) {
                 productCatalog = {};
+            }
+            try {
+                shoppingList = normalizeShoppingList(JSON.parse(localStorage.getItem(keys.shopping)));
+            } catch (e) {
+                shoppingList = [];
             }
             lastLocalUpdate = Number(localStorage.getItem(keys.lastUpdate)) || 0;
             const storedNext = Number(localStorage.getItem(keys.nextNumber)) || 1;
@@ -2163,6 +2371,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             lastScannedCode = null;
             lastScannedEan = null;
             highlightedCode = null;
+            activeShoppingItemId = null;
             clearTimeout(highlightTimer);
             const bar = document.getElementById('last-scanned-bar');
             if (bar) bar.style.display = 'none';
@@ -2395,6 +2604,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
         function isOverlayModalOpen() {
             const overlayModalIds = [
                 'alerts-modal',
+                'shopping-modal',
                 'sources-modal',
                 'batch-select-modal',
                 'edit-modal',
@@ -2412,7 +2622,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -2423,6 +2633,206 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             }
             if (isOverlayModalOpen()) return false;
             return document.getElementById('scanner-modal')?.style.display === 'flex';
+        }
+
+        function updateShoppingButton() {
+            const btn = document.getElementById('btn-shopping');
+            const countEl = document.getElementById('shopping-count');
+            if (!btn || !countEl) return;
+            const total = shoppingList.length;
+            countEl.innerText = String(total);
+            btn.classList.toggle('has-items', total > 0);
+        }
+
+        function hasRemainingStock(ean, name) {
+            const cleanEan = normalizeCode(ean || '');
+            if (cleanEan && !cleanEan.startsWith('BEZ-EAN-')) {
+                if (findBatchesByEan(cleanEan, true).length > 0) return true;
+            }
+            const cleanName = String(name || '').trim().toLowerCase();
+            if (!cleanName) return false;
+            return Object.keys(inventory).some(k => {
+                const it = inventory[k];
+                return it && (Number(it.qty) || 0) > 0 && String(it.name || '').trim().toLowerCase() === cleanName;
+            });
+        }
+
+        function saveShoppingAndSync() {
+            lastLocalUpdate = Date.now();
+            saveLastUpdateLocal();
+            saveShoppingLocal();
+            updateShoppingButton();
+            const shopModal = document.getElementById('shopping-modal');
+            if (shopModal && shopModal.style.display === 'flex') {
+                renderShoppingModal();
+            }
+            pushToCloud();
+        }
+
+        function addItemToShoppingList(ean, name, qty = 1, showUndoToast = true) {
+            const cleanEan = normalizeCode(ean || '');
+            const cleanName = String(name || '').trim() || (cleanEan ? `Produkt (${cleanEan})` : 'Položka');
+            const cleanQty = Math.max(1, parseInt(qty, 10) || 1);
+
+            const existing = shoppingList.find(it => {
+                if (cleanEan && !cleanEan.startsWith('BEZ-EAN-') && it.ean && !it.ean.startsWith('BEZ-EAN-')) {
+                    const variants = getCodeVariants(cleanEan);
+                    if (variants.includes(it.ean)) return true;
+                }
+                return it.name.trim().toLowerCase() === cleanName.toLowerCase();
+            });
+
+            if (existing) {
+                if (showUndoToast) {
+                    showToast(`🛒 Už je v nákupnom zozname: ${existing.name}`, 3000);
+                }
+                return existing.id;
+            }
+
+            const newItem = {
+                id: 'shop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                ean: cleanEan.startsWith('BEZ-EAN-') ? '' : cleanEan,
+                name: cleanName,
+                qty: cleanQty,
+                addedAt: Date.now()
+            };
+            shoppingList.unshift(newItem);
+            saveShoppingAndSync();
+
+            if (showUndoToast) {
+                showToast(`🛒 Pridané do nákupného zoznamu: ${cleanName}`, 4500, () => {
+                    shoppingList = shoppingList.filter(it => it.id !== newItem.id);
+                    saveShoppingAndSync();
+                });
+            }
+            return newItem.id;
+        }
+
+        function openShoppingModal() {
+            unlockAudio();
+            renderShoppingModal();
+            document.getElementById('shopping-modal').style.display = 'flex';
+        }
+
+        function closeShoppingModal() {
+            blurActiveElement();
+            document.getElementById('shopping-modal').style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function addManualShoppingItem() {
+            const inp = document.getElementById('shopping-manual-input');
+            if (!inp) return;
+            const val = inp.value.trim();
+            if (!val) return;
+            inp.value = '';
+            addItemToShoppingList('', val, 1, false);
+            playBeep('IN');
+        }
+
+        function changeShoppingItemQty(id, delta) {
+            const item = shoppingList.find(it => it.id === id);
+            if (!item) return;
+            item.qty = Math.max(1, (Number(item.qty) || 1) + delta);
+            saveShoppingAndSync();
+        }
+
+        function removeShoppingItem(id) {
+            shoppingList = shoppingList.filter(it => it.id !== id);
+            saveShoppingAndSync();
+        }
+
+        function clearShoppingList() {
+            if (!shoppingList.length) return;
+            if (!confirm('Naozaj chceš vyčistiť celý nákupný zoznam pre tento priestor?')) return;
+            shoppingList = [];
+            saveShoppingAndSync();
+        }
+
+        async function buyFromShoppingList(id) {
+            const item = shoppingList.find(it => it.id === id);
+            if (!item) return;
+            closeShoppingModal();
+            await openPurchaseModal(false);
+            activeShoppingItemId = id;
+            purchaseNameManuallyEdited = true;
+            document.getElementById('buy-name-input').value = item.name || '';
+            document.getElementById('buy-qty-input').value = String(Math.max(1, Number(item.qty) || 1));
+            if (item.ean && !item.ean.startsWith('BEZ-EAN-')) {
+                lookupPurchaseCode(item.ean);
+            }
+        }
+
+        function renderShoppingModal() {
+            const fridgeLabelEl = document.getElementById('shopping-fridge-label');
+            const listEl = document.getElementById('shopping-list');
+            const clearBtn = document.getElementById('btn-clear-shopping');
+            if (!listEl) return;
+
+            if (fridgeLabelEl) {
+                fridgeLabelEl.innerText = `🧊 ${getCurrentRoomLabel()}`;
+            }
+            if (clearBtn) {
+                clearBtn.style.display = shoppingList.length > 0 ? 'block' : 'none';
+            }
+
+            if (shoppingList.length === 0) {
+                listEl.innerHTML = `<div class="alerts-empty-msg">✅ Nákupný zoznam pre tento priestor je prázdny.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            shoppingList.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'shopping-item-row';
+
+                const info = document.createElement('div');
+                info.className = 'shopping-item-info';
+                info.innerHTML = `<div class="shopping-item-name">${escapeHtml(item.name)}</div>` +
+                    (item.ean ? `<div class="shopping-item-ean">EAN: ${escapeHtml(item.ean)}</div>` : '');
+
+                const ctrls = document.createElement('div');
+                ctrls.className = 'shopping-item-controls';
+
+                const minusBtn = document.createElement('button');
+                minusBtn.type = 'button';
+                minusBtn.className = 'shop-qty-btn';
+                minusBtn.innerText = '−';
+                minusBtn.onclick = () => changeShoppingItemQty(item.id, -1);
+
+                const qtySpan = document.createElement('span');
+                qtySpan.className = 'shop-qty-val';
+                qtySpan.innerText = `${item.qty}`;
+
+                const plusBtn = document.createElement('button');
+                plusBtn.type = 'button';
+                plusBtn.className = 'shop-qty-btn';
+                plusBtn.innerText = '+';
+                plusBtn.onclick = () => changeShoppingItemQty(item.id, 1);
+
+                const buyBtn = document.createElement('button');
+                buyBtn.type = 'button';
+                buyBtn.className = 'shop-buy-btn';
+                buyBtn.innerText = '+ NÁKUP';
+                buyBtn.onclick = () => buyFromShoppingList(item.id);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'shop-del-btn';
+                delBtn.innerText = '✓';
+                delBtn.title = 'Odstrániť zo zoznamu';
+                delBtn.onclick = () => removeShoppingItem(item.id);
+
+                ctrls.appendChild(minusBtn);
+                ctrls.appendChild(qtySpan);
+                ctrls.appendChild(plusBtn);
+                ctrls.appendChild(buyBtn);
+                ctrls.appendChild(delBtn);
+
+                row.appendChild(info);
+                row.appendChild(ctrls);
+                listEl.appendChild(row);
+            });
         }
 
         function getAlertBuckets() {
@@ -2986,6 +3396,13 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
             updateLastScannedBar(`🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
             highlightAndSaveItem(batchKey);
+
+            if (item.qty === 0) {
+                const itemEan = getItemEan(batchKey, item);
+                if (!hasRemainingStock(itemEan, item.name)) {
+                    addItemToShoppingList(itemEan, item.name, 1, true);
+                }
+            }
         }
 
         function createNewBatchRecord(ean, name, qtyDelta, exp = '', afterOpenDays = null, isOpened = false, openedDate = '', addedDate = '') {
@@ -3341,6 +3758,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             purchaseRawEan = null;
             purchaseNameManuallyEdited = false;
             purchaseDbRows = [];
+            activeShoppingItemId = null;
 
             document.getElementById('buy-code-input').value = '';
             document.getElementById('buy-name-input').value = '';
@@ -3355,13 +3773,15 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             renderPurchaseSuggestions();
         }
 
-        async function openPurchaseModal() {
+        async function openPurchaseModal(autoOpenCamera = true) {
             unlockAudio();
             document.getElementById('scanner-modal').style.display = 'none';
             setMode('IN');
             resetPurchaseForm();
             document.getElementById('buy-modal').style.display = 'flex';
-            await openCameraOverlay('CODE', 'BUY');
+            if (autoOpenCamera) {
+                await openCameraOverlay('CODE', 'BUY');
+            }
         }
 
         function manualBuyCodeLookup() {
@@ -3859,6 +4279,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             document.getElementById('buy-modal').style.display = 'none';
             purchaseEan = null;
             purchaseRawEan = null;
+            activeShoppingItemId = null;
             purchaseSessionId++;
             lastScanTime = Date.now();
         }
@@ -3898,6 +4319,21 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 }
                 saveCatalogLocal();
             }
+
+            const cleanFinalNameLower = finalName.trim().toLowerCase();
+            const codeVariants = codeInput ? getCodeVariants(codeInput) : [];
+            const prevShopLen = shoppingList.length;
+            shoppingList = shoppingList.filter(it => {
+                if (activeShoppingItemId && it.id === activeShoppingItemId) return false;
+                if (codeVariants.length && it.ean && codeVariants.includes(it.ean)) return false;
+                if (it.name && it.name.trim().toLowerCase() === cleanFinalNameLower) return false;
+                return true;
+            });
+            if (shoppingList.length !== prevShopLen) {
+                saveShoppingLocal();
+                updateShoppingButton();
+            }
+            activeShoppingItemId = null;
 
             lastScannedCode = batchKey;
             lastScannedEan = null;
@@ -4049,6 +4485,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             saveLastUpdateLocal();
             saveNextNumberLocal();
             saveInventoryLocal();
+            saveShoppingLocal();
             renderInventory();
             pushToCloud();
         }
@@ -4124,10 +4561,15 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             document.getElementById('item-types-count').innerText = activeTypes;
             document.getElementById('total-count').innerText = totalPieces;
             updateAlertsButton();
+            updateShoppingButton();
 
             const alertsModal = document.getElementById('alerts-modal');
             if (alertsModal && alertsModal.style.display === 'flex') {
                 renderAlertsModal();
+            }
+            const shoppingModal = document.getElementById('shopping-modal');
+            if (shoppingModal && shoppingModal.style.display === 'flex') {
+                renderShoppingModal();
             }
 
             const filteredKeys = allKeys.filter(k => {
@@ -4784,9 +5226,19 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             lastScanTime = Date.now();
         }
 
+        function addCurrentEditItemToShopping() {
+            if (!editingKey || !inventory[editingKey]) return;
+            const item = inventory[editingKey];
+            const nameVal = document.getElementById('edit-name-input').value.trim() || item.name || '';
+            const itemEan = getItemEan(editingKey, item);
+            addItemToShoppingList(itemEan, nameVal, 1, true);
+            playBeep('IN');
+        }
+
         function saveEditModal() {
             if (!editingKey || !inventory[editingKey]) return;
             const item = inventory[editingKey];
+            const prevQty = Number(item.qty) || 0;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
             const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
@@ -4825,6 +5277,11 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
             saveAndRender();
+            if (prevQty > 0 && newQty === 0) {
+                if (!hasRemainingStock(itemEan, item.name)) {
+                    addItemToShoppingList(itemEan, item.name, 1, true);
+                }
+            }
             closeEditModal();
         }
 
@@ -4954,6 +5411,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
             const payload = {
                 inventory,
                 productCatalog,
+                shoppingList,
                 nextItemNumber,
                 room: getCurrentRoomId(),
                 exportedAt: new Date().toISOString()
@@ -4980,8 +5438,12 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     inventory = migrated.inventory;
                     nextItemNumber = migrated.nextItemNumber;
                     if (data.productCatalog) productCatalog = data.productCatalog;
+                    if (Array.isArray(data.shoppingList)) {
+                        shoppingList = normalizeShoppingList(data.shoppingList);
+                    }
                     syncInventoryToCatalog();
                     saveCatalogLocal();
+                    saveShoppingLocal();
                     saveNextNumberLocal();
                     saveAndRender();
                     updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
@@ -5073,9 +5535,10 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
 
             if (prevRoom !== nextRoom) {
                 const nextKeys = getStorageKeys(nextRoom);
-                if (prevRoom === 'default' && localStorage.getItem(nextKeys.inventory) === null && Object.keys(inventory).length > 0) {
+                if (prevRoom === 'default' && localStorage.getItem(nextKeys.inventory) === null && (Object.keys(inventory).length > 0 || shoppingList.length > 0)) {
                     saveInventoryLocal();
                     saveCatalogLocal();
+                    saveShoppingLocal();
                     saveLastUpdateLocal();
                     saveNextNumberLocal();
                 } else {
@@ -5093,7 +5556,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                 const res = await fetch(buildCloudUrl());
                 const data = await res.json();
                 if (!data) {
-                    if (Object.keys(inventory).length > 0 || geminiKey) {
+                    if (Object.keys(inventory).length > 0 || shoppingList.length > 0 || geminiKey) {
                         lastLocalUpdate = Date.now();
                         saveLastUpdateLocal();
                         await pushToCloud();
@@ -5106,11 +5569,15 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                         if (data.productCatalog) {
                             productCatalog = { ...productCatalog, ...data.productCatalog };
                         }
+                        if (Array.isArray(data.shoppingList)) {
+                            shoppingList = normalizeShoppingList(data.shoppingList);
+                        }
                         lastLocalUpdate = data.updatedAt;
                         saveLastUpdateLocal();
                         saveNextNumberLocal();
                         syncInventoryToCatalog();
                         saveCatalogLocal();
+                        saveShoppingLocal();
                         saveInventoryLocal();
                         renderInventory();
                     }
@@ -5145,6 +5612,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     body: JSON.stringify({
                         inventory,
                         productCatalog,
+                        shoppingList,
                         nextItemNumber,
                         geminiKey: cloudConfig.geminiKey || '',
                         updatedAt: lastLocalUpdate || Date.now()
@@ -5175,6 +5643,9 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     if (data.productCatalog) {
                         productCatalog = { ...productCatalog, ...data.productCatalog };
                     }
+                    if (Array.isArray(data.shoppingList)) {
+                        shoppingList = normalizeShoppingList(data.shoppingList);
+                    }
                     if (typeof data.geminiKey === 'string') {
                         cloudConfig.geminiKey = data.geminiKey;
                         localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
@@ -5184,6 +5655,7 @@ BUDÚCE NÁPADY NA VYLEPŠENIE:
                     saveNextNumberLocal();
                     syncInventoryToCatalog();
                     saveCatalogLocal();
+                    saveShoppingLocal();
                     saveInventoryLocal();
                     renderInventory();
                 } else if (data && typeof data.geminiKey === 'string' && data.geminiKey && !cloudConfig.geminiKey) {
