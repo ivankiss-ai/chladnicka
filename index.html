@@ -1697,10 +1697,10 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v88 (Bilancia nákupu a spotreby - initialQty):
-- Ku každej šarži sa pri nákupe ukladá pôvodne kúpený počet kusov (initialQty) pre sledovanie bilancie nákupu a spotreby.
-- Pomocná funkcia getItemInitialQty(item) zabezpečuje spätnú kompatibilitu pre staršie položky bez initialQty.
-- V detaile úpravy položky (#edit-modal) sa v hornom stavovom pruhu #edit-current-status zobrazuje bilancia Kúpené / Spotrebované.
+NOVINKY VO VERZII v88 (Bilancia nákupov a spotreby - initialQty):
+- Ku každej šarži sa v createNewBatchRecord() ukladá pôvodne kúpený počet kusov (initialQty).
+- Pridaná pomocná funkcia getItemInitialQty(item) so spätnou kompatibilitou pre staršie položky bez initialQty.
+- V detaile úpravy položky (#edit-modal) sa v hornom stavovom pruhu zobrazuje bilancia Kúpené / Spotrebované.
 
 KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
 1. Kiosk režimy (horná lišta .modes-bar):
@@ -1715,12 +1715,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
-   - Sledovanie bilancie nákupu a spotreby (initialQty) zobrazené v #edit-current-status.
+   - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
    - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v88), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfillu pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -3379,14 +3379,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
             const finalName = (name && String(name).trim()) ? String(name).trim() : `Produkt (${cleanEan})`;
             const todayIso = formatLocalDate(new Date());
             const finalAddedDate = (addedDate && String(addedDate).trim()) ? String(addedDate).trim() : todayIso;
-            const parsedQty = Math.max(1, parseInt(qtyDelta, 10) || 1);
 
             const newRecord = {
                 ean: cleanEan,
                 itemNumber: assignedNum,
                 name: finalName,
-                qty: parsedQty,
-                initialQty: parsedQty,
+                qty: Math.max(1, parseInt(qtyDelta, 10) || 1),
+                initialQty: Math.max(1, parseInt(qtyDelta, 10) || 1),
                 opened: !!isOpened,
                 expiry: exp || '',
                 afterOpenDays: parseAfterOpenDays(afterOpenDays),
@@ -5389,9 +5388,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
             if (!editingKey || !inventory[editingKey]) return;
             const item = inventory[editingKey];
             const prevQty = Number(item.qty) || 0;
+            const initialQty = getItemInitialQty(item);
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
-            const initialQty = getItemInitialQty(item);
             const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
             const newExp = document.getElementById('edit-exp-input').value;
             const newAddedDate = document.getElementById('edit-added-date-input').value;
