@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v86</title>
+    <title>Chladnička Kiosk v87</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <style>
@@ -1290,7 +1291,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v86</span>
+                        <span class="ver-badge">v87</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1506,7 +1507,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v86</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v87</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1688,7 +1689,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v86 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v87 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1696,13 +1697,11 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v86 (Oprava Cloud QR & rýchly jsQR dekodér pre iPad):
-- Oprava parsovania FC1:... v handleCloudQrDecoded() pre iPad/Safari: bezpečné očistenie Base64 reťazca od medzier a zalomení riadkov + URL-safe znakov pred atob() a diagnostický výpis pri chybe.
-- Rýchly QR dekodér jsQR (v1.4.0) v startTurboDecoder() pre zariadenia bez natívneho BarcodeDetector (iPad Safari/Chrome) v režime CLOUD_QR.
-- Odstránený ťažkopádny startMirrorDecoder(); tlačidlo "🪞 Zrkadlo" prepína len vizuálne zrkadlenie videa.
-- Väčšie a čitateľnejšie štvorčeky generovaného Cloud QR kódu (250x250 px, CorrectLevel.L).
+NOVINKY VO VERZII v87 (WASM BarcodeDetector polyfill pre 2D DataMatrix na iPad/iOS):
+- Pridaný oficiálny WebAssembly polyfill barcode-detector@3.2.2 (zxing-wasm) do <head> pre prehliadače bez natívneho BarcodeDetector (iPadOS/iOS Safari a Chrome).
+- Optimalizovaný startTurboDecoder() pre 2D DataMatrix (stredný výrez 85% × 65% bez deštruktívneho kontrastného filtra) a automatický zrkadlový fallback pri zapnutom zrkadlení prednej kamery.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v86:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1716,7 +1715,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v86:
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v86), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v87), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -1907,7 +1906,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v86:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v86 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v87 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -5055,45 +5054,69 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v86:
                     const vw = video.videoWidth;
                     const vh = video.videoHeight;
 
-                    if (isQrCloudMode && typeof window.jsQR === 'function') {
-                        const size = Math.min(vw, vh, 640);
-                        const sx = Math.floor((vw - size) / 2);
-                        const sy = Math.floor((vh - size) / 2);
-                        turboCanvas.width = size;
-                        turboCanvas.height = size;
-                        ctx.filter = 'none';
-                        ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
-                        const imgData = ctx.getImageData(0, 0, size, size);
-                        const qrRes = window.jsQR(imgData.data, imgData.width, imgData.height, {
-                            inversionAttempts: 'attemptBoth'
-                        });
-                        if (qrRes && qrRes.data) {
-                            handleCloudQrDecoded(qrRes.data, true);
-                            return;
+                    if (isQrCloudMode) {
+                        if (typeof window.jsQR === 'function') {
+                            const size = Math.min(vw, vh, 640);
+                            const sx = Math.floor((vw - size) / 2);
+                            const sy = Math.floor((vh - size) / 2);
+                            turboCanvas.width = size;
+                            turboCanvas.height = size;
+                            ctx.setTransform(1, 0, 0, 1, 0, 0);
+                            ctx.filter = 'none';
+                            ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+                            const imgData = ctx.getImageData(0, 0, size, size);
+                            const qrRes = window.jsQR(imgData.data, imgData.width, imgData.height, {
+                                inversionAttempts: 'attemptBoth'
+                            });
+                            if (qrRes && qrRes.data) {
+                                handleCloudQrDecoded(qrRes.data, true);
+                                return;
+                            }
                         }
+
+                        if (nativeDetector) {
+                            turboCanvas.width = vw;
+                            turboCanvas.height = vh;
+                            ctx.setTransform(1, 0, 0, 1, 0, 0);
+                            ctx.filter = 'none';
+                            ctx.drawImage(video, 0, 0, vw, vh, 0, 0, vw, vh);
+                            const barcodes = await nativeDetector.detect(turboCanvas);
+                            if (barcodes && barcodes.length > 0) {
+                                handleCloudQrDecoded(barcodes[0].rawValue, true);
+                            }
+                        }
+                        return;
                     }
 
-                    if (nativeDetector) {
-                        const cropH = isQrCloudMode ? vh : Math.floor(vh * 0.5);
-                        const cropY = isQrCloudMode ? 0 : Math.floor((vh - cropH) / 2);
+                    const cropW = Math.floor(vw * 0.85);
+                    const cropH = Math.floor(vh * 0.65);
+                    const cropX = Math.floor((vw - cropW) / 2);
+                    const cropY = Math.floor((vh - cropH) / 2);
 
-                        turboCanvas.width = vw;
-                        turboCanvas.height = cropH;
-                        ctx.filter = isQrCloudMode ? 'none' : 'contrast(165%) grayscale(100%)';
-                        ctx.drawImage(video, 0, cropY, vw, cropH, 0, 0, vw, cropH);
+                    turboCanvas.width = cropW;
+                    turboCanvas.height = cropH;
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.filter = 'none';
+                    ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
-                        const barcodes = await nativeDetector.detect(turboCanvas);
-                        if (barcodes && barcodes.length > 0) {
-                            for (const bc of barcodes) {
-                                if (isQrCloudMode) {
-                                    handleCloudQrDecoded(bc.rawValue, true);
-                                    break;
-                                }
-                                const parsed = parseScannedBarcode(bc.rawValue, bc.format);
-                                if ((parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) || (parsed.isGs1 && parsed.expiry)) {
-                                    processScannedResult(parsed, true);
-                                    break;
-                                }
+                    let barcodes = await nativeDetector.detect(turboCanvas);
+
+                    if ((!barcodes || barcodes.length === 0) && isCameraMirrored === true) {
+                        ctx.save();
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.translate(cropW, 0);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+                        ctx.restore();
+                        barcodes = await nativeDetector.detect(turboCanvas);
+                    }
+
+                    if (barcodes && barcodes.length > 0) {
+                        for (const bc of barcodes) {
+                            const parsed = parseScannedBarcode(bc.rawValue, bc.format);
+                            if ((parsed.ean && isValidEanChecksum(parsed.ean, parsed.isGs1)) || (parsed.isGs1 && parsed.expiry)) {
+                                processScannedResult(parsed, true);
+                                break;
                             }
                         }
                     }
