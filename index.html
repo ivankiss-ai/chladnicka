@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v90</title>
+    <title>Chladnička Kiosk v91</title>
+    <meta name="theme-color" content="#121214">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Chladnička Kiosk","short_name":"Chladnička","start_url":".","display":"standalone","background_color":"#121214","theme_color":"#121214","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMTIxMjE0Ii8+PHRleHQgeD0iNTAlIiB5PSI1NCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMzAwIj7wn6eKPC90ZXh0Pjwvc3ZnPg==","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1337,7 +1342,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v90</span>
+                        <span class="ver-badge">v91</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1553,7 +1558,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v90</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v91</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1735,7 +1740,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v90 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v91 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1750,10 +1755,10 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov šarží (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 
-NOVINKY VO VERZII v90:
-- Doplnená história obmedzení, technických mantinelov a pravidiel spolupráce priamo do štartovacieho promptu pre budúce AI vlákna.
+NOVINKY VO VERZII v91:
+- Pridaný vložený PWA manifest (data:application/manifest+json) a základné PWA meta tagy do <head> pre celoobrazovkovú inštaláciu na Androide bez ďalších externých súborov.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v90:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v91:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1768,7 +1773,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v90:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v90), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v91), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -1959,7 +1964,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v90:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v90 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v91 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
