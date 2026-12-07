@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v87</title>
+    <title>Chladnička Kiosk v88</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1291,7 +1291,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v87</span>
+                        <span class="ver-badge">v88</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1507,7 +1507,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v87</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v88</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1689,7 +1689,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v87 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v88 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1697,11 +1697,12 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v87 (WASM BarcodeDetector polyfill pre 2D DataMatrix na iPad/iOS):
-- Pridaný oficiálny WebAssembly polyfill barcode-detector@3.2.2 (zxing-wasm) do <head> pre prehliadače bez natívneho BarcodeDetector (iPadOS/iOS Safari a Chrome).
-- Optimalizovaný startTurboDecoder() pre 2D DataMatrix (stredný výrez 85% × 65% bez deštruktívneho kontrastného filtra) a automatický zrkadlový fallback pri zapnutom zrkadlení prednej kamery.
+NOVINKY VO VERZII v88 (Bilancia nákupu a spotreby - initialQty):
+- Ku každej šarži sa pri nákupe ukladá pôvodne kúpený počet kusov (initialQty) pre sledovanie bilancie nákupu a spotreby.
+- Pomocná funkcia getItemInitialQty(item) zabezpečuje spätnú kompatibilitu pre staršie položky bez initialQty.
+- V detaile úpravy položky (#edit-modal) sa v hornom stavovom pruhu #edit-current-status zobrazuje bilancia Kúpené / Spotrebované.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1714,11 +1715,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
+   - Sledovanie bilancie nákupu a spotreby (initialQty) zobrazené v #edit-current-status.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v87), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v88), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE, 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfillu pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -1906,7 +1908,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v87 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v88 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2045,6 +2047,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
                 return normalizeCode(item.ean);
             }
             return normalizeCode(key);
+        }
+
+        function getItemInitialQty(item) {
+            if (item && Number.isFinite(Number(item.initialQty)) && Number(item.initialQty) >= 1) {
+                return Math.floor(Number(item.initialQty));
+            }
+            return Math.max(1, Number(item?.qty) || 0);
         }
 
         function isBatchKey(key) {
@@ -3370,12 +3379,14 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
             const finalName = (name && String(name).trim()) ? String(name).trim() : `Produkt (${cleanEan})`;
             const todayIso = formatLocalDate(new Date());
             const finalAddedDate = (addedDate && String(addedDate).trim()) ? String(addedDate).trim() : todayIso;
+            const parsedQty = Math.max(1, parseInt(qtyDelta, 10) || 1);
 
             const newRecord = {
                 ean: cleanEan,
                 itemNumber: assignedNum,
                 name: finalName,
-                qty: Math.max(1, parseInt(qtyDelta, 10) || 1),
+                qty: parsedQty,
+                initialQty: parsedQty,
                 opened: !!isOpened,
                 expiry: exp || '',
                 afterOpenDays: parseAfterOpenDays(afterOpenDays),
@@ -5331,14 +5342,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
             const item = inventory[batchKey];
             const numTag = item.itemNumber ? `#${item.itemNumber}` : '—';
             const eanText = getItemEan(batchKey, item) || '—';
+            const initQty = getItemInitialQty(item);
+            const curQty = Number(item.qty) || 0;
+            const consumedQty = Math.max(0, initQty - curQty);
 
             const statusEl = document.getElementById('edit-current-status');
             if (statusEl) {
-                statusEl.innerHTML = `🏷️ Šarža: <strong>${escapeHtml(numTag)}</strong> • KÓD: <strong>${escapeHtml(eanText)}</strong>`;
+                statusEl.innerHTML = `🏷️ Šarža: <strong>${escapeHtml(numTag)}</strong> • KÓD: <strong>${escapeHtml(eanText)}</strong><br>📊 Kúpené: <strong>${initQty} ks</strong> • Spotrebované: <strong>${consumedQty} ks</strong>`;
             }
 
             document.getElementById('edit-added-date-input').value = getAddedDateIso(item);
-            document.getElementById('edit-qty-input').value = Number(item.qty) || 0;
+            document.getElementById('edit-qty-input').value = curQty;
             document.getElementById('edit-name-input').value = item.name || '';
             setDateInputValue('edit-exp-input', item.expiry || '');
 
@@ -5377,6 +5391,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
             const prevQty = Number(item.qty) || 0;
             const newName = document.getElementById('edit-name-input').value.trim();
             const newQty = Math.max(0, parseInt(document.getElementById('edit-qty-input').value, 10) || 0);
+            const initialQty = getItemInitialQty(item);
             const afterOpenDays = parseAfterOpenDays(document.getElementById('edit-after-open-input').value);
             const newExp = document.getElementById('edit-exp-input').value;
             const newAddedDate = document.getElementById('edit-added-date-input').value;
@@ -5391,6 +5406,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v87:
                 }
             }
             item.qty = newQty;
+            item.initialQty = newQty > initialQty ? newQty : initialQty;
             item.afterOpenDays = afterOpenDays;
             delete item.afterOpenNote;
             item.expiry = newExp || '';
