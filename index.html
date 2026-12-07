@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chladnička Kiosk v88</title>
+    <title>Chladnička Kiosk v89</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -29,13 +29,24 @@
             user-select: none;
         }
 
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
             height: 100dvh;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            overflow-y: hidden;
             border: 6px solid var(--color-out);
             transition: border-color 0.25s ease, background-color 0.2s ease;
         }
@@ -45,20 +56,25 @@
 
         .modes-bar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            padding: 8px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            padding: 6px;
+            width: 100%;
+            max-width: 100%;
             background: #09090b;
             flex-shrink: 0;
             align-items: stretch;
         }
 
         .mode-btn {
-            padding: 9px 6px;
+            min-width: 0;
+            width: 100%;
+            padding: 8px 4px;
             min-height: 58px;
+            overflow: hidden;
             border: 2px solid transparent;
             border-radius: 10px;
-            font-size: 0.9rem;
+            font-size: clamp(0.72rem, 3.3vw, 0.9rem);
             font-weight: 800;
             color: white;
             background: var(--card-bg);
@@ -74,17 +90,20 @@
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            max-width: 100%;
+            gap: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .mode-circle {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             font-weight: 900;
             line-height: 1;
             color: #ffffff;
@@ -98,12 +117,15 @@
         .mode-circle.mgmt::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ffffff; display: block; }
 
         .mode-btn span.sub {
-            font-size: 0.68rem;
+            font-size: clamp(0.62rem, 2.7vw, 0.68rem);
             font-weight: 400;
             opacity: 0.85;
             line-height: 1.2;
             text-align: center;
             white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .mode-btn.active-out { background: var(--color-out); }
@@ -114,6 +136,9 @@
             flex-direction: column;
             padding: 0 10px 10px 10px;
             flex: 1;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             min-height: 0;
             overflow: hidden;
         }
@@ -314,6 +339,9 @@
             display: flex;
             flex-direction: column;
             flex: 1;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             min-height: 0;
             overflow: hidden;
         }
@@ -326,6 +354,9 @@
             padding-bottom: 8px;
             border-bottom: 1px solid #2e2e36;
             flex-shrink: 0;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .inv-top-row {
@@ -333,6 +364,9 @@
             justify-content: space-between;
             align-items: center;
             gap: 6px;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .inv-top-actions {
@@ -450,6 +484,9 @@
             gap: 6px;
             margin-bottom: 8px;
             flex-shrink: 0;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .search-wrap {
@@ -608,7 +645,10 @@
             justify-content: center;
             align-items: center;
             z-index: 100;
-            padding: 12px;
+            padding: 8px;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
             overflow-y: auto;
         }
 
@@ -617,7 +657,8 @@
             padding: 16px;
             border-radius: 16px;
             width: 100%;
-            max-width: 470px;
+            max-width: min(470px, calc(100vw - 16px));
+            box-sizing: border-box;
             max-height: 94dvh;
             overflow-y: auto;
             display: flex;
@@ -667,8 +708,11 @@
             left: 50%;
             transform: translate(-50%, -50%);
             border-radius: 999px;
-            padding: 4px 14px;
-            font-size: 0.9rem;
+            padding: 4px 11px;
+            max-width: calc(100% - 16px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: clamp(0.78rem, 3.6vw, 0.9rem);
             font-weight: 800;
             white-space: nowrap;
             display: inline-flex;
@@ -1042,10 +1086,12 @@
             letter-spacing: 0.03em;
         }
 
-        .mgmt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .mgmt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 
         .mgmt-btn {
             width: 100%;
+            min-width: 0;
+            overflow: hidden;
             background: #27272a;
             color: #ffffff;
             border: 1px solid #3f3f46;
@@ -1291,7 +1337,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v88</span>
+                        <span class="ver-badge">v89</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1507,7 +1553,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v88</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v89</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1689,7 +1735,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v88 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v89 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1697,12 +1743,11 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 2. Pripraviť prompt pre Google AI Studio: spísať presné, jednoznačné zadanie úprav nad aktuálnym kódom.
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
-NOVINKY VO VERZII v88 (Bilancia nákupov a spotreby - initialQty):
-- Ku každej šarži sa v createNewBatchRecord() ukladá pôvodne kúpený počet kusov (initialQty).
-- Pridaná pomocná funkcia getItemInitialQty(item) so spätnou kompatibilitou pre staršie položky bez initialQty.
-- V detaile úpravy položky (#edit-modal) sa v hornom stavovom pruhu zobrazuje bilancia Kúpené / Spotrebované.
+NOVINKY VO VERZII v89 (Responzivita pre iPhone pri väčšom systémovom písme):
+- Oprava pretekania rozhrania do šírky na iPhone pri nastavenom väčšom systémovom písme (iOS Dynamic Type / Accessibility font size).
+- Fixovaný základný font-size a text-size-adjust na html, ochrana proti horizontálnemu pretečeniu na body, .modes-bar, .main-layout, .inventory-panel aj modálnych oknách (.modal, .modal-content, .modal-border-title, .mgmt-grid).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v89:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1717,7 +1762,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v88), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v89), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -1908,7 +1953,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v88:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v88 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v89 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
