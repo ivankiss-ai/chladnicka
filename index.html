@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v94</title>
+    <title>Chladnička Kiosk v95</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -802,6 +802,10 @@
             font-size: 0.98rem;
             font-weight: 800;
             border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .buy-code-row {
@@ -851,7 +855,7 @@
 
         .buy-open-row {
             display: grid;
-            grid-template-columns: 1.55fr auto 0.45fr;
+            grid-template-columns: 1.15fr auto 0.85fr;
             gap: 6px;
             align-items: end;
         }
@@ -1376,7 +1380,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v94</span>
+                        <span class="ver-badge">v95</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1425,7 +1429,7 @@
             </div>
             <div id="alerts-body" class="alerts-sections-wrap"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeAlertsModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeAlertsModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -1441,7 +1445,7 @@
             <div id="shopping-list" class="shopping-list-wrap"></div>
             <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Pridať do zásob a odškrtnúť si to &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
                 <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:white; display:none;" onclick="clearShoppingList()">🧹 Vyčistiť zoznam</button>
             </div>
         </div>
@@ -1494,7 +1498,7 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -1541,14 +1545,14 @@
                         <input type="checkbox" id="buy-opened-check" onchange="handleOpenedToggle('buy')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                     </label>
                     <div class="buy-field">
-                        <label for="buy-after-open-input">Dni po otv.</label>
+                        <label for="buy-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
                         <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
                     </div>
                 </div>
             </div>
 
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
                 <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Zapísať</button>
             </div>
         </div>
@@ -1592,7 +1596,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v94</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v95</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1644,7 +1648,7 @@
             <div id="mgmt-feedback" style="display:none; font-size:0.78rem; font-weight:700; color:#4ade80; text-align:center;"></div>
             <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeManagementModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeManagementModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -1695,7 +1699,7 @@
                         <input type="checkbox" id="edit-opened-check" onchange="handleOpenedToggle('edit')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                     </label>
                     <div class="buy-field">
-                        <label for="edit-after-open-input">Dni po otv.</label>
+                        <label for="edit-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
                         <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
                     </div>
                 </div>
@@ -1705,7 +1709,7 @@
 
             <div class="modal-actions">
                 <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()">← Späť</button>
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
                 <button type="button" style="background:var(--color-in); color:#000;" onclick="saveEditModal()">✅ Uložiť</button>
             </div>
         </div>
@@ -1772,6 +1776,7 @@
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+        const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
 
         function initDynamicPwaManifest() {
             try {
@@ -1812,7 +1817,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v94 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v95 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1828,14 +1833,11 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v94:
-- Zúženie poľa dní po otvorení (.buy-open-row: 1.55fr auto 0.45fr, popis "Dni po otv.") pre zobrazenie celého dátumu otvorenia bez orezania.
-- Prehodenie tlačidiel a zjednotenie návratu "← Späť" vľavo v kamerovom okne a hlavných modáloch.
-- Zväčšenie spodných akčných tlačidiel v hlavných modáloch na min-height: 54px.
-- Roztiahnutie okien Nákupného zoznamu (#shopping-modal) a Zostavy na spotrebu (#alerts-modal) na výšku (min-height: 82dvh).
-- Výrazná čierna SVG ikona nákupného košíka (#btn-shopping) so svetlým/zeleným kontrastným podkladom.
+NOVINKY VO VERZII v95:
+- Vyváženie stĺpcov v riadku otvorenia (.buy-open-row: 1.15fr auto 0.85fr) s plným popisom "Dni po otvorení".
+- Nahradenie textového znaku šípky za centrovanú SVG ikonu BACK_ARROW_SVG na všetkých tlačidlách "Späť".
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v95:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1850,7 +1852,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v94), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v95), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov a Firebase Realtime Database synchronizácia.
@@ -2041,7 +2043,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v94 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v95 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3853,7 +3855,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
                 inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">← Späť</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR</button>
                 `;
             } else if (buyCameraPurpose === 'CODE') {
@@ -3873,7 +3875,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
                 inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">← Späť</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="closeBuyCameraOverlay(true)">⌨️ Bez KÓDu</button>
                 `;
             } else if (buyCameraPurpose === 'NAME') {
@@ -3892,7 +3894,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
                 inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">← Späť</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureBuyNameFromOverlay()">📸 ODFOTIŤ NÁZOV</button>
                 `;
             } else {
@@ -3905,7 +3907,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v94:
                 inp.value = document.getElementById(targetExpId)?.value || '';
 
                 actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">← Späť</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
                     <button type="button" style="background:#eab308; color:#000000;" onclick="captureBuyDateFromOverlay()">📸 ODFOTIŤ SPOTREBU</button>
                 `;
             }
