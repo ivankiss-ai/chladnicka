@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v97</title>
+    <title>Chladnička Kiosk v98</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1394,7 +1394,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v97</span>
+                        <span class="ver-badge">v98</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1601,12 +1601,12 @@
                 <div class="mgmt-section">
                     <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openCloudModal();">
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudModal();">
                             <span class="mgmt-btn-title">☁️ Cloud</span>
                             <span class="mgmt-btn-sub">Firebase a API</span>
                         </button>
-                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openCloudQrModal();">
-                            <span class="mgmt-btn-title">📱 Zdieľať QR</span>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudQrModal();">
+                            <span class="mgmt-btn-title" style="white-space:nowrap;">📱 Zdieľať QR</span>
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openRoomsListModal();">
@@ -1614,7 +1614,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v97</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v98</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1760,7 +1760,7 @@
             <div id="cloud-qr-info" style="font-size:0.82rem; color:var(--text-muted);"></div>
             <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
                 <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN na zašifrovanie QR kódu:</p>
-                <input type="text" id="cloud-qr-pin-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
+                <input type="text" id="cloud-qr-pin-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
                 <button type="button" style="background:#2563eb; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer;" onclick="generateEncryptedCloudQr()">🔐 Vygenerovať QR</button>
             </div>
             <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
@@ -1778,7 +1778,7 @@
         <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
             <h3>🔐 Odomknúť Cloud QR</h3>
             <p style="font-size:0.8rem; color:var(--text-muted);">Zadaj 4-miestny PIN kód pre dešifrovanie nastavení Cloudu:</p>
-            <input type="text" id="cloud-pin-unlock-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN" style="text-align:center; font-size:1.1rem; letter-spacing:0.25em; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
+            <input type="text" id="cloud-pin-unlock-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
             <div id="cloud-pin-unlock-error" style="display:none; color:#f87171; font-size:0.82rem; font-weight:700;">❌ Nesprávny PIN</div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudPinUnlockModal()">✖ Zrušiť</button>
@@ -1790,7 +1790,7 @@
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #2563eb;">
             <h3>🏠 Zobraziť priestory</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Prehľad priestorov uložených v tomto zariadení (ťuknutím prepneš):</p>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtni priestory, ktoré chceš zobraziť v hlavnom menu (ťuknutím na názov prepneš):</p>
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white; min-height:54px; border-radius:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeRoomsListModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
@@ -1848,7 +1848,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v97 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v98 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1864,14 +1864,13 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v97:
-- Oprava výšky a šírky dátumových polí na iPade (-webkit-appearance: none; height: 42px) a presun checkboxu otvorenia doľava v .buy-open-row.
-- Červený kruh s mínusom (REMOVED_TRAY_SVG) a dátumom likvidácie pri položkách s 0 ks.
-- Zjednotenie predpisov KÓD / NÁZOV / SPOTREBA v #buy-modal a #edit-modal.
-- Nový text tlačidla "🛒 Pridať do košíka na nákup" v #edit-modal.
-- Nové modálne okno "🏠 Zobraziť priestory" (#rooms-list-modal) v sekcii ⚙️ NASTAVENIA v SPRÁVE.
+NOVINKY VO VERZII v98:
+- Vrátenie tlačidiel Cloud a Zdieľať QR vedľa seba v menu SPRÁVA (#management-modal).
+- Odstránenie volieb pridania a skrytia priestoru z hlavného prepínača #fridge-switcher (zobrazuje iba viditeľné priestory).
+- Skrytie technického ID v okne Zobraziť priestory (#rooms-list-modal) a pridanie zaškrtávacích políčok Zobraziť/Skryť pre každý priestor.
+- Oprava šírky textu v poliach pre 4-miestny PIN (#cloud-qr-pin-input a #cloud-pin-unlock-input).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1886,10 +1885,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud, 📱 Zdieľať QR, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v97), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v98), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (vrátane skrytia priestoru na zariadení a okna Zobraziť priestory) a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2077,7 +2076,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v97 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v98 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2185,8 +2184,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
                 const defaultLabel = list.length === 0 ? 'Hlavná chladnička' : id;
                 list.push({
                     id,
-                    label: (preferredLabel || '').trim() || defaultLabel
+                    label: (preferredLabel || '').trim() || defaultLabel,
+                    visible: true
                 });
+                saveRoomsList(list);
+            } else if (existing.visible === undefined) {
+                existing.visible = true;
                 saveRoomsList(list);
             }
             return list;
@@ -2429,24 +2432,15 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
             if (!select) return;
             const currentId = getCurrentRoomId();
             const rooms = ensureRoomInList(currentId);
+            const visibleRooms = rooms.filter(r => r.visible !== false || r.id === currentId);
             select.innerHTML = '';
-            rooms.forEach(r => {
+            visibleRooms.forEach(r => {
                 const opt = document.createElement('option');
                 opt.value = r.id;
                 opt.textContent = r.label || r.id;
                 if (r.id === currentId) opt.selected = true;
                 select.appendChild(opt);
             });
-            const newOpt = document.createElement('option');
-            newOpt.value = '__NEW__';
-            newOpt.textContent = '+ Pridať nový priestor...';
-            select.appendChild(newOpt);
-            if (rooms.length > 1 || currentId !== 'default') {
-                const hideOpt = document.createElement('option');
-                hideOpt.value = '__HIDE_CURRENT__';
-                hideOpt.textContent = '− Skryť tento priestor...';
-                select.appendChild(hideOpt);
-            }
             select.value = currentId;
         }
 
@@ -2456,25 +2450,63 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
             const currentId = getCurrentRoomId();
             const rooms = ensureRoomInList(currentId);
             body.innerHTML = '';
+
             rooms.forEach(r => {
                 const isActive = r.id === currentId;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'batch-btn' + (isActive ? ' recommended' : '');
-                btn.onclick = () => {
+                const row = document.createElement('div');
+                row.className = 'batch-btn' + (isActive ? ' recommended' : '');
+                row.style.cursor = 'default';
+
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = r.visible !== false;
+                cb.style.width = '22px';
+                cb.style.height = '22px';
+                cb.style.cursor = 'pointer';
+                cb.style.flexShrink = '0';
+                cb.onchange = () => {
+                    const visibleCount = rooms.filter(rm => rm.id !== r.id && rm.visible !== false).length;
+                    if (!cb.checked && visibleCount === 0) {
+                        cb.checked = true;
+                        showToast('⚠️ Aspoň jeden priestor musí ostať zobrazený');
+                        return;
+                    }
+                    r.visible = cb.checked;
+                    saveRoomsList(rooms);
+                    if (!r.visible && r.id === getCurrentRoomId()) {
+                        const firstVisible = rooms.find(rm => rm.visible !== false);
+                        if (firstVisible) {
+                            onFridgeSwitch(firstVisible.id);
+                        }
+                    }
+                    renderFridgeSwitcher();
+                    openRoomsListModal();
+                };
+
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'batch-btn-info';
+                titleWrap.style.cursor = 'pointer';
+                titleWrap.onclick = () => {
+                    if (r.visible === false) {
+                        r.visible = true;
+                        saveRoomsList(rooms);
+                    }
                     closeRoomsListModal();
                     onFridgeSwitch(r.id);
                 };
-                btn.innerHTML = `
-                    <div class="batch-btn-info">
-                        <div class="batch-btn-title">${escapeHtml(r.label || r.id)}</div>
-                        <div class="batch-btn-meta">
-                            <span class="badge badge-num">ID: ${escapeHtml(r.id)}</span>
-                        </div>
-                    </div>
-                    ${isActive ? '<span class="badge badge-rec">✅ AKTÍVNY</span>' : ''}
-                `;
-                body.appendChild(btn);
+                titleWrap.innerHTML = `<div class="batch-btn-title">${escapeHtml(r.label || r.id)}</div>`;
+
+                row.appendChild(cb);
+                row.appendChild(titleWrap);
+
+                if (isActive) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge badge-rec';
+                    badge.textContent = '✅ AKTÍVNY';
+                    row.appendChild(badge);
+                }
+
+                body.appendChild(row);
             });
             document.getElementById('rooms-list-modal').style.display = 'flex';
         }
@@ -2496,46 +2528,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
         function onFridgeSwitch(selectedId) {
             const currentId = getCurrentRoomId();
             let targetId = selectedId;
-
-            if (selectedId === '__HIDE_CURRENT__') {
-                if (!confirm(`Skryť priestor "${getCurrentRoomLabel()}" (${currentId}) zo zoznamu na tomto zariadení?\n\nDáta vo Firebase cloude ostanú zachované a kedykoľvek si ho môžeš znova pripojiť.`)) {
-                    renderFridgeSwitcher();
-                    return;
-                }
-                const remaining = getRoomsList().filter(r => r.id !== currentId);
-                saveRoomsList(remaining);
-                const oldKeys = getStorageKeys(currentId);
-                localStorage.removeItem(oldKeys.inventory);
-                localStorage.removeItem(oldKeys.catalog);
-                localStorage.removeItem(oldKeys.shopping);
-                localStorage.removeItem(oldKeys.lastUpdate);
-                localStorage.removeItem(oldKeys.nextNumber);
-
-                const updatedList = remaining.length > 0 ? remaining : ensureRoomInList('default', 'Hlavná chladnička');
-                targetId = updatedList[0].id;
-
-                clearInterval(cloudPollTimer);
-                document.getElementById('sync-dot').classList.remove('online');
-
-                cloudConfig.room = targetId;
-                localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
-
-                lastScannedCode = null;
-                lastScannedEan = null;
-                highlightedCode = null;
-                activeShoppingItemId = null;
-                clearTimeout(highlightTimer);
-                const bar = document.getElementById('last-scanned-bar');
-                if (bar) bar.style.display = 'none';
-
-                loadRoomData(targetId);
-                syncInventoryToCatalog();
-                renderFridgeSwitcher();
-                renderInventory();
-                startCloudSync();
-                showToast(`🗑 Priestor "${currentId}" bol skrytý zo zoznamu`);
-                return;
-            }
 
             if (selectedId === '__NEW__') {
                 const rawInput = prompt('Zadaj názov novej chladničky (napr. Mraznička alebo Chalupa):');
