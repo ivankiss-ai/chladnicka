@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v102</title>
+    <title>Chladnička Kiosk v103</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -335,9 +335,14 @@
             background: #3f3f46;
             color: white;
             border: none;
+            min-width: 52px;
             padding: 0 12px;
             border-radius: 8px;
             font-weight: bold;
+            font-size: 1.45rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -783,10 +788,14 @@
             color: #000000;
             border: none;
             border-radius: 8px;
-            padding: 0 18px;
+            min-width: 52px;
+            padding: 0 14px;
             min-height: 46px;
-            font-size: 0.96rem;
+            font-size: 1.45rem;
             font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -1198,9 +1207,9 @@
         .buy-lbl-name:active,
         .buy-lbl-exp:active { transform: scale(0.98); }
 
-        .buy-lbl-code { background: #14532d; color: #dcfce7; border: 1px solid #22c55e; }
+        .buy-lbl-code { background: #eab308; color: #000000; border: 1px solid #facc15; }
         .buy-lbl-name { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
-        .buy-lbl-exp { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
+        .buy-lbl-exp { background: #78350f; color: #ffffff; border: 1px solid #b45309; }
 
         .modal-content input[type="text"],
         .modal-content input[type="number"],
@@ -1383,7 +1392,7 @@
             <span class="mode-title"><span class="mode-circle in">+</span> NÁKUP</span>
             <span class="sub">Vložiť</span>
         </button>
-        <button id="btn-mgmt" class="mode-btn" style="border-color: #2563eb;" onclick="openManagementModal()">
+        <button id="btn-mgmt" class="mode-btn" onclick="openManagementModal()">
             <span class="mode-title"><span class="mode-circle mgmt" aria-hidden="true"></span> SPRÁVA</span>
             <span class="sub">Dáta a cloud</span>
         </button>
@@ -1395,7 +1404,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v102</span>
+                        <span class="ver-badge">v103</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1503,18 +1512,18 @@
 
                 <div class="manual-input">
                     <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="Zadaj KÓD ručne..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
-                    <button type="button" style="background:#eab308; color:#000000; font-size:1.1rem;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu">📷</button>
+                    <button type="button" style="background:#eab308; color:#000000; font-size:1.45rem;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu">📷</button>
                 </div>
 
                 <div class="manual-input">
                     <input type="text" id="manual-no-ean" placeholder="Zadaj NÁZOV ručne (alebo #)..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
-                    <button type="button" style="background:#2563eb; color:#ffffff; font-size:1.1rem;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu">📷</button>
+                    <button type="button" style="background:#2563eb; color:#ffffff; font-size:1.45rem;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu">📷</button>
                 </div>
             </div>
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000000;" onclick="confirmScannerContinue()">✅ Pokračuj</button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="confirmScannerContinue()">✅ Pokračuj</button>
             </div>
         </div>
     </div>
@@ -1616,7 +1625,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v102</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v103</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1862,7 +1871,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v102 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v103 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1878,14 +1887,15 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v102:
-- Nahradenie tlačidiel OK za ikonky kamerky 📷 (captureDigitsToInput a captureNameToInput) pri vstupných poliach v oknách SPOTREBA (#scanner-modal) a Naskenuj KÓD (#camera-overlay-modal).
-- Zjednotenie spodných tlačidiel v oboch oknách na "Späť" a "✅ Pokračuj" (confirmScannerContinue a confirmOverlayManualInput).
-- Doplnenie ikonky 📷 pred text "Skenovanie EAN / DataMatrix aktívne".
+NOVINKY VO VERZII v103:
+- Odstránenie modrého orámovania tlačidla SPRÁVA (#btn-mgmt) na hlavnej obrazovke.
+- Zväčšenie a presné vycentrovanie ikoniek kamery (.manual-input button, .overlay-manual-row button).
+- Farebné zjednotenie obrazoviek a tlačidiel: červené tlačidlo Pokračuj v okne SPOTREBA (#scanner-modal), žltý KÓD (.buy-lbl-code a kamerové okno CODE), modrý NÁZOV, hnedá SPOTREBA s bielym písmom (.buy-lbl-exp a kamerové okno EXP).
+- Nahradenie tlačidiel OK spodným tlačidlom "✅ Pokračuj" vo všetkých kamerových oknách.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby, AI kamerkami 📷 pri poliach KÓD a NÁZOV a spodným tlačidlom ✅ Pokračuj.
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby, AI kamerkami 📷 pri poliach KÓD a NÁZOV a červeným spodným tlačidlom ✅ Pokračuj.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA (Dáta a cloud): modrý krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -1898,7 +1908,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v102), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v103), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlťvosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2089,7 +2099,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v102 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v103 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3985,6 +3995,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
             if (buyCameraPurpose === 'CLOUD_QR') {
                 modalContentEl.style.borderColor = '#2563eb';
                 headerEl.className = 'scanner-mode-header mode-mgmt';
+                headerEl.style.background = '';
+                headerEl.style.color = '';
                 headerEl.innerText = '📷 Načítať Cloud nastavenia z QR kódu';
 
                 inp.type = 'text';
@@ -3995,13 +4007,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
                 inp.setAttribute('data-lpignore', 'true');
                 inp.setAttribute('data-form-type', 'other');
 
+                manualRowEl.appendChild(inp);
+                manualRowEl.appendChild(okBtn);
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
                     <button type="button" style="background:#2563eb; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR</button>
                 `;
             } else if (buyCameraPurpose === 'CODE') {
-                modalContentEl.style.borderColor = 'var(--color-in)';
+                modalContentEl.style.borderColor = '#eab308';
                 headerEl.className = 'scanner-mode-header mode-in';
+                headerEl.style.background = '#eab308';
+                headerEl.style.color = '#000000';
                 headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenuj KÓD</span>`;
 
                 inp.type = 'text';
@@ -4016,19 +4033,22 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
                 inp.setAttribute('data-form-type', 'other');
 
                 okBtn.innerText = '📷';
-                okBtn.style.background = '#eab308';
-                okBtn.style.color = '#000000';
-                okBtn.style.fontSize = '1.1rem';
+                okBtn.style.cssText = 'background:#eab308; color:#000000; min-width:52px; font-size:1.45rem; display:inline-flex; align-items:center; justify-content:center;';
                 okBtn.title = 'Odfotiť číslo čiarového kódu';
                 okBtn.onclick = () => captureDigitsToInput('camera-overlay-manual-input');
 
+                manualRowEl.appendChild(inp);
+                manualRowEl.appendChild(okBtn);
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:var(--color-in); color:#000000;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
+                    <button type="button" style="background:#eab308; color:#000000;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
                 `;
             } else if (buyCameraPurpose === 'NAME') {
                 modalContentEl.style.borderColor = '#3b82f6';
                 headerEl.className = 'scanner-mode-header mode-ai-name';
+                headerEl.style.background = '';
+                headerEl.style.color = '';
                 headerEl.innerText = '🏷️ Odfoť NÁZOV produktu z obalu';
 
                 const targetNameId = cameraTargetModal === 'EDIT' ? 'edit-name-input' : 'buy-name-input';
@@ -4041,27 +4061,30 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
                 inp.setAttribute('data-lpignore', 'true');
                 inp.setAttribute('data-form-type', 'other');
 
+                manualRowEl.appendChild(inp);
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureBuyNameFromOverlay()">📸 ODFOTIŤ NÁZOV</button>
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
                 `;
             } else {
-                modalContentEl.style.borderColor = '#eab308';
+                modalContentEl.style.borderColor = '#92400e';
                 headerEl.className = 'scanner-mode-header mode-ai-exp';
+                headerEl.style.background = '#78350f';
+                headerEl.style.color = '#ffffff';
                 headerEl.innerText = '📅 Odfoť dátum SPOTREBY z obalu';
 
                 const targetExpId = cameraTargetModal === 'EDIT' ? 'edit-exp-input' : 'buy-exp-input';
                 inp.type = 'date';
                 inp.value = document.getElementById(targetExpId)?.value || '';
 
+                manualRowEl.appendChild(inp);
+
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#eab308; color:#000000;" onclick="captureBuyDateFromOverlay()">📸 ODFOTIŤ SPOTREBU</button>
+                    <button type="button" style="background:#78350f; color:#ffffff;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
                 `;
             }
-
-            manualRowEl.appendChild(inp);
-            manualRowEl.appendChild(okBtn);
         }
 
         async function openCameraOverlay(purpose = 'CODE', targetModal = 'BUY') {
@@ -4100,13 +4123,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
                 if (!(cloudConfig.geminiKey || '').trim()) {
                     updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
                 } else {
-                    updateStatus('🏷️ Namier na názov produktu', 'Keď bude ostrý, stlač 📸 ODFOTIŤ NÁZOV');
+                    updateStatus('🏷️ Namier na názov produktu', 'Ťukni na obraz kamery pre odfotenie názvu');
                 }
             } else {
                 if (!(cloudConfig.geminiKey || '').trim()) {
                     updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
                 } else {
-                    updateStatus('📅 Namier na dátum spotreby', 'Keď bude ostrý, stlač 📸 ODFOTIŤ SPOTREBU');
+                    updateStatus('📅 Namier na dátum spotreby', 'Ťukni na obraz kamery pre odfotenie spotreby');
                 }
             }
         }
@@ -4435,7 +4458,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
             }
 
             if (!isCameraRunning) {
-                updateStatus('📷 Zapínam kameru...', 'Namier na názov a ťukni znova na 📸 ODFOTIŤ NÁZOV');
+                updateStatus('📷 Zapínam kameru...', 'Namier na názov a ťukni na obraz');
                 if (cameras.length > 0) {
                     await startSelectedCamera();
                 } else {
@@ -4493,7 +4516,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
             }
 
             if (!isCameraRunning) {
-                updateStatus('📷 Zapínam kameru...', 'Namier na dátum a ťukni znova na 📸 ODFOTIŤ SPOTREBU');
+                updateStatus('📷 Zapínam kameru...', 'Namier na dátum a ťukni na obraz');
                 if (cameras.length > 0) {
                     await startSelectedCamera();
                 } else {
@@ -6020,9 +6043,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v102:
                 if (camOverlayOpen && buyCameraPurpose === 'CLOUD_QR') {
                     updateStatus('✅ Kamera beží – načítaj QR kód', 'Namier kameru na QR kód nastavení Cloudu');
                 } else if (camOverlayOpen && buyCameraPurpose === 'NAME') {
-                    updateStatus('✅ Kamera beží – odfoť názov', 'Namier na názov produktu a stlač 📸 ODFOTIŤ NÁZOV');
+                    updateStatus('✅ Kamera beží – odfoť názov', 'Ťukni na obraz kamery pre odfotenie názvu');
                 } else if (camOverlayOpen && buyCameraPurpose === 'EXP') {
-                    updateStatus('✅ Kamera beží – odfoť spotrebu', 'Namier na dátum spotreby a stlač 📸 ODFOTIŤ SPOTREBU');
+                    updateStatus('✅ Kamera beží – odfoť spotrebu', 'Ťukni na obraz kamery pre odfotenie spotreby');
                 } else {
                     updateStatus(
                         '📷 Skenovanie EAN / DataMatrix aktívne',
