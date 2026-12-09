@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v99</title>
+    <title>Chladnička Kiosk v100</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -403,11 +403,12 @@
         }
 
         .ver-badge {
-            background: #16a34a;
-            color: white;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border: 1px solid #facc15;
+            color: #fef08a;
             font-size: 0.65rem;
             font-weight: 800;
-            padding: 2px 5px;
+            padding: 2px 6px;
             border-radius: 6px;
             flex-shrink: 0;
         }
@@ -1394,7 +1395,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v99</span>
+                        <span class="ver-badge">v100</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1614,7 +1615,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v99</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v100</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1860,7 +1861,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v99 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v100 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1876,12 +1877,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v99:
-- Skrytie technického ID priestoru v okne Zdieľať Cloud (QR) (zobrazuje sa iba názov priestoru).
-- Rozšírenie zostavy Stav zásob (exportFridgeStatus) o kompletnú bilanciu Kúpené / Spotrebované / Zostáva a dátumy nákupu, otvorenia a likvidácie (PDF/tlač aj Excel .csv).
-- Doplnenie 3 nových zostáv do sekcie 📊 REPORTY v menu SPRÁVA: 🔔 Na spotrebu (exportAlertsReport), 🛒 Nákupný zoznam (exportShoppingReport) a 🏠 Všetky priestory (exportAllRoomsReport) s exportom do PDF/tlače aj Excelu (.csv).
+NOVINKY VO VERZII v100:
+- Rešpektovanie aktívneho vyhľadávania (#search-input), skrytia/zobrazenia 0 ks (hideEmptyItems) a zvoleného triedenia v zostave Stav zásob (exportFridgeStatus).
+- Jubilejný dizajn odznaku verzie v100 so zlatým orámovaním.
+- Premenovanie priestorov priamo v okne Zobraziť priestory (✏️).
+- Rýchle tlačidlo +🛒 pri položkách s 0 ks v hlavnom zozname pre okamžité pridanie do nákupného zoznamu.
+- Automatická tlač na šírku (Landscape) pre široké zostavy (Stav zásob, Všetky priestory) a živé filtrovanie priamo v otvorenom náhľade reportu.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1889,17 +1892,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
 2. Horný informačný riadok zásob (.inv-top-row):
    - 1-riadkové zobrazenie aj na úzkom mobile (.inv-title-wrap { flex-wrap: nowrap; white-space: nowrap; }), kompaktné tlačidlá košíka (#btn-shopping) a zvončeka (#btn-alerts).
 3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
-   - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť".
+   - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň SPOTREBU...".
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v99), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v100), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2087,7 +2090,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v99 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v100 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2507,8 +2510,26 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                 };
                 titleWrap.innerHTML = `<div class="batch-btn-title">${escapeHtml(r.label || r.id)}</div>`;
 
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.innerText = '✏️';
+                editBtn.title = 'Premenovať priestor';
+                editBtn.style.cssText = 'background:#27272a; color:#ffffff; border:1px solid #3f3f46; border-radius:7px; padding:5px 8px; font-size:0.82rem; cursor:pointer; flex-shrink:0;';
+                editBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const newLabel = prompt('Zadaj nový zobrazovaný názov priestoru:', r.label || r.id);
+                    if (newLabel && newLabel.trim()) {
+                        r.label = newLabel.trim();
+                        saveRoomsList(rooms);
+                        renderFridgeSwitcher();
+                        openRoomsListModal();
+                        showToast(`✅ Priestor premenovaný na: ${r.label}`);
+                    }
+                };
+
                 row.appendChild(cb);
                 row.appendChild(titleWrap);
+                row.appendChild(editBtn);
 
                 if (isActive) {
                     const badge = document.createElement('span');
@@ -2589,7 +2610,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             }
             productCatalog = {};
             saveAndRender(false);
-            updateStatus('🗑 Katalóg bol vymazaný', 'Naučené názvy produktov boli odstránené', true);
+            updateStatus('🗑 Katalóg bol vymazaý', 'Naučené názvy produktov boli odstránené', true);
         }
 
         function clearEmptyItems() {
@@ -5000,6 +5021,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                         </div>
                     </div>
                     <div class="item-controls">
+                        ${qty === 0 ? `<button type="button" style="background:#14532d; color:#dcfce7; border:1px solid #22c55e; border-radius:7px; padding:4px 7px; font-size:0.78rem; font-weight:800; margin-right:6px; cursor:pointer;" onclick="event.stopPropagation(); addItemToShoppingList(getItemEan(this.closest('.inv-item').dataset.code, inventory[this.closest('.inv-item').dataset.code]), inventory[this.closest('.inv-item').dataset.code].name, 1, true); playBeep('IN');" title="Pridať do košíka na nákup">+🛒</button>` : ''}
                         <div class="qty-badge">${qty} ks</div>
                     </div>
                 `;
@@ -5011,7 +5033,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             return '"' + String(val ?? '').replace(/"/g, '""') + '"';
         }
 
-        function openReportWindow(title, headerTitle, metaLine, bodyHtml, csvContent, csvFileName) {
+        function openReportWindow(title, headerTitle, metaLine, bodyHtml, csvContent, csvFileName, isLandscape = false) {
             const reportWin = window.open('', '_blank');
             if (!reportWin) {
                 updateStatus('⚠️ Povoľ vyskakovacie okná', 'Prehliadač zablokoval otvorenie novej karty', true);
@@ -5081,6 +5103,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             .action-btn { width: 100%; }
         }
         @media print {
+            ${isLandscape ? '@page { size: landscape; margin: 10mm; }' : '@page { size: portrait; margin: 12mm; }'}
             .no-print { display: none !important; }
             body { padding: 0; }
             th { background: #eeeeee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -5092,6 +5115,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
         <div class="no-print">
             <button type="button" class="action-btn primary" onclick="window.print()">🖨️ Uložiť ako PDF / Tlačiť</button>
             <button type="button" class="action-btn secondary" onclick="downloadExcelCsv()">📊 Stiahnuť pre Excel (.csv)</button>
+            <input type="text" placeholder="🔍 Filtrovať v zostave..." oninput="filterReportTable(this.value)" style="padding:9px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:0.92rem; min-width:210px;">
         </div>
 
         <div class="report-header">
@@ -5119,6 +5143,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
+        function filterReportTable(q) {
+            const term = String(q || '').trim().toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(tr => {
+                if (tr.querySelector('.empty-msg')) return;
+                tr.style.display = (!term || tr.innerText.toLowerCase().includes(term)) ? '' : 'none';
+            });
+        }
     <\/script>
 </body>
 </html>`;
@@ -5132,18 +5163,30 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             const roomId = getCurrentRoomId();
             const fridgeName = getCurrentRoomLabel();
             const sortBy = document.getElementById('sort-select').value;
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             const allKeys = Object.keys(inventory);
 
-            let totalPieces = 0;
-            let activeTypes = 0;
-            allKeys.forEach(k => {
-                const q = Number(inventory[k].qty) || 0;
-                totalPieces += q;
-                if (q > 0) activeTypes++;
-            });
+            const matchesCurrentFilter = (code) => {
+                if (!query) return true;
+                const item = inventory[code];
+                const storedDays = getStoredAfterOpenDays(item);
+                const daysStr = storedDays !== '' ? `po otvorení ${storedDays} dní` : '';
+                const eanStr = getItemEan(code, item).toLowerCase();
+                const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
+                return (item.name || '').toLowerCase().includes(query) ||
+                    daysStr.includes(query) ||
+                    (item.afterOpenNote || '').toLowerCase().includes(query) ||
+                    eanStr.includes(query) ||
+                    numStr.includes(query) ||
+                    code.toLowerCase().includes(query);
+            };
 
-            const activeKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) > 0);
-            const emptyKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) <= 0);
+            const matchingKeys = allKeys.filter(matchesCurrentFilter);
+            const activeKeys = matchingKeys.filter(k => (Number(inventory[k].qty) || 0) > 0);
+            const emptyKeys = hideEmptyItems ? [] : matchingKeys.filter(k => (Number(inventory[k].qty) || 0) <= 0);
+
+            const activeTypes = activeKeys.length;
+            const totalPieces = activeKeys.reduce((sum, k) => sum + (Number(inventory[k].qty) || 0), 0);
 
             activeKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
             emptyKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
@@ -5173,10 +5216,14 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                 };
             };
 
+            const filterPrefix = query ? `Filter: "${query}" • ` : '';
+            const emptyMetaSuffix = !hideEmptyItems ? ` • Minuté šarže: ${emptyKeys.length}` : '';
+            const metaSummary = `${filterPrefix}Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}${emptyMetaSuffix}`;
+
             const nowStr = new Date().toLocaleString('sk-SK');
             const csvLines = [
                 `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
-                `${csvCell('Spolu šarží:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
+                `${csvCell('Súhrn:')};${csvCell(metaSummary)}`,
                 '',
                 [
                     csvCell('Por. č.'),
@@ -5213,7 +5260,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             };
 
             activeKeys.forEach(pushCsvRow);
-            emptyKeys.forEach(pushCsvRow);
+            if (!hideEmptyItems) {
+                emptyKeys.forEach(pushCsvRow);
+            }
 
             const csvContent = '\uFEFF' + csvLines.join('\r\n');
             const csvFileName = `stav-zasob-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -5268,7 +5317,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                         <tbody>${renderHtmlRows(activeKeys)}</tbody>
                     </table>
                 </div>
-                ${emptyKeys.length > 0 ? `
+                ${(!hideEmptyItems && emptyKeys.length > 0) ? `
                     <h2 class="sub-heading">Minuté položky (0 ks)</h2>
                     <div class="table-wrap">
                         <table class="empty-table">
@@ -5282,10 +5331,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
             openReportWindow(
                 `Stav zásob: ${fridgeName}`,
                 `STAV ZÁSOB: ${fridgeName}`,
-                `Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}`,
+                metaSummary,
                 bodyHtml,
                 csvContent,
-                csvFileName
+                csvFileName,
+                true
             );
             updateStatus('📋 Stav zásob otvorený v novej karte', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
@@ -5385,7 +5435,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                 `Po záruke: ${expiredKeys.length} • Končí čoskoro: ${soonKeys.length} • Otvorené: ${openedKeys.length}`,
                 bodyHtml,
                 '\uFEFF' + csvLines.join('\r\n'),
-                `na-spotrebu-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`
+                `na-spotrebu-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`,
+                false
             );
             updateStatus('🔔 Zostava na spotrebu otvorená', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
@@ -5450,7 +5501,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                 `Položiek: ${shoppingList.length} • Kusov spolu: ${totalQty}`,
                 bodyHtml,
                 '\uFEFF' + csvLines.join('\r\n'),
-                `nakupny-zoznam-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`
+                `nakupny-zoznam-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`,
+                false
             );
             updateStatus('🛒 Nákupný zoznam otvorený', 'Môžeš vytlačiť alebo uložiť pre Excel', true);
         }
@@ -5589,7 +5641,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
                 `Priestorových jednotiek: ${visibleRooms.length} • Spolu šarží: ${totalBatches} • Spolu kusov: ${totalPieces}`,
                 bodyHtml,
                 '\uFEFF' + csvLines.join('\r\n'),
-                `vsetky-priestory-${new Date().toISOString().slice(0, 10)}.csv`
+                `vsetky-priestory-${new Date().toISOString().slice(0, 10)}.csv`,
+                true
             );
             updateStatus('🏠 Súhrn všetkých priestorov otvorený', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
