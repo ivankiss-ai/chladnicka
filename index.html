@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v96</title>
+    <title>Chladnička Kiosk v97</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -855,7 +855,7 @@
 
         .buy-open-row {
             display: grid;
-            grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 0.85fr);
+            grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 0.75fr);
             gap: 8px;
             align-items: end;
         }
@@ -873,15 +873,21 @@
             flex-shrink: 0;
         }
 
-        #buy-modal .form-block input[type="date"],
-        #buy-modal .form-block input[type="number"],
+        .form-block input[type="date"],
+        .form-block input[type="number"],
+        .form-block input[type="text"],
         #buy-exp-input,
-        #edit-modal .form-block input[type="date"],
-        #edit-modal .form-block input[type="number"],
         #edit-exp-input {
-            height: 40px;
-            min-height: 40px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 42px;
+            min-height: 42px;
+            width: 100%;
+            max-width: 100%;
             min-width: 0;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
         }
 
         .form-block,
@@ -890,15 +896,6 @@
             max-width: 100%;
             min-width: 0;
             overflow: hidden;
-        }
-
-        .form-block input[type="date"],
-        .form-block input[type="number"],
-        .form-block input[type="text"] {
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
         }
 
         .date-placeholder-wrap { position: relative; }
@@ -1397,7 +1394,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v96</span>
+                        <span class="ver-badge">v97</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1540,27 +1537,27 @@
 
                 <button type="button" class="buy-lbl-code" onclick="openCameraOverlay('CODE', 'BUY')">📷 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg> KÓD</button>
                 <div class="buy-code-row">
-                    <input type="text" id="buy-code-input" name="non-password-barcode-field" placeholder="Naskenuj alebo zadaj kód..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()" onchange="manualBuyCodeLookup()">
+                    <input type="text" id="buy-code-input" name="non-password-barcode-field" placeholder="Naskenuj alebo zadaj KÓD..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()" onchange="manualBuyCodeLookup()">
                     <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje</button>
                 </div>
 
                 <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'BUY')">📷 🏷️ NÁZOV</button>
-                <input type="text" id="buy-name-input" placeholder="Naskenuj alebo zadaj názov..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="onBuyNameManualInput()">
+                <input type="text" id="buy-name-input" placeholder="Naskenuj alebo zadaj NÁZOV..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="onBuyNameManualInput()">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'BUY')">📷 📅 SPOTREBA</button>
                 <div class="date-placeholder-wrap">
                     <input type="date" id="buy-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
-                    <span class="date-placeholder-text">Naskenuj alebo vyplň...</span>
+                    <span class="date-placeholder-text">Naskenuj alebo vyplň SPOTREBU...</span>
                 </div>
 
                 <div class="buy-open-row">
+                    <label class="buy-opened-box" for="buy-opened-check" title="Otvorený">
+                        <input type="checkbox" id="buy-opened-check" onchange="handleOpenedToggle('buy')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                    </label>
                     <div class="buy-field">
                         <label for="buy-opened-date-input">Dátum otvorenia</label>
                         <input type="date" id="buy-opened-date-input" onchange="handleOpenedDateChange('buy')">
                     </div>
-                    <label class="buy-opened-box" for="buy-opened-check" title="Otvorený">
-                        <input type="checkbox" id="buy-opened-check" onchange="handleOpenedToggle('buy')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
-                    </label>
                     <div class="buy-field">
                         <label for="buy-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
                         <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
@@ -1604,16 +1601,20 @@
                 <div class="mgmt-section">
                     <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudModal();">
+                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openCloudModal();">
                             <span class="mgmt-btn-title">☁️ Cloud</span>
                             <span class="mgmt-btn-sub">Firebase a API</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudQrModal();">
-                            <span class="mgmt-btn-title" style="white-space:nowrap;">📱 Zdieľať QR</span>
+                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openCloudQrModal();">
+                            <span class="mgmt-btn-title">📱 Zdieľať QR</span>
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
+                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openRoomsListModal();">
+                            <span class="mgmt-btn-title">🏠 Zobraziť priestory</span>
+                            <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
+                        </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v96</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v97</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1699,22 +1700,22 @@
                 </div>
 
                 <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'EDIT')">📷 🏷️ NÁZOV</button>
-                <input type="text" id="edit-name-input" placeholder="Naskenuj alebo zadaj názov..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
+                <input type="text" id="edit-name-input" placeholder="Naskenuj alebo zadaj NÁZOV..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
 
                 <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'EDIT')">📷 📅 SPOTREBA</button>
                 <div class="date-placeholder-wrap">
                     <input type="date" id="edit-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
-                    <span class="date-placeholder-text">Naskenuj alebo vyplň...</span>
+                    <span class="date-placeholder-text">Naskenuj alebo vyplň SPOTREBU...</span>
                 </div>
 
                 <div class="buy-open-row">
+                    <label class="buy-opened-box" for="edit-opened-check" title="Otvorený">
+                        <input type="checkbox" id="edit-opened-check" onchange="handleOpenedToggle('edit')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                    </label>
                     <div class="buy-field">
                         <label for="edit-opened-date-input">Dátum otvorenia</label>
                         <input type="date" id="edit-opened-date-input" onchange="handleOpenedDateChange('edit')">
                     </div>
-                    <label class="buy-opened-box" for="edit-opened-check" title="Otvorený">
-                        <input type="checkbox" id="edit-opened-check" onchange="handleOpenedToggle('edit')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
-                    </label>
                     <div class="buy-field">
                         <label for="edit-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
                         <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
@@ -1722,7 +1723,7 @@
                 </div>
             </div>
 
-            <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Do nákupu</button>
+            <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Pridať do košíka na nákup</button>
 
             <div class="modal-actions">
                 <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
@@ -1786,6 +1787,18 @@
         </div>
     </div>
 
+    <div class="modal" id="rooms-list-modal" style="z-index: 120;">
+        <div class="modal-content" style="border: 3px solid #2563eb;">
+            <h3>🏠 Zobraziť priestory</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Prehľad priestorov uložených v tomto zariadení (ťuknutím prepneš):</p>
+            <div id="rooms-list-body" class="batch-list"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white; min-height:54px; border-radius:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeRoomsListModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:var(--color-in); color:#000; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nový priestor</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-banner" class="toast-banner"></div>
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
@@ -1793,6 +1806,7 @@
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+        const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
 
         function initDynamicPwaManifest() {
@@ -1834,7 +1848,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v96 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v97 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1850,13 +1864,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v96:
-- Oprava pretekania polí dátumu na iPade (iPadOS Safari) pomocou minmax(0, ...) v .buy-purchase-row a .buy-open-row a prísnej kontroly šírky v .form-block a .date-placeholder-wrap.
-- Odstránenie rámčeka a pozadia okolo zaškrtávacieho políčka otvorenia (.buy-opened-box).
-- Zelená kruhová ikona s bielym plusom (ADDED_TRAY_SVG) pri dátume pridania v zozname.
-- Možnosť skryť aktuálny priestor zo zoznamu na danom mobile/zariadení bez zmazania dát vo Firebase cloude (voľba __HIDE_CURRENT__ v prepínači priestorov).
+NOVINKY VO VERZII v97:
+- Oprava výšky a šírky dátumových polí na iPade (-webkit-appearance: none; height: 42px) a presun checkboxu otvorenia doľava v .buy-open-row.
+- Červený kruh s mínusom (REMOVED_TRAY_SVG) a dátumom likvidácie pri položkách s 0 ks.
+- Zjednotenie predpisov KÓD / NÁZOV / SPOTREBA v #buy-modal a #edit-modal.
+- Nový text tlačidla "🛒 Pridať do košíka na nákup" v #edit-modal.
+- Nové modálne okno "🏠 Zobraziť priestory" (#rooms-list-modal) v sekcii ⚙️ NASTAVENIA v SPRÁVE.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v97:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1866,15 +1881,15 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
 3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť".
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň...".
+   - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň SPOTREBU...".
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (kompaktné riadky ☁️ Cloud / 📱 Zdieľať QR, 🏷️ Aplikácia verzia v96), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud, 📱 Zdieľať QR, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v97), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (vrátane skrytia priestoru na zariadení) a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (vrátane skrytia priestoru na zariadení a okna Zobraziť priestory) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2062,7 +2077,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v96 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v97 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2424,15 +2439,49 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
             });
             const newOpt = document.createElement('option');
             newOpt.value = '__NEW__';
-            newOpt.textContent = '+ Nová chladnička...';
+            newOpt.textContent = '+ Pridať nový priestor...';
             select.appendChild(newOpt);
             if (rooms.length > 1 || currentId !== 'default') {
                 const hideOpt = document.createElement('option');
                 hideOpt.value = '__HIDE_CURRENT__';
-                hideOpt.textContent = '🗑 Skryť tento priestor z mobilu...';
+                hideOpt.textContent = '− Skryť tento priestor...';
                 select.appendChild(hideOpt);
             }
             select.value = currentId;
+        }
+
+        function openRoomsListModal() {
+            const body = document.getElementById('rooms-list-body');
+            if (!body) return;
+            const currentId = getCurrentRoomId();
+            const rooms = ensureRoomInList(currentId);
+            body.innerHTML = '';
+            rooms.forEach(r => {
+                const isActive = r.id === currentId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'batch-btn' + (isActive ? ' recommended' : '');
+                btn.onclick = () => {
+                    closeRoomsListModal();
+                    onFridgeSwitch(r.id);
+                };
+                btn.innerHTML = `
+                    <div class="batch-btn-info">
+                        <div class="batch-btn-title">${escapeHtml(r.label || r.id)}</div>
+                        <div class="batch-btn-meta">
+                            <span class="badge badge-num">ID: ${escapeHtml(r.id)}</span>
+                        </div>
+                    </div>
+                    ${isActive ? '<span class="badge badge-rec">✅ AKTÍVNY</span>' : ''}
+                `;
+                body.appendChild(btn);
+            });
+            document.getElementById('rooms-list-modal').style.display = 'flex';
+        }
+
+        function closeRoomsListModal() {
+            document.getElementById('rooms-list-modal').style.display = 'none';
+            lastScanTime = Date.now();
         }
 
         function sanitizeRoomId(rawName) {
@@ -2647,18 +2696,20 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
             const addedIso = getAddedDateIso(item);
             const addedDateStr = addedIso ? formatShortDateSk(addedIso) : '';
             const addedDateFullStr = addedIso ? formatFullDateSk(addedIso) : '';
+            const depletedDateStr = ((Number(item.qty) || 0) === 0 && item.updatedAt) ? formatShortDateSk(item.updatedAt) : '';
+            const depletedHtml = depletedDateStr ? ` <span class="added-date-pill">${REMOVED_TRAY_SVG}<span>${escapeHtml(depletedDateStr)}</span></span>` : '';
 
             if (item.opened && openedDateStr) {
                 return {
                     openedBadgeText: `OTVORENÉ (${openedDateStr})`,
-                    dateBadgeHtml: '',
+                    dateBadgeHtml: depletedHtml.trim(),
                     exportText: `Otvorené ${openedDateFullStr}`
                 };
             }
 
             return {
                 openedBadgeText: 'OTVORENÉ',
-                dateBadgeHtml: addedDateStr ? `<span class="added-date-pill">${ADDED_TRAY_SVG}<span>${escapeHtml(addedDateStr)}</span></span>` : '',
+                dateBadgeHtml: (addedDateStr ? `<span class="added-date-pill">${ADDED_TRAY_SVG}<span>${escapeHtml(addedDateStr)}</span></span>` : '') + depletedHtml,
                 exportText: addedDateFullStr ? `Vložené ${addedDateFullStr}` : ''
             };
         }
@@ -2748,6 +2799,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
                 'cloud-modal',
                 'cloud-qr-modal',
                 'cloud-pin-unlock-modal',
+                'rooms-list-modal',
                 'management-modal'
             ];
             return overlayModalIds.some(id => {
@@ -2760,7 +2812,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v96:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
