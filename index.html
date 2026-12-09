@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v100</title>
+    <title>Chladnička Kiosk v101</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1395,7 +1395,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v100</span>
+                        <span class="ver-badge">v101</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1514,6 +1514,7 @@
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#eab308; color:#000000;" onclick="captureBarcodeDigitsFromCamera('OUT')">📸 Číslo</button>
             </div>
         </div>
     </div>
@@ -1575,7 +1576,7 @@
 
     <div class="modal" id="camera-overlay-modal" style="z-index: 110;">
         <div class="modal-content">
-            <div id="camera-overlay-header" class="scanner-mode-header mode-in">Naskenuj KÓD (EAN / DataMatrix)</div>
+            <div id="camera-overlay-header" class="scanner-mode-header mode-in">Naskenuj KÓD</div>
             <div id="camera-overlay-slot"></div>
             <div id="camera-overlay-manual-row" class="overlay-manual-row"></div>
             <input type="file" id="cloud-qr-file-input" accept="image/*" style="display:none" onchange="scanCloudQrFromImageFile(event)">
@@ -1615,7 +1616,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v100</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v101</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1861,7 +1862,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v100 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v101 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1877,16 +1878,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v100:
-- Rešpektovanie aktívneho vyhľadávania (#search-input), skrytia/zobrazenia 0 ks (hideEmptyItems) a zvoleného triedenia v zostave Stav zásob (exportFridgeStatus).
-- Jubilejný dizajn odznaku verzie v100 so zlatým orámovaním.
-- Premenovanie priestorov priamo v okne Zobraziť priestory (✏️).
-- Rýchle tlačidlo +🛒 pri položkách s 0 ks v hlavnom zozname pre okamžité pridanie do nákupného zoznamu.
-- Automatická tlač na šírku (Landscape) pre široké zostavy (Stav zásob, Všetky priestory) a živé filtrovanie priamo v otvorenom náhľade reportu.
+NOVINKY VO VERZII v101:
+- Oprava automatického pridávania minutých položiek (0 ks) do nákupného zoznamu vo všetkých priestoroch (správne poradie zápisu v deductFromBatch/saveEditModal a fronta cloudPushQueued v pushToCloud).
+- Zjednotenie textov pri skenovaní kódov ("Naskenuj KÓD", "Skenovanie EAN / DataMatrix aktívne", "⌨️ BEZ KÓDU").
+- Pridanie tlačidla "📸 Číslo" (captureBarcodeDigitsFromCamera) na AI prečítanie číslic pod poškodeným čiarovým kódom v režime NÁKUP aj SPOTREBA.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v101:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby a AI tlačidlom 📸 Číslo.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA (Dáta a cloud): modrý krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -1895,11 +1894,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň SPOTREBU...".
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "⌨️ Bez KÓDu", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", "📸 Číslo", "⌨️ BEZ KÓDU", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v100), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v101), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2090,7 +2089,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v100 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v101 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2397,6 +2396,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
         loadRoomData(getCurrentRoomId());
 
         let isPushingToCloud = false;
+        let cloudPushQueued = false;
         let cloudPollTimer = null;
 
         function buildCloudUrl() {
@@ -3635,17 +3635,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
 
             lastScannedCode = batchKey;
 
-            const numLabel = item.itemNumber ? ` (#${item.itemNumber})` : '';
-            updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
-            updateLastScannedBar(`🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
-            highlightAndSaveItem(batchKey);
-
             if (item.qty === 0) {
                 const itemEan = getItemEan(batchKey, item);
                 if (!hasRemainingStock(itemEan, item.name)) {
                     addItemToShoppingList(itemEan, item.name, 1, true);
                 }
             }
+
+            const numLabel = item.itemNumber ? ` (#${item.itemNumber})` : '';
+            updateStatus(`🔴 -${qtyDelta} ks: ${item.name}${numLabel}`, `Zostáva: ${item.qty} ks`, true);
+            updateLastScannedBar(`🔴 -${qtyDelta} ks: ${item.name}${numLabel} (Zostáva: ${item.qty} ks)`, '#ef4444');
+            highlightAndSaveItem(batchKey);
         }
 
         function createNewBatchRecord(ean, name, qtyDelta, exp = '', afterOpenDays = null, isOpened = false, openedDate = '', addedDate = '') {
@@ -4002,7 +4002,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
             } else if (buyCameraPurpose === 'CODE') {
                 modalContentEl.style.borderColor = 'var(--color-in)';
                 headerEl.className = 'scanner-mode-header mode-in';
-                headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenuj KÓD (EAN / DataMatrix)</span>`;
+                headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenuj KÓD</span>`;
 
                 inp.type = 'text';
                 inp.name = 'non-password-barcode-field';
@@ -4016,8 +4016,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
                 inp.setAttribute('data-form-type', 'other');
 
                 actionsEl.innerHTML = `
-                    <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="closeBuyCameraOverlay(true)">⌨️ Bez KÓDu</button>
+                    <button type="button" style="background:#3f3f46; color:#ffffff; padding:12px 6px; font-size:0.86rem;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
+                    <button type="button" style="background:#eab308; color:#000000; padding:12px 6px; font-size:0.86rem;" onclick="captureBarcodeDigitsFromCamera('BUY')">📸 Číslo</button>
+                    <button type="button" style="background:#2563eb; color:#ffffff; padding:12px 6px; font-size:0.86rem;" onclick="closeBuyCameraOverlay(true)">⌨️ BEZ KÓDU</button>
                 `;
             } else if (buyCameraPurpose === 'NAME') {
                 modalContentEl.style.borderColor = '#3b82f6';
@@ -4088,7 +4089,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
             if (buyCameraPurpose === 'CLOUD_QR') {
                 updateStatus('📷 Skenovanie QR kódu Cloudu', 'Namier kameru na QR kód zo druhého zariadenia');
             } else if (buyCameraPurpose === 'CODE') {
-                updateStatus('📷 Skenovanie KÓDU aktívne', 'Namier kameru na čiarový alebo 2D kód');
+                updateStatus('Skenovanie EAN / DataMatrix aktívne', 'Namier kameru na čiarový alebo 2D kód');
             } else if (buyCameraPurpose === 'NAME') {
                 if (!(cloudConfig.geminiKey || '').trim()) {
                     updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
@@ -4331,6 +4332,52 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
             } catch (err) {
                 reportStatus(`⚠️ Chyba spojenia s Gemini API: ${err.message || 'Skontroluj internet'}`);
                 return null;
+            }
+        }
+
+        async function captureBarcodeDigitsFromCamera(flowMode = 'BUY') {
+            if (isAiCaptureInProgress) return;
+            unlockAudio();
+            if (!(cloudConfig.geminiKey || '').trim()) {
+                updateStatus('⚠️ Chýba Gemini API kľúč', 'Zadaj ho v • SPRÁVA → ☁️ Cloud');
+                showToast('⚠️ Najprv zadaj Gemini API kľúč v nastavení ☁️ Cloud');
+                return;
+            }
+            if (!isCameraRunning) {
+                updateStatus('📷 Zapínam kameru...', 'Namier na číslice pod kódom a ťukni znova na 📸 Číslo');
+                if (cameras.length > 0) {
+                    await startSelectedCamera();
+                } else {
+                    await initCameras();
+                }
+                return;
+            }
+            isAiCaptureInProgress = true;
+            try {
+                const video = document.querySelector('#reader video');
+                resetCameraInactivityTimer();
+                updateStatus('⏳ AI číta číslice čiarového kódu...', 'Spracúvam snímok z aktívnej kamery');
+                const promptText = "Prečítaj všetky číslice čiarového kódu (EAN-13, EAN-8, UPC-A alebo GTIN, zvyčajne 8 až 14 číslic) vytlačené priamo pod zvislými čiarami kódu na tomto obale. Odpovedz VÝHRADNE samotnými číslicami bez medzier, bez pomlčiek a bez akéhokoľvek ďalšieho textu. Ak číslice pod čiarovým kódom nie sú čitateľné, odpovedz slovom NONE.";
+                const rawReply = await askGeminiVision(video, 0.90, 0.65, 900, promptText, (errMsg) => {
+                    updateStatus(errMsg, 'Skontroluj Gemini API kľúč v ☁️ Cloud');
+                });
+                if (rawReply === null) return;
+                const digits = (rawReply || '').replace(/\D/g, '');
+                if (!digits || digits.length < 7) {
+                    updateStatus('❌ Číslo kódu nie je čitateľné', 'Priblíž číslice pod čiarovým kódom a skús znova');
+                    return;
+                }
+                if (flowMode === 'OUT') {
+                    await processScannedResult({ ean: digits, expiry: '', isGs1: false, hasGtin: false }, false);
+                } else {
+                    playBeep('IN');
+                    setBuyScanActive(false);
+                    lookupPurchaseCode(digits);
+                    showToast('✅ AI kód: ' + digits);
+                    await closeBuyCameraOverlay(false);
+                }
+            } finally {
+                isAiCaptureInProgress = false;
             }
         }
 
@@ -5920,7 +5967,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
                     updateStatus('✅ Kamera beží – odfoť spotrebu', 'Namier na dátum spotreby a stlač 📸 ODFOTIŤ SPOTREBU');
                 } else {
                     updateStatus(
-                        '✅ Kamera beží',
+                        'Skenovanie EAN / DataMatrix aktívne',
                         isFrontCamera ? 'Predná kamera: drž kód cca 30–40 cm od kamery' : (cam.label || `Kamera ${currentCameraIndex + 1}`)
                     );
                 }
@@ -6051,12 +6098,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
             item.updatedAt = Date.now();
             item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
 
-            saveAndRender();
             if (prevQty > 0 && newQty === 0) {
                 if (!hasRemainingStock(itemEan, item.name)) {
                     addItemToShoppingList(itemEan, item.name, 1, true);
                 }
             }
+            saveAndRender();
             closeEditModal();
         }
 
@@ -6397,7 +6444,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
 
         async function pushToCloud() {
             if (!cloudConfig.url || !cloudConfig.room) return;
+            if (isPushingToCloud) {
+                cloudPushQueued = true;
+                return;
+            }
             isPushingToCloud = true;
+            cloudPushQueued = false;
             try {
                 const res = await fetch(buildCloudUrl(), {
                     method: 'PUT',
@@ -6416,6 +6468,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v100:
                 document.getElementById('sync-dot').classList.remove('online');
             } finally {
                 isPushingToCloud = false;
+                if (cloudPushQueued) {
+                    cloudPushQueued = false;
+                    pushToCloud();
+                }
             }
         }
 
