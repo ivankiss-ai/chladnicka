@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v98</title>
+    <title>Chladnička Kiosk v99</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1394,7 +1394,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v98</span>
+                        <span class="ver-badge">v99</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1614,7 +1614,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v98</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v99</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1623,9 +1623,21 @@
                 <div class="mgmt-section">
                     <div class="mgmt-section-title">📊 REPORTY</div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); exportFridgeStatus();">
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportFridgeStatus();">
                             <span class="mgmt-btn-title">📋 Stav zásob</span>
-                            <span class="mgmt-btn-sub">Prehľad zásob s exportom do PDF a EXCELU (otvorí sa nová karta)</span>
+                            <span class="mgmt-btn-sub">Kompletný + bilancia</span>
+                        </button>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAlertsReport();">
+                            <span class="mgmt-btn-title">🔔 Na spotrebu</span>
+                            <span class="mgmt-btn-sub">Po záruke a otvorené</span>
+                        </button>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportShoppingReport();">
+                            <span class="mgmt-btn-title">🛒 Nákupný zoznam</span>
+                            <span class="mgmt-btn-sub">Zoznam do obchodu</span>
+                        </button>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAllRoomsReport();">
+                            <span class="mgmt-btn-title">🏠 Všetky priestory</span>
+                            <span class="mgmt-btn-sub">Súhrn domácnosti</span>
                         </button>
                     </div>
                 </div>
@@ -1848,7 +1860,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v98 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v99 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1864,13 +1876,12 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v98:
-- Vrátenie tlačidiel Cloud a Zdieľať QR vedľa seba v menu SPRÁVA (#management-modal).
-- Odstránenie volieb pridania a skrytia priestoru z hlavného prepínača #fridge-switcher (zobrazuje iba viditeľné priestory).
-- Skrytie technického ID v okne Zobraziť priestory (#rooms-list-modal) a pridanie zaškrtávacích políčok Zobraziť/Skryť pre každý priestor.
-- Oprava šírky textu v poliach pre 4-miestny PIN (#cloud-qr-pin-input a #cloud-pin-unlock-input).
+NOVINKY VO VERZII v99:
+- Skrytie technického ID priestoru v okne Zdieľať Cloud (QR) (zobrazuje sa iba názov priestoru).
+- Rozšírenie zostavy Stav zásob (exportFridgeStatus) o kompletnú bilanciu Kúpené / Spotrebované / Zostáva a dátumy nákupu, otvorenia a likvidácie (PDF/tlač aj Excel .csv).
+- Doplnenie 3 nových zostáv do sekcie 📊 REPORTY v menu SPRÁVA: 🔔 Na spotrebu (exportAlertsReport), 🛒 Nákupný zoznam (exportShoppingReport) a 🏠 Všetky priestory (exportAllRoomsReport) s exportom do PDF/tlače aj Excelu (.csv).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v99:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -1885,7 +1896,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v98), 📊 REPORTY (📋 Stav zásob), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory, 🏷️ Aplikácia verzia v99), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2076,7 +2087,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v98 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v99 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4996,148 +5007,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
             });
         }
 
-        function exportFridgeStatus() {
+        function csvCell(val) {
+            return '"' + String(val ?? '').replace(/"/g, '""') + '"';
+        }
+
+        function openReportWindow(title, headerTitle, metaLine, bodyHtml, csvContent, csvFileName) {
             const reportWin = window.open('', '_blank');
             if (!reportWin) {
                 updateStatus('⚠️ Povoľ vyskakovacie okná', 'Prehliadač zablokoval otvorenie novej karty', true);
                 return;
             }
 
-            const roomId = getCurrentRoomId();
-            const fridgeName = getCurrentRoomLabel();
-
-            const sortBy = document.getElementById('sort-select').value;
-            const allKeys = Object.keys(inventory);
-
-            let totalPieces = 0;
-            let activeTypes = 0;
-            allKeys.forEach(k => {
-                const q = Number(inventory[k].qty) || 0;
-                totalPieces += q;
-                if (q > 0) activeTypes++;
-            });
-
-            const activeKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) > 0);
-            const emptyKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) <= 0);
-
-            activeKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
-            emptyKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
-
-            const csvCell = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
-
-            const formatExpiryText = (expiryStr) => {
-                if (!expiryStr) return '';
-                return formatFullDateSk(expiryStr);
-            };
-
-            const formatCsvRow = (code) => {
-                const item = inventory[code];
-                const numText = item.itemNumber ? `#${item.itemNumber}` : '';
-                const name = item.name || `Produkt (${getItemEan(code, item)})`;
-                const qty = Number(item.qty) || 0;
-                const expText = formatExpiryText(item.expiry);
-                const stateText = item.opened ? 'OTVORENÉ' : 'zatvorené';
-                const dateInfo = getItemDateDisplay(item);
-                const days = getStoredAfterOpenDays(item);
-                const afterOpenVal = days !== '' ? days : '';
-                const eanText = getItemEan(code, item);
-                return [
-                    csvCell(numText),
-                    csvCell(name),
-                    qty,
-                    csvCell(expText),
-                    csvCell(stateText),
-                    csvCell(dateInfo.exportText),
-                    csvCell(afterOpenVal),
-                    csvCell(eanText)
-                ].join(';');
-            };
-
             const nowStr = new Date().toLocaleString('sk-SK');
-            const csvLines = [
-                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
-                `${csvCell('Spolu šarží:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
-                '',
-                [
-                    csvCell('Por. č.'),
-                    csvCell('Názov produktu'),
-                    csvCell('Počet (ks)'),
-                    csvCell('Spotreba'),
-                    csvCell('Stav'),
-                    csvCell('Vložené / Otvorené'),
-                    csvCell('Po otvorení (dni)'),
-                    csvCell('EAN kód')
-                ].join(';')
-            ];
-
-            activeKeys.forEach(k => csvLines.push(formatCsvRow(k)));
-            emptyKeys.forEach(k => csvLines.push(formatCsvRow(k)));
-
-            const csvContent = '\uFEFF' + csvLines.join('\r\n');
-            const csvFileName = `stav-zasob-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
-
-            const renderHtmlRows = (keys) => {
-                if (!keys.length) {
-                    return `<tr><td colspan="7" class="empty-msg">Žiadne položky</td></tr>`;
-                }
-                return keys.map(code => {
-                    const item = inventory[code];
-                    const eanText = getItemEan(code, item);
-                    const numText = item.itemNumber ? `#${item.itemNumber}` : '—';
-                    const name = item.name || `Produkt (${eanText})`;
-                    const qty = Number(item.qty) || 0;
-                    const expText = formatExpiryText(item.expiry);
-                    const expState = getExpiryState(item.expiry);
-                    const isExpired = expState === 'expired';
-                    const isOpened = !!item.opened;
-                    const days = getStoredAfterOpenDays(item);
-                    const dateInfo = getItemDateDisplay(item);
-
-                    let stateLabel = isOpened ? 'OTVORENÉ' : 'Zatvorené';
-                    if (days !== '') {
-                        stateLabel += ` (po otvorení ${days} dní)`;
-                    } else if (item.afterOpenNote) {
-                        stateLabel += ` (${item.afterOpenNote})`;
-                    }
-
-                    const rowClass = isOpened ? ' class="opened-row"' : '';
-                    const expClass = isExpired ? ' class="expired-date"' : '';
-
-                    return `<tr${rowClass}>
-                        <td class="num-col">${escapeHtml(numText)}</td>
-                        <td>${escapeHtml(name)}</td>
-                        <td class="num-col">${escapeHtml(String(qty))} ks</td>
-                        <td${expClass}>${escapeHtml(expText || '—')}</td>
-                        <td>${escapeHtml(stateLabel)}</td>
-                        <td class="num-col">${escapeHtml(dateInfo.exportText || '—')}</td>
-                        <td class="ean-col">${escapeHtml(eanText)}</td>
-                    </tr>`;
-                }).join('');
-            };
-
-            const activeRowsHtml = renderHtmlRows(activeKeys);
-            const emptySectionHtml = emptyKeys.length > 0 ? `
-                <h2 class="sub-heading">Minuté položky (0 ks)</h2>
-                <div class="table-wrap">
-                    <table class="empty-table">
-                        <thead>
-                            <tr>
-                                <th>Por. č.</th>
-                                <th>Názov produktu</th>
-                                <th>Počet</th>
-                                <th>Spotreba</th>
-                                <th>Stav</th>
-                                <th>Vložené / Otvorené</th>
-                                <th>EAN kód</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${renderHtmlRows(emptyKeys)}
-                        </tbody>
-                    </table>
-                </div>
-            ` : '';
-
             const safeJsonCsv = JSON.stringify(csvContent).replace(/<\/script/gi, '<\\/script');
             const safeJsonFilename = JSON.stringify(csvFileName).replace(/<\/script/gi, '<\\/script');
 
@@ -5146,7 +5027,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stav zásob: ${escapeHtml(fridgeName)}</title>
+    <title>${escapeHtml(title)}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -5157,7 +5038,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
             line-height: 1.4;
         }
-        .container { max-width: 960px; margin: 0 auto; }
+        .container { max-width: 1120px; margin: 0 auto; }
         .no-print {
             display: flex;
             flex-wrap: wrap;
@@ -5182,20 +5063,21 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
         .report-header h1 { margin: 0 0 6px 0; font-size: 1.45rem; letter-spacing: 0.01em; }
         .report-meta { color: #374151; font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 8px 20px; }
         .table-wrap { width: 100%; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 0.92rem; }
-        th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; vertical-align: top; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 0.88rem; }
+        th, td { border: 1px solid #d1d5db; padding: 7px 9px; text-align: left; vertical-align: top; }
         th { background: #f3f4f6; font-weight: 700; white-space: nowrap; }
         tr:nth-child(even) td { background: #fafafa; }
         .opened-row td { font-weight: 700; }
         .expired-date { color: #dc2626; font-weight: 700; }
         .num-col { white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .ean-col { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; color: #4b5563; word-break: break-all; }
+        .ean-col { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: #4b5563; word-break: break-all; }
         .empty-msg { text-align: center; color: #6b7280; padding: 16px; }
-        .sub-heading { margin: 26px 0 10px 0; font-size: 1.1rem; color: #374151; }
-        .empty-table { opacity: 0.8; }
+        .sub-heading { margin: 24px 0 10px 0; font-size: 1.08rem; color: #374151; }
+        .empty-table { opacity: 0.82; }
+        .check-col { text-align: center; font-size: 1.15rem; width: 60px; }
         @media (max-width: 600px) {
             body { padding: 12px; }
-            th, td { padding: 6px 8px; font-size: 0.84rem; }
+            th, td { padding: 5px 6px; font-size: 0.8rem; }
             .action-btn { width: 100%; }
         }
         @media print {
@@ -5213,33 +5095,14 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
         </div>
 
         <div class="report-header">
-            <h1>STAV ZÁSOB: ${escapeHtml(fridgeName)}</h1>
+            <h1>${escapeHtml(headerTitle)}</h1>
             <div class="report-meta">
                 <span><strong>Vygenerované:</strong> ${escapeHtml(nowStr)}</span>
-                <span><strong>Súhrn:</strong> Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}</span>
+                <span><strong>Súhrn:</strong> ${escapeHtml(metaLine)}</span>
             </div>
         </div>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Por. č.</th>
-                        <th>Názov produktu</th>
-                        <th>Počet</th>
-                        <th>Spotreba</th>
-                        <th>Stav</th>
-                        <th>Vložené / Otvorené</th>
-                        <th>EAN kód</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${activeRowsHtml}
-                </tbody>
-            </table>
-        </div>
-
-        ${emptySectionHtml}
+        ${bodyHtml}
     </div>
 
     <script>
@@ -5263,8 +5126,472 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
             reportWin.document.open();
             reportWin.document.write(reportHtml);
             reportWin.document.close();
+        }
 
+        function exportFridgeStatus() {
+            const roomId = getCurrentRoomId();
+            const fridgeName = getCurrentRoomLabel();
+            const sortBy = document.getElementById('sort-select').value;
+            const allKeys = Object.keys(inventory);
+
+            let totalPieces = 0;
+            let activeTypes = 0;
+            allKeys.forEach(k => {
+                const q = Number(inventory[k].qty) || 0;
+                totalPieces += q;
+                if (q > 0) activeTypes++;
+            });
+
+            const activeKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) > 0);
+            const emptyKeys = allKeys.filter(k => (Number(inventory[k].qty) || 0) <= 0);
+
+            activeKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
+            emptyKeys.sort((a, b) => compareInventoryKeys(a, b, sortBy));
+
+            const getRowData = (code) => {
+                const item = inventory[code];
+                const numText = item.itemNumber ? `#${item.itemNumber}` : '—';
+                const name = item.name || `Produkt (${getItemEan(code, item)})`;
+                const initQty = getItemInitialQty(item);
+                const qty = Number(item.qty) || 0;
+                const consumed = Math.max(0, initQty - qty);
+                const expText = item.expiry ? formatFullDateSk(item.expiry) : '—';
+                const expState = getExpiryState(item.expiry);
+                const stateText = item.opened ? 'OTVORENÉ' : 'Zatvorené';
+                const addedIso = getAddedDateIso(item);
+                const addedText = addedIso ? formatFullDateSk(addedIso) : '—';
+                const openedText = (item.opened && item.openedDate) ? formatFullDateSk(item.openedDate) : '—';
+                const depletedText = (qty === 0 && item.updatedAt) ? formatFullDateSk(item.updatedAt) : '—';
+                const days = getStoredAfterOpenDays(item);
+                const afterOpenText = days !== '' ? String(days) : '—';
+                const eanText = getItemEan(code, item);
+
+                return {
+                    numText, name, initQty, consumed, qty, expText, expState,
+                    isOpened: !!item.opened, stateText, addedText, openedText,
+                    depletedText, afterOpenText, eanText
+                };
+            };
+
+            const nowStr = new Date().toLocaleString('sk-SK');
+            const csvLines = [
+                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Spolu šarží:')};${activeTypes};${csvCell('Spolu kusov:')};${totalPieces}`,
+                '',
+                [
+                    csvCell('Por. č.'),
+                    csvCell('Názov produktu'),
+                    csvCell('Kúpené'),
+                    csvCell('Spotrebované'),
+                    csvCell('Zostáva'),
+                    csvCell('Spotreba'),
+                    csvCell('Stav'),
+                    csvCell('Dátum nákupu'),
+                    csvCell('Dátum otvorenia'),
+                    csvCell('Dátum likvidácie'),
+                    csvCell('Po otvorení (dni)'),
+                    csvCell('EAN kód')
+                ].join(';')
+            ];
+
+            const pushCsvRow = (code) => {
+                const d = getRowData(code);
+                csvLines.push([
+                    csvCell(d.numText === '—' ? '' : d.numText),
+                    csvCell(d.name),
+                    csvCell(`${d.initQty} ks`),
+                    csvCell(`${d.consumed} ks`),
+                    csvCell(`${d.qty} ks`),
+                    csvCell(d.expText === '—' ? '' : d.expText),
+                    csvCell(d.stateText),
+                    csvCell(d.addedText === '—' ? '' : d.addedText),
+                    csvCell(d.openedText === '—' ? '' : d.openedText),
+                    csvCell(d.depletedText === '—' ? '' : d.depletedText),
+                    csvCell(d.afterOpenText === '—' ? '' : d.afterOpenText),
+                    csvCell(d.eanText)
+                ].join(';'));
+            };
+
+            activeKeys.forEach(pushCsvRow);
+            emptyKeys.forEach(pushCsvRow);
+
+            const csvContent = '\uFEFF' + csvLines.join('\r\n');
+            const csvFileName = `stav-zasob-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`;
+
+            const renderHtmlRows = (keys) => {
+                if (!keys.length) {
+                    return `<tr><td colspan="12" class="empty-msg">Žiadne položky</td></tr>`;
+                }
+                return keys.map(code => {
+                    const d = getRowData(code);
+                    const rowClass = d.isOpened ? ' class="opened-row"' : '';
+                    const expClass = d.expState === 'expired' ? ' class="expired-date"' : '';
+                    return `<tr${rowClass}>
+                        <td class="num-col">${escapeHtml(d.numText)}</td>
+                        <td>${escapeHtml(d.name)}</td>
+                        <td class="num-col">${d.initQty} ks</td>
+                        <td class="num-col">${d.consumed} ks</td>
+                        <td class="num-col"><strong>${d.qty} ks</strong></td>
+                        <td${expClass}>${escapeHtml(d.expText)}</td>
+                        <td>${escapeHtml(d.stateText)}</td>
+                        <td class="num-col">${escapeHtml(d.addedText)}</td>
+                        <td class="num-col">${escapeHtml(d.openedText)}</td>
+                        <td class="num-col">${escapeHtml(d.depletedText)}</td>
+                        <td class="num-col">${escapeHtml(d.afterOpenText)}</td>
+                        <td class="ean-col">${escapeHtml(d.eanText)}</td>
+                    </tr>`;
+                }).join('');
+            };
+
+            const tableHeader = `
+                <thead>
+                    <tr>
+                        <th>Por. č.</th>
+                        <th>Názov produktu</th>
+                        <th>Kúpené</th>
+                        <th>Spotrebované</th>
+                        <th>Zostáva</th>
+                        <th>Spotreba</th>
+                        <th>Stav</th>
+                        <th>Dátum nákupu</th>
+                        <th>Dátum otvorenia</th>
+                        <th>Dátum likvidácie</th>
+                        <th>Po otvorení (dni)</th>
+                        <th>EAN kód</th>
+                    </tr>
+                </thead>`;
+
+            const bodyHtml = `
+                <div class="table-wrap">
+                    <table>
+                        ${tableHeader}
+                        <tbody>${renderHtmlRows(activeKeys)}</tbody>
+                    </table>
+                </div>
+                ${emptyKeys.length > 0 ? `
+                    <h2 class="sub-heading">Minuté položky (0 ks)</h2>
+                    <div class="table-wrap">
+                        <table class="empty-table">
+                            ${tableHeader}
+                            <tbody>${renderHtmlRows(emptyKeys)}</tbody>
+                        </table>
+                    </div>
+                ` : ''}
+            `;
+
+            openReportWindow(
+                `Stav zásob: ${fridgeName}`,
+                `STAV ZÁSOB: ${fridgeName}`,
+                `Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}`,
+                bodyHtml,
+                csvContent,
+                csvFileName
+            );
             updateStatus('📋 Stav zásob otvorený v novej karte', 'Môžeš uložiť ako PDF alebo Excel', true);
+        }
+
+        function exportAlertsReport() {
+            const roomId = getCurrentRoomId();
+            const fridgeName = getCurrentRoomLabel();
+            const { expiredKeys, soonKeys, openedKeys, total } = getAlertBuckets();
+
+            const nowStr = new Date().toLocaleString('sk-SK');
+            const csvLines = [
+                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Rizikové položky:')};${total}`,
+                '',
+                [
+                    csvCell('Kategória'),
+                    csvCell('Por. č.'),
+                    csvCell('Názov produktu'),
+                    csvCell('Zostáva (ks)'),
+                    csvCell('Spotreba'),
+                    csvCell('Stav'),
+                    csvCell('Dátum otvorenia'),
+                    csvCell('Po otvorení (dni)'),
+                    csvCell('EAN kód')
+                ].join(';')
+            ];
+
+            const buildSection = (catLabel, keys) => {
+                if (!keys.length) return '';
+                const rowsHtml = keys.map(code => {
+                    const item = inventory[code];
+                    const numText = item.itemNumber ? `#${item.itemNumber}` : '—';
+                    const name = item.name || 'Produkt';
+                    const qty = Number(item.qty) || 0;
+                    const expText = item.expiry ? formatFullDateSk(item.expiry) : '—';
+                    const stateText = item.opened ? 'OTVORENÉ' : 'Zatvorené';
+                    const openedText = (item.opened && item.openedDate) ? formatFullDateSk(item.openedDate) : '—';
+                    const days = getStoredAfterOpenDays(item);
+                    const afterOpenText = days !== '' ? String(days) : '—';
+                    const eanText = getItemEan(code, item);
+
+                    csvLines.push([
+                        csvCell(catLabel),
+                        csvCell(numText === '—' ? '' : numText),
+                        csvCell(name),
+                        qty,
+                        csvCell(expText === '—' ? '' : expText),
+                        csvCell(stateText),
+                        csvCell(openedText === '—' ? '' : openedText),
+                        csvCell(afterOpenText === '—' ? '' : afterOpenText),
+                        csvCell(eanText)
+                    ].join(';'));
+
+                    return `<tr${item.opened ? ' class="opened-row"' : ''}>
+                        <td class="num-col">${escapeHtml(numText)}</td>
+                        <td>${escapeHtml(name)}</td>
+                        <td class="num-col">${qty} ks</td>
+                        <td${getExpiryState(item.expiry) === 'expired' ? ' class="expired-date"' : ''}>${escapeHtml(expText)}</td>
+                        <td>${escapeHtml(stateText)}</td>
+                        <td class="num-col">${escapeHtml(openedText)}</td>
+                        <td class="num-col">${escapeHtml(afterOpenText)}</td>
+                        <td class="ean-col">${escapeHtml(eanText)}</td>
+                    </tr>`;
+                }).join('');
+
+                return `
+                    <h2 class="sub-heading">${escapeHtml(catLabel)} (${keys.length})</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Por. č.</th>
+                                    <th>Názov produktu</th>
+                                    <th>Zostáva (ks)</th>
+                                    <th>Spotreba</th>
+                                    <th>Stav</th>
+                                    <th>Dátum otvorenia</th>
+                                    <th>Po otvorení (dni)</th>
+                                    <th>EAN kód</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                `;
+            };
+
+            const bodyHtml = total === 0
+                ? `<p class="empty-msg">✅ Všetko v poriadku! V priestore ${escapeHtml(fridgeName)} momentálne nič nekončí ani nie je otvorené.</p>`
+                : buildSection('🔴 Po záruke', expiredKeys) +
+                  buildSection('🟠 Končí dnes alebo do 3 dní', soonKeys) +
+                  buildSection('🟡 Otvorené balenia', openedKeys);
+
+            openReportWindow(
+                `Na spotrebu: ${fridgeName}`,
+                `ZOSTAVA NA SPOTREBU: ${fridgeName}`,
+                `Po záruke: ${expiredKeys.length} • Končí čoskoro: ${soonKeys.length} • Otvorené: ${openedKeys.length}`,
+                bodyHtml,
+                '\uFEFF' + csvLines.join('\r\n'),
+                `na-spotrebu-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`
+            );
+            updateStatus('🔔 Zostava na spotrebu otvorená', 'Môžeš uložiť ako PDF alebo Excel', true);
+        }
+
+        function exportShoppingReport() {
+            const roomId = getCurrentRoomId();
+            const fridgeName = getCurrentRoomLabel();
+            const nowStr = new Date().toLocaleString('sk-SK');
+            const totalQty = shoppingList.reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
+
+            const csvLines = [
+                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Položiek:')};${shoppingList.length};${csvCell('Kusov spolu:')};${totalQty}`,
+                '',
+                [
+                    csvCell('Kúpené'),
+                    csvCell('Názov položky'),
+                    csvCell('Počet (ks)'),
+                    csvCell('EAN kód')
+                ].join(';')
+            ];
+
+            const rowsHtml = shoppingList.length === 0
+                ? `<tr><td colspan="4" class="empty-msg">Nákupný zoznam je prázdny</td></tr>`
+                : shoppingList.map(item => {
+                    const qty = Math.max(1, Number(item.qty) || 1);
+                    const ean = item.ean || '';
+                    csvLines.push([
+                        csvCell('[ ]'),
+                        csvCell(item.name),
+                        qty,
+                        csvCell(ean)
+                    ].join(';'));
+
+                    return `<tr>
+                        <td class="check-col">☐</td>
+                        <td><strong>${escapeHtml(item.name)}</strong></td>
+                        <td class="num-col">${qty} ks</td>
+                        <td class="ean-col">${escapeHtml(ean || '—')}</td>
+                    </tr>`;
+                }).join('');
+
+            const bodyHtml = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="check-col">Kúpené</th>
+                                <th>Názov položky</th>
+                                <th>Počet (ks)</th>
+                                <th>EAN kód</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+
+            openReportWindow(
+                `Nákupný zoznam: ${fridgeName}`,
+                `NÁKUPNÝ ZOZNAM: ${fridgeName}`,
+                `Položiek: ${shoppingList.length} • Kusov spolu: ${totalQty}`,
+                bodyHtml,
+                '\uFEFF' + csvLines.join('\r\n'),
+                `nakupny-zoznam-${roomId}-${new Date().toISOString().slice(0, 10)}.csv`
+            );
+            updateStatus('🛒 Nákupný zoznam otvorený', 'Môžeš vytlačiť alebo uložiť pre Excel', true);
+        }
+
+        function exportAllRoomsReport() {
+            const visibleRooms = ensureRoomInList(getCurrentRoomId()).filter(r => r.visible !== false);
+            const nowStr = new Date().toLocaleString('sk-SK');
+
+            let totalBatches = 0;
+            let totalPieces = 0;
+            const allRows = [];
+
+            visibleRooms.forEach(r => {
+                let rawInv = {};
+                try {
+                    rawInv = JSON.parse(localStorage.getItem(getStorageKeys(r.id).inventory)) || {};
+                } catch (e) {
+                    rawInv = {};
+                }
+                const migrated = migrateInventoryData(rawInv, 1).inventory;
+                const activeKeys = Object.keys(migrated).filter(k => (Number(migrated[k]?.qty) || 0) > 0);
+                activeKeys.sort((a, b) => {
+                    const itemA = migrated[a];
+                    const itemB = migrated[b];
+                    if (!!itemA.opened !== !!itemB.opened) return itemB.opened ? 1 : -1;
+                    if (itemA.expiry && itemB.expiry) return itemA.expiry.localeCompare(itemB.expiry);
+                    if (itemA.expiry) return -1;
+                    if (itemB.expiry) return 1;
+                    return (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
+                });
+
+                activeKeys.forEach(code => {
+                    const item = migrated[code];
+                    const qty = Number(item.qty) || 0;
+                    const initQty = getItemInitialQty(item);
+                    const consumed = Math.max(0, initQty - qty);
+                    totalBatches++;
+                    totalPieces += qty;
+
+                    const addedIso = getAddedDateIso(item);
+                    allRows.push({
+                        roomLabel: r.label || r.id,
+                        numText: item.itemNumber ? `#${item.itemNumber}` : '—',
+                        name: item.name || `Produkt (${getItemEan(code, item)})`,
+                        initQty,
+                        consumed,
+                        qty,
+                        expText: item.expiry ? formatFullDateSk(item.expiry) : '—',
+                        expState: getExpiryState(item.expiry),
+                        isOpened: !!item.opened,
+                        stateText: item.opened ? 'OTVORENÉ' : 'Zatvorené',
+                        addedText: addedIso ? formatFullDateSk(addedIso) : '—',
+                        openedText: (item.opened && item.openedDate) ? formatFullDateSk(item.openedDate) : '—',
+                        eanText: getItemEan(code, item)
+                    });
+                });
+            });
+
+            const csvLines = [
+                `${csvCell('Súhrn domácnosti')};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Priestorových jednotiek:')};${visibleRooms.length};${csvCell('Spolu šarží:')};${totalBatches};${csvCell('Spolu kusov:')};${totalPieces}`,
+                '',
+                [
+                    csvCell('Priestor'),
+                    csvCell('Por. č.'),
+                    csvCell('Názov produktu'),
+                    csvCell('Kúpené'),
+                    csvCell('Spotrebované'),
+                    csvCell('Zostáva (ks)'),
+                    csvCell('Spotreba'),
+                    csvCell('Stav'),
+                    csvCell('Dátum nákupu'),
+                    csvCell('Dátum otvorenia'),
+                    csvCell('EAN kód')
+                ].join(';')
+            ];
+
+            const rowsHtml = allRows.length === 0
+                ? `<tr><td colspan="11" class="empty-msg">Žiadne aktívne zásoby v domácnosti</td></tr>`
+                : allRows.map(d => {
+                    csvLines.push([
+                        csvCell(d.roomLabel),
+                        csvCell(d.numText === '—' ? '' : d.numText),
+                        csvCell(d.name),
+                        csvCell(`${d.initQty} ks`),
+                        csvCell(`${d.consumed} ks`),
+                        csvCell(`${d.qty} ks`),
+                        csvCell(d.expText === '—' ? '' : d.expText),
+                        csvCell(d.stateText),
+                        csvCell(d.addedText === '—' ? '' : d.addedText),
+                        csvCell(d.openedText === '—' ? '' : d.openedText),
+                        csvCell(d.eanText)
+                    ].join(';'));
+
+                    return `<tr${d.isOpened ? ' class="opened-row"' : ''}>
+                        <td><strong>${escapeHtml(d.roomLabel)}</strong></td>
+                        <td class="num-col">${escapeHtml(d.numText)}</td>
+                        <td>${escapeHtml(d.name)}</td>
+                        <td class="num-col">${d.initQty} ks</td>
+                        <td class="num-col">${d.consumed} ks</td>
+                        <td class="num-col"><strong>${d.qty} ks</strong></td>
+                        <td${d.expState === 'expired' ? ' class="expired-date"' : ''}>${escapeHtml(d.expText)}</td>
+                        <td>${escapeHtml(d.stateText)}</td>
+                        <td class="num-col">${escapeHtml(d.addedText)}</td>
+                        <td class="num-col">${escapeHtml(d.openedText)}</td>
+                        <td class="ean-col">${escapeHtml(d.eanText)}</td>
+                    </tr>`;
+                }).join('');
+
+            const bodyHtml = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Priestor</th>
+                                <th>Por. č.</th>
+                                <th>Názov produktu</th>
+                                <th>Kúpené</th>
+                                <th>Spotrebované</th>
+                                <th>Zostáva (ks)</th>
+                                <th>Spotreba</th>
+                                <th>Stav</th>
+                                <th>Dátum nákupu</th>
+                                <th>Dátum otvorenia</th>
+                                <th>EAN kód</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+
+            openReportWindow(
+                'Súhrn domácnosti: Všetky priestory',
+                'SÚHRN DOMÁCNOSTI: VŠETKY PRIESTORY',
+                `Priestorových jednotiek: ${visibleRooms.length} • Spolu šarží: ${totalBatches} • Spolu kusov: ${totalPieces}`,
+                bodyHtml,
+                '\uFEFF' + csvLines.join('\r\n'),
+                `vsetky-priestory-${new Date().toISOString().slice(0, 10)}.csv`
+            );
+            updateStatus('🏠 Súhrn všetkých priestorov otvorený', 'Môžeš uložiť ako PDF alebo Excel', true);
         }
 
         function stopTurboDecoder() {
@@ -5863,7 +6190,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
             box.style.display = 'none';
             if (copyBtn) copyBtn.style.display = 'none';
             const hasUrl = !!(cloudConfig.url && cloudConfig.url.trim());
-            const roomText = getCurrentRoomId();
 
             if (!hasUrl) {
                 info.innerText = '';
@@ -5871,7 +6197,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v98:
                 warn.style.display = 'block';
             } else {
                 warn.style.display = 'none';
-                info.innerText = `Domácnosť / priestor: ${roomText} (${getCurrentRoomLabel()})`;
+                info.innerText = `Priestor: ${getCurrentRoomLabel()}`;
                 pinInput.value = '';
                 pinStep.style.display = 'flex';
             }
