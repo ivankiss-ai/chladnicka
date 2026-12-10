@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v103</title>
+    <title>Chladnička Kiosk v104</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -198,9 +198,11 @@
         .camera-controls-row .tool-btn {
             justify-content: center;
             text-align: center;
-            padding: 7px 6px;
-            font-size: 0.74rem;
-            line-height: 1.15;
+            padding: 8px 4px;
+            font-size: clamp(0.68rem, 2.8vw, 0.76rem);
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         .camera-wrapper {
@@ -335,11 +337,14 @@
             background: #3f3f46;
             color: white;
             border: none;
-            min-width: 52px;
-            padding: 0 12px;
+            width: 50px;
+            min-width: 50px;
+            height: 42px;
+            padding: 0;
             border-radius: 8px;
             font-weight: bold;
-            font-size: 1.45rem;
+            font-size: 1.35rem;
+            line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -788,10 +793,13 @@
             color: #000000;
             border: none;
             border-radius: 8px;
+            width: 52px;
             min-width: 52px;
-            padding: 0 14px;
+            height: 46px;
             min-height: 46px;
-            font-size: 1.45rem;
+            padding: 0;
+            font-size: 1.35rem;
+            line-height: 1;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
@@ -1286,7 +1294,7 @@
             background: #14532d;
             color: #ffffff;
             border: 1px solid #22c55e;
-            padding: 10px 16px;
+            padding: 12px 18px;
             border-radius: 10px;
             font-size: 0.86rem;
             font-weight: 700;
@@ -1294,6 +1302,7 @@
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
             display: none;
             text-align: center;
+            width: min(430px, 92vw);
             max-width: 92vw;
             align-items: center;
             justify-content: center;
@@ -1404,7 +1413,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v103</span>
+                        <span class="ver-badge">v104</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1428,14 +1437,14 @@
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
-                        <option value="change-desc" selected>Zmena ↓ (najnovšia)</option>
-                        <option value="exp-asc">Spotreba ↑ (najskôr)</option>
-                        <option value="exp-desc">Spotreba ↓ (najdlhšia)</option>
-                        <option value="batch-desc">Šarža ↓ (#9 → #1)</option>
-                        <option value="batch-asc">Šarža ↑ (#1 → #9)</option>
-                        <option value="change-asc">Zmena ↑ (najstaršia)</option>
-                        <option value="alpha-asc">Názov A → Z</option>
-                        <option value="alpha-desc">Názov Z → A</option>
+                        <option value="change-desc" selected>Zmena ↓ (od najnovšej)</option>
+                        <option value="change-asc">Zmena ↑ (od najstaršej)</option>
+                        <option value="exp-asc">Spotreba ↑ (od najskoršej)</option>
+                        <option value="exp-desc">Spotreba ↓ (od najstaršej)</option>
+                        <option value="batch-desc">Poradie ↓ (#9 .. #1)</option>
+                        <option value="batch-asc">Poradie ↑ (#1 .. #9)</option>
+                        <option value="alpha-asc">Názov ↑ (A..Z)</option>
+                        <option value="alpha-desc">Názov ↓ (Z..A)</option>
                     </select>
                     <button type="button" id="btn-toggle-empty" class="toggle-empty-btn" onclick="toggleHideEmpty()">0 ks</button>
                 </div>
@@ -1498,8 +1507,8 @@
                         </div>
 
                         <div class="camera-controls-row">
-                            <button type="button" id="btn-toggle-cam" class="tool-btn start-cam-btn" onclick="toggleCamera()">📷 Zapnúť kameru</button>
-                            <button type="button" class="tool-btn" onclick="switchCamera()">🔄 Predná / Zadná</button>
+                            <button type="button" id="btn-toggle-cam" class="tool-btn start-cam-btn" onclick="toggleCamera()">📷 Zapnúť</button>
+                            <button type="button" class="tool-btn" onclick="switchCamera()">🔄 Predná/Zadná</button>
                             <button type="button" id="btn-mirror-cam" class="tool-btn" onclick="toggleCameraMirror()">🪞 Zrkadlo</button>
                         </div>
                     </div>
@@ -1511,19 +1520,23 @@
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="Zadaj KÓD ručne..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
-                    <button type="button" style="background:#eab308; color:#000000; font-size:1.45rem;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu">📷</button>
+                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="Zadaj KÓD..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
+                    <button type="button" style="background:#eab308; color:#000000;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu"><span style="line-height:1; display:block;">📷</span></button>
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-no-ean" placeholder="Zadaj NÁZOV ručne (alebo #)..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
-                    <button type="button" style="background:#2563eb; color:#ffffff; font-size:1.45rem;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu">📷</button>
+                    <input type="text" id="manual-no-ean" placeholder="Zadaj NÁZOV..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu"><span style="line-height:1; display:block;">📷</span></button>
+                </div>
+
+                <div class="manual-input">
+                    <input type="text" id="manual-num" placeholder="Zadaj #..." inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualByNumber()">
                 </div>
             </div>
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="confirmScannerContinue()">✅ Pokračuj</button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="confirmScannerContinue()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Pokračuj</span></button>
             </div>
         </div>
     </div>
@@ -1578,7 +1591,7 @@
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()">✅ Zapísať</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Zapísať</span></button>
             </div>
         </div>
     </div>
@@ -1625,7 +1638,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v103</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v104</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1749,9 +1762,9 @@
             <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Pridať do košíka na nákup</button>
 
             <div class="modal-actions">
-                <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="saveEditModal()">✅ Uložiť</button>
+                <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
+                <button type="button" style="background:var(--color-in); color:#000;" onclick="saveEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Uložiť</span></button>
             </div>
         </div>
     </div>
@@ -1831,6 +1844,7 @@
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
+        const CHECK_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
 
         function initDynamicPwaManifest() {
             try {
@@ -1871,7 +1885,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v103 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v104 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1883,19 +1897,20 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
 2. Kamera a skenovanie na iOS / iPad: Zachovať jeden zdieľaný kamerový blok (#shared-camera-block) dynamicky presúvaný medzi #scanner-camera-slot a #camera-overlay-slot cez attachCameraBlockTo(), WASM polyfill barcode-detector pre iPad/Safari, duálny dekodér (turbo interval + Html5Qrcode) a zrkadlenie prednej kamery.
 3. Potlačenie správcu hesiel v prehliadačoch: Pri vstupoch pre kódy a PINy zachovať neštandardné atribúty (name="non-password-barcode-field", autocomplete="off", data-lpignore="true", data-form-type="other", class="pin-masked-input"), aby prehliadač neponúkal ukladanie hesiel.
-4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov šarží (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
+4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v103:
-- Odstránenie modrého orámovania tlačidla SPRÁVA (#btn-mgmt) na hlavnej obrazovke.
-- Zväčšenie a presné vycentrovanie ikoniek kamery (.manual-input button, .overlay-manual-row button).
-- Farebné zjednotenie obrazoviek a tlačidiel: červené tlačidlo Pokračuj v okne SPOTREBA (#scanner-modal), žltý KÓD (.buy-lbl-code a kamerové okno CODE), modrý NÁZOV, hnedá SPOTREBA s bielym písmom (.buy-lbl-exp a kamerové okno EXP).
-- Nahradenie tlačidiel OK spodným tlačidlom "✅ Pokračuj" vo všetkých kamerových oknách.
+NOVINKY VO VERZII v104:
+- Čistá vektorová fajka (CHECK_SVG_ICON) bez zeleného podfarbenia na všetkých akčných tlačidlách.
+- Presné vycentrovanie ikonky kamery v .manual-input button a .overlay-manual-row button a 1-riadkové zarovnanie tlačidiel pod kamerou (.camera-controls-row).
+- Oddelené hľadanie podľa poradia (#manual-num "Zadaj #...") v okne SPOTREBA a odstránenie slova "ručne" z placeholderov.
+- V #edit-modal nové poradie tlačidiel (Späť, Zmazať, Uložiť), interaktívna úprava počtu/zmazania v deleteCurrentItem() a širší .toast-banner.
+- Zjednotené triedenie (#sort-select) a nahradenie slova "Šarža" za "Poradie" v celom kóde.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v104:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom šarže zoradenej podľa priority spotreby, AI kamerkami 📷 pri poliach KÓD a NÁZOV a červeným spodným tlačidlom ✅ Pokračuj.
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami 📷 pri poliach KÓD a NÁZOV, samostatným poľom Zadaj #... a červeným spodným tlačidlom Pokračuj.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA (Dáta a cloud): modrý krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -1904,13 +1919,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "Naskenuj alebo vyplň SPOTREBU...".
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD ručne...", kamerka 📷 na AI prečítanie čísla, spodné tlačidlá "Späť" a "✅ Pokračuj", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadaj KÓD...", kamerka 📷 na AI prečítanie čísla, spodné tlačidlá "Späť" a "Pokračuj", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v103), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v104), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
-6. Skener kódov, trvanlťvosť, upozornenia 🔔 a viac priestorov:
+6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
@@ -2099,7 +2114,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v103 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v104 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4023,7 +4038,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
                 inp.type = 'text';
                 inp.name = 'non-password-barcode-field';
-                inp.placeholder = 'alebo zadaj KÓD ručne...';
+                inp.placeholder = 'alebo zadaj KÓD...';
                 inp.setAttribute('inputmode', 'numeric');
                 inp.setAttribute('autocomplete', 'off');
                 inp.setAttribute('autocorrect', 'off');
@@ -4032,8 +4047,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
                 inp.setAttribute('data-lpignore', 'true');
                 inp.setAttribute('data-form-type', 'other');
 
-                okBtn.innerText = '📷';
-                okBtn.style.cssText = 'background:#eab308; color:#000000; min-width:52px; font-size:1.45rem; display:inline-flex; align-items:center; justify-content:center;';
+                okBtn.innerHTML = '<span style="line-height:1; display:block;">📷</span>';
+                okBtn.style.cssText = 'background:#eab308; color:#000000; width:52px; min-width:52px; height:46px; font-size:1.35rem; line-height:1; display:inline-flex; align-items:center; justify-content:center;';
                 okBtn.title = 'Odfotiť číslo čiarového kódu';
                 okBtn.onclick = () => captureDigitsToInput('camera-overlay-manual-input');
 
@@ -4042,7 +4057,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#eab308; color:#000000;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
+                    <button type="button" style="background:#eab308; color:#000000;" onclick="confirmOverlayManualInput()">${CHECK_SVG_ICON}<span>Pokračuj</span></button>
                 `;
             } else if (buyCameraPurpose === 'NAME') {
                 modalContentEl.style.borderColor = '#3b82f6';
@@ -4053,7 +4068,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
                 const targetNameId = cameraTargetModal === 'EDIT' ? 'edit-name-input' : 'buy-name-input';
                 inp.type = 'text';
-                inp.placeholder = 'Alebo napíš názov ručne...';
+                inp.placeholder = 'Alebo napíš názov...';
                 inp.value = document.getElementById(targetNameId)?.value || '';
                 inp.setAttribute('autocomplete', 'off');
                 inp.setAttribute('autocorrect', 'off');
@@ -4065,7 +4080,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
+                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="confirmOverlayManualInput()">${CHECK_SVG_ICON}<span>Pokračuj</span></button>
                 `;
             } else {
                 modalContentEl.style.borderColor = '#92400e';
@@ -4082,7 +4097,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#78350f; color:#ffffff;" onclick="confirmOverlayManualInput()">✅ Pokračuj</button>
+                    <button type="button" style="background:#78350f; color:#ffffff;" onclick="confirmOverlayManualInput()">${CHECK_SVG_ICON}<span>Pokračuj</span></button>
                 `;
             }
         }
@@ -4169,7 +4184,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             document.getElementById('buy-opened-date-input').value = '';
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
-            document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
+            document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nové poradie bude <strong>#${nextItemNumber}</strong>`;
             renderPurchaseSuggestions();
         }
 
@@ -4214,7 +4229,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
                 purchaseDbRows = [];
                 document.getElementById('buy-code-input').value = '';
                 document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
-                document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka (bez kódu)</strong> • 🏷️ Nová šarža bude <strong>#${nextItemNumber}</strong>`;
+                document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka (bez kódu)</strong> • 🏷️ Nové poradie bude <strong>#${nextItemNumber}</strong>`;
                 renderPurchaseSuggestions();
                 return;
             }
@@ -4229,10 +4244,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
             const statusEl = document.getElementById('buy-current-status');
             if (totalActiveQty > 0) {
-                const batchWord = activeBatches.length === 1 ? 'šarža' : (activeBatches.length < 5 ? 'šarže' : 'šarží');
-                statusEl.innerHTML = `📦 V chladničke: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord}) • 🏷️ Nová šarža <strong>#${nextItemNumber}</strong>`;
+                const batchWord = activeBatches.length === 1 ? 'poradie' : (activeBatches.length < 5 ? 'poradia' : 'poradí');
+                statusEl.innerHTML = `📦 V chladničke: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord}) • 🏷️ Nové poradie <strong>#${nextItemNumber}</strong>`;
             } else {
-                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nová šarža <strong>#${nextItemNumber}</strong>`;
+                statusEl.innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nové poradie <strong>#${nextItemNumber}</strong>`;
             }
 
             const localMatch = findLocalName(scannedCode);
@@ -4915,6 +4930,37 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             openBatchSelectModal(matches, modalTitle);
         }
 
+        function manualByNumber() {
+            unlockAudio();
+            const inp = document.getElementById('manual-num');
+            if (!inp) return;
+            const rawVal = inp.value.trim().replace(/^#/, '');
+            inp.value = '';
+            if (!rawVal) return;
+
+            const targetNum = parseInt(rawVal, 10);
+            if (!Number.isFinite(targetNum) || targetNum <= 0) {
+                playBeep('ERR');
+                updateStatus('❌ Neplatné poradové číslo', rawVal, true);
+                return;
+            }
+
+            const matches = Object.keys(inventory).filter(k => {
+                const item = inventory[k];
+                return item && (Number(item.qty) || 0) > 0 && Number(item.itemNumber) === targetNum;
+            });
+
+            if (matches.length === 0) {
+                playBeep('ERR');
+                updateStatus('❌ Položka s týmto číslom sa nenašla', `#${targetNum}`, true);
+                return;
+            }
+
+            playBeep('OUT');
+            const firstItem = inventory[matches[0]];
+            openBatchSelectModal(matches, firstItem?.name || `#${targetNum}`);
+        }
+
         function confirmScannerContinue() {
             unlockAudio();
             if (document.getElementById('manual-ean').value.trim()) {
@@ -4925,8 +4971,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
                 manualNoEan();
                 return;
             }
+            if (document.getElementById('manual-num')?.value.trim()) {
+                manualByNumber();
+                return;
+            }
             playBeep('ERR');
-            updateStatus('⚠️ Zadaj alebo odfoť KÓD či NÁZOV', 'Potom stlač Pokračuj', true);
+            updateStatus('⚠️ Zadaj alebo odfoť KÓD, NÁZOV či #', 'Potom stlač Pokračuj', true);
         }
 
         function emptyFridge() {
@@ -5043,7 +5093,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             if (sortBy === 'batch-desc') {
                 const diff = (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
                 if (diff !== 0) return diff;
-                return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
+                return (Number(itemB.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
             }
             if (sortBy === 'batch-asc') {
                 const diff = (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
@@ -5345,8 +5395,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             };
 
             const filterPrefix = query ? `Filter: "${query}" • ` : '';
-            const emptyMetaSuffix = !hideEmptyItems ? ` • Minuté šarže: ${emptyKeys.length}` : '';
-            const metaSummary = `${filterPrefix}Spolu šarží: ${activeTypes} • Spolu kusov: ${totalPieces}${emptyMetaSuffix}`;
+            const emptyMetaSuffix = !hideEmptyItems ? ` • Minuté poradia: ${emptyKeys.length}` : '';
+            const metaSummary = `${filterPrefix}Spolu poradí: ${activeTypes} • Spolu kusov: ${totalPieces}${emptyMetaSuffix}`;
 
             const nowStr = new Date().toLocaleString('sk-SK');
             const csvLines = [
@@ -5691,7 +5741,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
             const csvLines = [
                 `${csvCell('Súhrn domácnosti')};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
-                `${csvCell('Priestorových jednotiek:')};${visibleRooms.length};${csvCell('Spolu šarží:')};${totalBatches};${csvCell('Spolu kusov:')};${totalPieces}`,
+                `${csvCell('Priestorových jednotiek:')};${visibleRooms.length};${csvCell('Spolu poradí:')};${totalBatches};${csvCell('Spolu kusov:')};${totalPieces}`,
                 '',
                 [
                     csvCell('Priestor'),
@@ -5766,7 +5816,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             openReportWindow(
                 'Súhrn domácnosti: Všetky priestory',
                 'SÚHRN DOMÁCNOSTI: VŠETKY PRIESTORY',
-                `Priestorových jednotiek: ${visibleRooms.length} • Spolu šarží: ${totalBatches} • Spolu kusov: ${totalPieces}`,
+                `Priestorových jednotiek: ${visibleRooms.length} • Spolu poradí: ${totalBatches} • Spolu kusov: ${totalPieces}`,
                 bodyHtml,
                 '\uFEFF' + csvLines.join('\r\n'),
                 `vsetky-priestory-${new Date().toISOString().slice(0, 10)}.csv`,
@@ -5910,11 +5960,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
             const btn = document.getElementById('btn-toggle-cam');
             if (!btn) return;
             if (isCameraRunning) {
-                btn.innerText = '⏹ Vypnúť kameru';
+                btn.innerText = '⏹ Vypnúť';
                 btn.classList.add('stop-btn');
                 btn.classList.remove('start-cam-btn');
             } else {
-                btn.innerText = '📷 Zapnúť kameru';
+                btn.innerText = '📷 Zapnúť';
                 btn.classList.remove('stop-btn');
                 btn.classList.add('start-cam-btn');
             }
@@ -6099,7 +6149,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
 
             const statusEl = document.getElementById('edit-current-status');
             if (statusEl) {
-                statusEl.innerHTML = `🏷️ Šarža: <strong>${escapeHtml(numTag)}</strong> • KÓD: <strong>${escapeHtml(eanText)}</strong><br>📊 Kúpené: <strong>${initQty} ks</strong> • Spotrebované: <strong>${consumedQty} ks</strong>`;
+                statusEl.innerHTML = `🏷️ Poradie: <strong>${escapeHtml(numTag)}</strong> • KÓD: <strong>${escapeHtml(eanText)}</strong><br>📊 Kúpené: <strong>${initQty} ks</strong> • Spotrebované: <strong>${consumedQty} ks</strong>`;
             }
 
             document.getElementById('edit-added-date-input').value = getAddedDateIso(item);
@@ -6189,10 +6239,40 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v103:
         }
 
         function deleteCurrentItem() {
-            if (!editingKey) return;
-            delete inventory[editingKey];
+            if (!editingKey || !inventory[editingKey]) return;
+            const item = inventory[editingKey];
+            const curQty = Number(item.qty) || 0;
+            const ans = prompt(
+                `Položka "${item.name}" má momentálne ${curQty} ks.\n\n` +
+                `• Zadaj 0 pre úplné ZMAZANIE položky\n` +
+                `• Alebo zadaj nový počet kusov (napr. ${Math.max(0, curQty - 1)})\n` +
+                `• Stlač Zrušiť pre návrat bez zmeny:`,
+                '0'
+            );
+            if (ans === null) return;
+            const trimmed = ans.trim();
+            if (trimmed === '' || trimmed === '0') {
+                delete inventory[editingKey];
+                saveAndRender();
+                closeEditModal();
+                showToast(`🗑 Položka zmazaná: ${item.name}`);
+                return;
+            }
+            const parsedQty = parseInt(trimmed, 10);
+            if (!Number.isFinite(parsedQty) || parsedQty < 0) {
+                showToast('⚠️ Neplatný počet kusov');
+                return;
+            }
+            item.qty = parsedQty;
+            if (parsedQty === 0) {
+                item.opened = false;
+                delete item.openedDate;
+            }
+            item.updatedAt = Date.now();
+            item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
             saveAndRender();
             closeEditModal();
+            showToast(`✅ Počet kusov upravený na: ${parsedQty} ks`);
         }
 
         function parseDetectedDate(text) {
