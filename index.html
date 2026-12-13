@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v106</title>
+    <title>Chladnička Kiosk v107</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -123,7 +123,7 @@
 
         .mode-circle.out { background: var(--color-out); }
         .mode-circle.in { background: var(--color-in); }
-        .mode-circle.mgmt { background: #2563eb; position: relative; }
+        .mode-circle.mgmt { background: #0f766e; position: relative; }
         .mode-circle.mgmt::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ffffff; display: block; }
 
         .mode-btn span.sub {
@@ -177,7 +177,7 @@
         .scanner-mode-header.mode-in { background: var(--color-in); color: #000000; }
         .scanner-mode-header.mode-ai-name { background: #1e3a8a; color: #ffffff; }
         .scanner-mode-header.mode-ai-exp { background: #713f12; color: #fef08a; }
-        .scanner-mode-header.mode-mgmt { background: #1d4ed8; color: #ffffff; }
+        .scanner-mode-header.mode-mgmt { background: #0f766e; color: #ffffff; }
 
         .camera-block {
             background: #16161a;
@@ -735,7 +735,7 @@
         #management-modal .modal-content {
             padding: 22px 12px 12px;
             gap: 8px;
-            border-color: #2563eb;
+            border-color: #0f766e;
         }
 
         #edit-modal .modal-content {
@@ -766,8 +766,8 @@
         .modal-border-title.mode-out .mode-circle.out { background: #7f1d1d; color: #ffffff; }
         .modal-border-title.mode-in { background: var(--color-in); color: #000000; border: 2px solid var(--color-in); }
         .modal-border-title.mode-in .mode-circle.in { background: #14532d; color: #ffffff; }
-        .modal-border-title.mode-mgmt { background: #2563eb; color: #ffffff; border: 2px solid #3b82f6; }
-        .modal-border-title.mode-mgmt .mode-circle.mgmt { background: #1e3a8a; color: #ffffff; }
+        .modal-border-title.mode-mgmt { background: #0f766e; color: #ffffff; border: 2px solid #14b8a6; }
+        .modal-border-title.mode-mgmt .mode-circle.mgmt { background: #115e59; color: #ffffff; }
 
         #camera-overlay-modal .modal-content {
             border: 4px solid var(--color-in);
@@ -1212,6 +1212,7 @@
         .buy-lbl-code,
         .buy-lbl-name,
         .buy-lbl-exp {
+            position: relative;
             width: 100%;
             min-height: 36px;
             padding: 6px 12px;
@@ -1224,6 +1225,17 @@
             gap: 8px;
             cursor: pointer;
             transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .buy-lbl-icons {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            pointer-events: none;
         }
 
         .buy-lbl-code:active,
@@ -1428,7 +1440,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v106</span>
+                        <span class="ver-badge">v107</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1452,13 +1464,13 @@
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
-                        <option value="change-desc" selected>Zmena ↓ (od najnovšej)</option>
+                        <option value="change-desc" selected>Zmena (od najnovšej) ↓</option>
                         <option value="change-asc">Zmena (od najstaršej)</option>
-                        <option value="exp-asc">Spotreba ↓ (od najskoršej)</option>
+                        <option value="exp-asc">Spotreba (od najskoršej) ↓</option>
                         <option value="exp-desc">Spotreba (od najstaršej)</option>
-                        <option value="batch-desc">Poradie ↓ (#9 .. #1)</option>
-                        <option value="batch-asc">Poradie (#1 .. #9)</option>
-                        <option value="alpha-asc">Názov ↓ (A..Z)</option>
+                        <option value="batch-desc">Poradie # (od najvyššieho) ↓</option>
+                        <option value="batch-asc">Poradie # (od najnižšieho)</option>
+                        <option value="alpha-asc">Názov (A..Z) ↓</option>
                         <option value="alpha-desc">Názov (Z..A)</option>
                     </select>
                     <button type="button" id="btn-toggle-empty" class="toggle-empty-btn" onclick="toggleHideEmpty()">0 ks</button>
@@ -1535,13 +1547,13 @@
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="KÓD zadajte..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
-                    <button type="button" style="background:#4c1d95; color:#ffffff;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu"><span style="line-height:1; display:block;">📷</span></button>
+                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="KÓD zadajte alebo odfoťte →" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
+                    <button type="button" id="btn-scan-ean-cam" style="background:#4c1d95; color:#ffffff;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu"></button>
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-no-ean" placeholder="NÁZOV zadajte..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
-                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu"><span style="line-height:1; display:block;">📷</span></button>
+                    <input type="text" id="manual-no-ean" placeholder="NÁZOV zadajte alebo odfoťte →" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
+                    <button type="button" id="btn-scan-name-cam" style="background:#2563eb; color:#ffffff;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu"></button>
                 </div>
 
                 <div class="manual-input">
@@ -1575,16 +1587,16 @@
                     </div>
                 </div>
 
-                <button type="button" class="buy-lbl-code" onclick="openCameraOverlay('CODE', 'BUY')">KÓD <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg> 📷 ✏️</button>
+                <button type="button" class="buy-lbl-code" onclick="openCameraOverlay('CODE', 'BUY')"><span class="buy-lbl-icons" id="buy-lbl-code-icons"></span><span>KÓD</span></button>
                 <div class="buy-code-row">
                     <input type="text" id="buy-code-input" name="non-password-barcode-field" placeholder="✏️ KÓD zadajte ručne..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()" onchange="manualBuyCodeLookup()">
                     <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje</button>
                 </div>
 
-                <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'BUY')">NÁZOV 📷 ✏️</button>
+                <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'BUY')"><span class="buy-lbl-icons" id="buy-lbl-name-icons"></span><span>NÁZOV</span></button>
                 <input type="text" id="buy-name-input" placeholder="✏️ NÁZOV zadajte ručne..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="onBuyNameManualInput()">
 
-                <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'BUY')">SPOTREBA 📷 📅 ✏️</button>
+                <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'BUY')"><span class="buy-lbl-icons" id="buy-lbl-exp-icons"></span><span>SPOTREBA</span></button>
                 <div class="date-placeholder-wrap">
                     <input type="date" id="buy-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
                     <span class="date-placeholder-text">📅 ✏️ SPOTREBU vyplňte...</span>
@@ -1654,7 +1666,7 @@
                             <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v106</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v107</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1735,7 +1747,7 @@
 
     <div class="modal" id="edit-modal">
         <div class="modal-content">
-            <div class="modal-border-title mode-mgmt">✏️ UPRAVIŤ POLOŽKU</div>
+            <div class="modal-border-title mode-mgmt" style="background:#2563eb; border-color:#3b82f6;">✏️ UPRAVIŤ POLOŽKU</div>
 
             <div class="buy-status-banner edit-banner" id="edit-current-status"></div>
 
@@ -1751,10 +1763,10 @@
                     </div>
                 </div>
 
-                <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'EDIT')">NÁZOV 📷 ✏️</button>
+                <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'EDIT')"><span class="buy-lbl-icons" id="edit-lbl-name-icons"></span><span>NÁZOV</span></button>
                 <input type="text" id="edit-name-input" placeholder="✏️ NÁZOV zadajte ručne..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
 
-                <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'EDIT')">SPOTREBA 📷 📅 ✏️</button>
+                <button type="button" class="buy-lbl-exp" onclick="openCameraOverlay('EXP', 'EDIT')"><span class="buy-lbl-icons" id="edit-lbl-exp-icons"></span><span>SPOTREBA</span></button>
                 <div class="date-placeholder-wrap">
                     <input type="date" id="edit-exp-input" oninput="syncDatePlaceholder(this)" onchange="syncDatePlaceholder(this)">
                     <span class="date-placeholder-text">📅 ✏️ SPOTREBU vyplňte...</span>
@@ -1791,7 +1803,7 @@
             <p style="font-size:0.78rem; color:var(--text-muted);">Prepojte tablet pri chladničke s mobilom v obchode cez bezplatnú Firebase Realtime Database.</p>
             <button type="button" class="cloud-qr-scan-btn" onclick="openCameraOverlay('CLOUD_QR', 'CLOUD')">📷 Načítať nastavenia z QR kódu</button>
             <label>URL databázy Firebase</label>
-            <input type="url" id="cloud-url-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off">
+            <input type="text" id="cloud-url-input" class="pin-masked-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off" data-lpignore="true" data-form-type="other">
             <label>Názov domácnosti (tajný kód - automaticky malé písmená)</label>
             <input type="text" id="cloud-room-input" placeholder="Napr. domacnost-01" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <label>Tajný kľúč databázy (Firebase Database Secret)</label>
@@ -1807,7 +1819,7 @@
     </div>
 
     <div class="modal" id="cloud-qr-modal" style="z-index: 125;">
-        <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
+        <div class="modal-content" style="border: 3px solid #0f766e; text-align:center;">
             <h3>📱 Zdieľať Cloud (QR)</h3>
             <div id="cloud-qr-info" style="font-size:0.82rem; color:var(--text-muted);"></div>
             <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
@@ -1827,7 +1839,7 @@
     </div>
 
     <div class="modal" id="cloud-pin-unlock-modal" style="z-index: 130;">
-        <div class="modal-content" style="border: 3px solid #2563eb; text-align:center;">
+        <div class="modal-content" style="border: 3px solid #0f766e; text-align:center;">
             <h3>🔐 Odomknúť Cloud QR</h3>
             <p style="font-size:0.8rem; color:var(--text-muted);">Zadajte 4-miestny PIN kód pre dešifrovanie nastavení Cloudu:</p>
             <input type="text" id="cloud-pin-unlock-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
@@ -1840,7 +1852,7 @@
     </div>
 
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
-        <div class="modal-content" style="border: 3px solid #2563eb;">
+        <div class="modal-content" style="border: 3px solid #0f766e;">
             <h3>🏠 Zobraziť priestory</h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite priestory, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete):</p>
             <div id="rooms-list-body" class="batch-list"></div>
@@ -1857,10 +1869,27 @@
 
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
+        const CAMERA_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+        const CALENDAR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+        const PENCIL_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
         const CHECK_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        function initUiIcons() {
+            const setHtml = (id, html) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = html;
+            };
+            setHtml('btn-scan-ean-cam', CAMERA_SVG_ICON);
+            setHtml('btn-scan-name-cam', CAMERA_SVG_ICON);
+            setHtml('buy-lbl-code-icons', BARCODE_SVG_ICON + CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('buy-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('buy-lbl-exp-icons', CAMERA_SVG_ICON + CALENDAR_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('edit-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('edit-lbl-exp-icons', CAMERA_SVG_ICON + CALENDAR_SVG_ICON + PENCIL_SVG_ICON);
+        }
 
         function initDynamicPwaManifest() {
             try {
@@ -1901,7 +1930,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v106 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v107 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1917,29 +1946,30 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v106:
-- Tmavšia fialová farba (#4c1d95) pre KÓD vo všetkých oknách (.buy-lbl-code, kamera pri #manual-ean v #scanner-modal a všetky tri prvky v #camera-overlay-modal pri buyCameraPurpose === 'CODE').
-- Slovo dopredu pred ikony a výmena ⌨️ za ✏️ v #buy-modal a #edit-modal (KÓD, NÁZOV, SPOTREBA a placeholdery pod pruhmi).
-- Kompaktnejšia výška okna NÁKUP (#buy-modal) pre menšie displeje (min-height: 36px; padding: 6px 12px; na farebných tlačidlách a gap: 6px; padding: 8px; v #buy-modal .form-block).
-- Nové placeholdery v #scanner-modal (KÓD zadajte..., NÁZOV zadajte..., Poradie # zadajte...) a zarovnanie šírky poľa #manual-num s poľami nad ním.
-- Upravené popisky triedenia v #sort-select a trvalé zamaskovanie kľúčov (#cloud-secret-input, #cloud-gemini-key-input) triedou pin-masked-input v #cloud-modal.
+NOVINKY VO VERZII v107:
+- Tyrkysová farba (#0f766e, okraj #14b8a6) pre režim SPRÁVA (.mode-circle.mgmt, #management-modal, .modal-border-title.mode-mgmt, #cloud-qr-modal, #cloud-pin-unlock-modal, #rooms-list-modal), pričom #edit-modal ostáva modrý (#2563eb).
+- Jednotné ostré biele vektorové SVG ikony (CAMERA_SVG_ICON, CALENDAR_SVG_ICON, PENCIL_SVG_ICON, 17x17 px) definované raz v JS a napĺňané cez initUiIcons() do tlačidiel kamier v #scanner-modal, renderBuyCameraOverlayUi() aj do pruhov #buy-modal a #edit-modal.
+- Zarovnanie ikon vľavo (.buy-lbl-icons) a textu v strede na pruhoch KÓD, NÁZOV a SPOTREBA v #buy-modal a #edit-modal.
+- Nové placeholdery so šípkou v #scanner-modal (KÓD zadajte alebo odfoťte →, NÁZOV zadajte alebo odfoťte →).
+- Šípky na konci popiskov triedenia v #sort-select a nové názvy pri Poradie # (od najvyššieho / od najnižšieho).
+- Zamaskovanie URL databázy Firebase (#cloud-url-input) triedou pin-masked-input a potlačením správcu hesiel v #cloud-modal.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v107:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami 📷 pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
-   - • SPRÁVA (Dáta a cloud): modrý krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
+   - • SPRÁVA (Dáta a cloud): tyrkysový krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
 2. Horný informačný riadok zásob (.inv-top-row):
    - 1-riadkové zobrazenie aj na úzkom mobile (.inv-title-wrap { flex-wrap: nowrap; white-space: nowrap; }), kompaktné tlačidlá košíka (#btn-shopping) a zvončeka (#btn-alerts).
 3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "📅 ✏️ SPOTREBU vyplňte..." a skrytou natívnou maskou pri prázdnom poli.
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadajte KÓD...", kamerka 📷 na AI prečítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD ("alebo zadajte KÓD...", kamerka na AI prečítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v106), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v107), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2130,7 +2160,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v106 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v107 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4024,7 +4054,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
             okBtn.onclick = confirmOverlayManualInput;
 
             if (buyCameraPurpose === 'CLOUD_QR') {
-                modalContentEl.style.borderColor = '#2563eb';
+                modalContentEl.style.borderColor = '#0f766e';
                 headerEl.className = 'scanner-mode-header mode-mgmt';
                 headerEl.style.background = '';
                 headerEl.style.color = '';
@@ -4043,7 +4073,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
 
                 actionsEl.innerHTML = `
                     <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-                    <button type="button" style="background:#2563eb; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR</button>
+                    <button type="button" style="background:#0f766e; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR</button>
                 `;
             } else if (buyCameraPurpose === 'CODE') {
                 modalContentEl.style.borderColor = '#4c1d95';
@@ -4063,7 +4093,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
                 inp.setAttribute('data-lpignore', 'true');
                 inp.setAttribute('data-form-type', 'other');
 
-                okBtn.innerHTML = '<span style="line-height:1; display:block;">📷</span>';
+                okBtn.innerHTML = CAMERA_SVG_ICON;
                 okBtn.style.cssText = 'background:#4c1d95; color:#ffffff; width:52px; min-width:52px; height:46px; font-size:1.35rem; line-height:1; display:inline-flex; align-items:center; justify-content:center;';
                 okBtn.title = 'Odfotiť číslo čiarového kódu';
                 okBtn.onclick = () => captureDigitsToInput('camera-overlay-manual-input');
@@ -6685,6 +6715,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v106:
             cloudPollTimer = setInterval(pullFromCloud, 10000);
         }
 
+        initUiIcons();
         syncInventoryToCatalog();
         renderFridgeSwitcher();
         renderInventory();
