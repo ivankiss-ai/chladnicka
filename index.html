@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v111</title>
+    <title>Chladnička Kiosk v112</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -810,29 +810,6 @@
             flex-shrink: 0;
         }
 
-        .overlay-manual-row.code-split-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px;
-        }
-
-        .overlay-manual-row.code-split-row input {
-            width: 100%;
-            min-width: 0;
-            font-size: 0.92rem !important;
-            padding: 8px 8px;
-        }
-
-        .overlay-manual-row.code-split-row button {
-            width: 100%;
-            min-width: 0;
-            padding: 0 4px;
-            font-size: clamp(0.84rem, 3.5vw, 0.92rem);
-            gap: 4px;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-
         #camera-overlay-actions button,
         #scanner-modal .modal-actions button,
         #buy-modal .modal-actions button,
@@ -1533,7 +1510,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v111</span>
+                        <span class="ver-badge">v112</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1765,7 +1742,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v111</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v112</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1841,7 +1818,7 @@
             <div class="sound-grid" id="sound-vol-grid">
                 <button type="button" class="sound-vol-btn" data-vol="0" onclick="setAppSoundVolume(0)"><span>🔇</span><span>0 %</span></button>
                 <button type="button" class="sound-vol-btn" data-vol="0.3" onclick="setAppSoundVolume(0.3)"><span>🔈</span><span>30 %</span></button>
-                <button type="button" class="sound-vol-btn" data-vol="0.65" onclick="setAppSoundVolume(0.65)"><span>🔉</span><span>65 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0.7" onclick="setAppSoundVolume(0.7)"><span>🔉</span><span>70 %</span></button>
                 <button type="button" class="sound-vol-btn" data-vol="1" onclick="setAppSoundVolume(1.0)"><span>🔊</span><span>100 %</span></button>
             </div>
             <label style="margin-top:4px;">Test zvukov (ťuknutím prehráte):</label>
@@ -2054,7 +2031,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v111 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v112 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2063,18 +2040,18 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS od <!DOCTYPE html> po </html>, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
 ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
-1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row, .code-split-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
+1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
 2. Kamera a skenovanie na iOS / iPad: Zachovať jeden zdieľaný kamerový blok (#shared-camera-block) dynamicky presúvaný medzi #scanner-camera-slot a #camera-overlay-slot cez attachCameraBlockTo(), WASM polyfill barcode-detector pre iPad/Safari, duálny dekodér (turbo interval + Html5Qrcode) a zrkadlenie prednej kamery.
 3. Potlačenie správcu hesiel v prehliadačoch: Pri vstupoch pre kódy a PINy zachovať neštandardné atribúty (name="non-password-barcode-field", autocomplete="off", data-lpignore="true", data-form-type="other", class="pin-masked-input"), aby prehliadač neponúkal ukladanie hesiel.
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v111:
-- Rozšírené pole Dátum otvorenia v #buy-modal a #edit-modal úpravou .buy-open-row na pomer minmax(0, 1.45fr) minmax(0, 0.55fr) a responzívnej veľkosti písma štítkov clamp(0.68rem, 3vw, 0.75rem).
-- Pridaný informačný toast "ℹ️ Pokračujete bez kódu – zadajte NÁZOV" v confirmOverlayManualInput() pri pokračovaní bez kódu a bez 2D expiračného dátumu.
+NOVINKY VO VERZII v112:
+- Úprava okna "Naskenujte KÓD (EAN, Datamatrix)" (#camera-overlay-modal, vetva buyCameraPurpose === 'CODE'): odstránené 50:50 delenie .code-split-row, textové pole vľavo zaberá celú dostupnú šírku s placeholderom "alebo KÓD zadajte, príp. odfoťte č." a vpravo je kompaktné 52px tlačidlo s čisto bielou vektorovou SVG ikonou kamery bez textu.
+- Zmena tretieho stupňa hlasitosti v #sound-modal a v JS zo 65 % (0.65) na 70 % (0.7) vrátane automatického premapovania uloženej hodnoty 0.65 z localStorage.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2085,11 +2062,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "SPOTREBU vyplňte..." a skrytou natívnou maskou pri prázdnom poli.
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD (.code-split-row 50:50, AI čítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision + .date-placeholder-wrap) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD (široké textové pole + 52px SVG kamera pre AI čítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision + .date-placeholder-wrap) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v111), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v112), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2104,6 +2081,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
             const raw = localStorage.getItem('fridge_sound_volume');
             if (raw === null) return 1.0;
             const parsed = Number(raw);
+            if (Math.abs(parsed - 0.65) < 0.01) {
+                localStorage.setItem('fridge_sound_volume', '0.7');
+                return 0.7;
+            }
             return Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 1.0;
         })();
 
@@ -2287,7 +2268,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v111 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v112 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3694,7 +3675,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
 
         function playBeep(type, isTest = false) {
             try {
-                const vol = isTest && appSoundVolume <= 0 ? 0.65 : appSoundVolume;
+                const vol = isTest && appSoundVolume <= 0 ? 0.7 : appSoundVolume;
                 if (vol <= 0) return;
 
                 unlockAudio();
@@ -4254,11 +4235,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
                 headerEl.style.fontSize = 'clamp(0.86rem, 3.8vw, 0.96rem)';
                 headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenujte KÓD (EAN, Datamatrix)</span>`;
 
-                manualRowEl.classList.add('code-split-row');
-
                 inp.type = 'text';
                 inp.name = 'non-password-barcode-field';
-                inp.placeholder = 'alebo KÓD zadajte...';
+                inp.placeholder = 'alebo KÓD zadajte, príp. odfoťte č.';
+                inp.style.fontSize = '0.88rem';
                 inp.setAttribute('inputmode', 'numeric');
                 inp.setAttribute('autocomplete', 'off');
                 inp.setAttribute('autocorrect', 'off');
@@ -4267,8 +4247,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
                 inp.setAttribute('data-lpignore', 'true');
                 inp.setAttribute('data-form-type', 'other');
 
-                okBtn.innerHTML = '<span>📷</span><span>alebo odfoťte č.</span>';
-                okBtn.style.cssText = 'background:#4c1d95; color:#ffffff;';
+                okBtn.innerHTML = CAMERA_SVG_ICON;
+                okBtn.style.cssText = 'background:#4c1d95; color:#ffffff; width:52px; min-width:52px; height:46px; display:inline-flex; align-items:center; justify-content:center;';
                 okBtn.title = 'Odfotiť číslo čiarového kódu';
                 okBtn.onclick = () => captureDigitsToInput('camera-overlay-manual-input');
 
