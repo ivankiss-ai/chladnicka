@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v109</title>
+    <title>Chladnička Kiosk v111</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -172,6 +172,8 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         .scanner-mode-header.mode-in { background: var(--color-in); color: #000000; }
@@ -815,15 +817,18 @@
         }
 
         .overlay-manual-row.code-split-row input {
-            font-size: clamp(0.8rem, 3.4vw, 0.92rem) !important;
+            width: 100%;
+            min-width: 0;
+            font-size: 0.92rem !important;
+            padding: 8px 8px;
         }
 
         .overlay-manual-row.code-split-row button {
             width: 100%;
             min-width: 0;
-            padding: 0 6px;
-            font-size: clamp(0.76rem, 3.2vw, 0.88rem);
-            gap: 5px;
+            padding: 0 4px;
+            font-size: clamp(0.84rem, 3.5vw, 0.92rem);
+            gap: 4px;
             white-space: nowrap;
             overflow: hidden;
         }
@@ -834,7 +839,8 @@
         #edit-modal .modal-actions button,
         #shopping-modal .modal-actions button,
         #alerts-modal .modal-actions button,
-        #management-modal .modal-actions button {
+        #management-modal .modal-actions button,
+        #sound-modal .modal-actions button {
             min-height: 54px;
             padding: 14px 10px;
             font-size: 0.98rem;
@@ -845,6 +851,57 @@
             justify-content: center;
             gap: 6px;
         }
+
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .sound-vol-btn {
+            background: #27272a;
+            color: #d4d4d8;
+            border: 2px solid #3f3f46;
+            border-radius: 9px;
+            padding: 10px 4px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .sound-vol-btn.active {
+            background: #134e4a;
+            border-color: #14b8a6;
+            color: #ffffff;
+        }
+
+        .sound-test-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .sound-test-btn {
+            background: #27272a;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            border-radius: 9px;
+            padding: 10px 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sound-test-btn:active { background: #3f3f46; }
 
         .buy-code-row {
             display: flex;
@@ -893,9 +950,13 @@
 
         .buy-open-row {
             display: grid;
-            grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+            grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
             gap: 8px;
             align-items: end;
+        }
+
+        .buy-open-row .buy-field > label {
+            font-size: clamp(0.68rem, 3vw, 0.75rem);
         }
 
         .buy-open-inputs {
@@ -1472,7 +1533,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v109</span>
+                        <span class="ver-badge">v111</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1695,12 +1756,16 @@
                             <span class="mgmt-btn-title" style="white-space:nowrap;">📱 Zdieľať QR</span>
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
-                        <button type="button" class="mgmt-btn full" onclick="closeManagementModal(); openRoomsListModal();">
-                            <span class="mgmt-btn-title">🏠 Zobraziť priestory</span>
-                            <span class="mgmt-btn-sub">Zoznam priestorov v tomto zariadení</span>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openRoomsListModal();">
+                            <span class="mgmt-btn-title">🏠 Priestory</span>
+                            <span class="mgmt-btn-sub">Zobraziť / skryť</span>
+                        </button>
+                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openSoundModal();">
+                            <span class="mgmt-btn-title">🔊 Zvuky</span>
+                            <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v109</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v111</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1765,6 +1830,29 @@
             <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeManagementModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="sound-modal" style="z-index: 120;">
+        <div class="modal-content" style="border: 3px solid #0f766e;">
+            <h3>🔊 Zvuky a hlasitosť</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Hlasitosť zvukovej signalizácie v aplikácii (rešpektuje aj tichý režim zariadenia):</p>
+            <div class="sound-grid" id="sound-vol-grid">
+                <button type="button" class="sound-vol-btn" data-vol="0" onclick="setAppSoundVolume(0)"><span>🔇</span><span>0 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0.3" onclick="setAppSoundVolume(0.3)"><span>🔈</span><span>30 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0.65" onclick="setAppSoundVolume(0.65)"><span>🔉</span><span>65 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="1" onclick="setAppSoundVolume(1.0)"><span>🔊</span><span>100 %</span></button>
+            </div>
+            <label style="margin-top:4px;">Test zvukov (ťuknutím prehráte):</label>
+            <div class="sound-test-grid">
+                <button type="button" class="sound-test-btn" onclick="playBeep('IN', true)">▶ 🟢 Nákup (vklad)</button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('OUT', true)">▶ 🔴 Spotreba (odber)</button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('SNAP', true)">▶ 📸 AI foto (zápis)</button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('ERR', true)">▶ ⚠️ Chyba / 0 ks</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeSoundModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -1842,7 +1930,7 @@
             <input type="text" id="cloud-url-input" class="pin-masked-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off" data-lpignore="true" data-form-type="other">
             <label>Názov priestoru (automaticky malé písmená)</label>
             <input type="text" id="cloud-room-input" class="pin-masked-input" placeholder="Napr. domacnost-01" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
-            <label>Tajný kľúč databázy (Firebase Database Secret)</label>
+            <label>Kľúč databázy (Firebase Database Secret)</label>
             <input type="text" id="cloud-secret-input" class="pin-masked-input" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Voliteľné heslo / secret kľúč..." autocapitalize="none" autocorrect="off" spellcheck="false">
             <label>Gemini API kľúč (pre čítanie dátumu a názvu z obalu)</label>
             <input type="text" id="cloud-gemini-key-input" class="pin-masked-input" placeholder="AIzaSy..." autocomplete="off" data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -1966,7 +2054,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v109 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v111 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -1975,22 +2063,18 @@ PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS od <!DOCTYPE html> po </html>, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
 ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
-1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
+1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row, .code-split-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
 2. Kamera a skenovanie na iOS / iPad: Zachovať jeden zdieľaný kamerový blok (#shared-camera-block) dynamicky presúvaný medzi #scanner-camera-slot a #camera-overlay-slot cez attachCameraBlockTo(), WASM polyfill barcode-detector pre iPad/Safari, duálny dekodér (turbo interval + Html5Qrcode) a zrkadlenie prednej kamery.
 3. Potlačenie správcu hesiel v prehliadačoch: Pri vstupoch pre kódy a PINy zachovať neštandardné atribúty (name="non-password-barcode-field", autocomplete="off", data-lpignore="true", data-form-type="other", class="pin-masked-input"), aby prehliadač neponúkal ukladanie hesiel.
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v109:
-- Odstránená ikona kalendára z pruhov SPOTREBA (#buy-lbl-exp-icons a #edit-lbl-exp-icons).
-- Rovnomerné rozdelenie 50 % : 50 % pre horný riadok .buy-purchase-row (Dátum nákupu a Počet ks).
-- Zjednotený nadpis "Stav a dátum otvorenia" nad checkboxom a dátumom otvorenia (.buy-open-row a .buy-open-inputs) v #buy-modal aj #edit-modal.
-- Upravené vyskakovacie okno snímania KÓDu (.code-split-row 50 % : 50 % s "alebo KÓD zadajte..." a "📷 alebo odfoťte č."), nadpis "Naskenujte KÓD (EAN, Datamatrix)" a automatický presun kurzora do #buy-name-input pri pokračovaní bez kódu.
-- Upravené nadpisy a placeholdery vo vyskakovacej kamere pre NÁZOV ("📷 Odfoťte NÁZOV produktu" / "alebo NÁZOV napíšte...") a SPOTREBU ("📷 Odfoťte dátum SPOTREBY" / "alebo dátum SPOTREBY vyplňte...").
-- Zamaskované pole #cloud-room-input v #cloud-modal triedou pin-masked-input a popisom "Názov priestoru (automaticky malé písmená)".
+NOVINKY VO VERZII v111:
+- Rozšírené pole Dátum otvorenia v #buy-modal a #edit-modal úpravou .buy-open-row na pomer minmax(0, 1.45fr) minmax(0, 0.55fr) a responzívnej veľkosti písma štítkov clamp(0.68rem, 3vw, 0.75rem).
+- Pridaný informačný toast "ℹ️ Pokračujete bez kódu – zadajte NÁZOV" v confirmOverlayManualInput() pri pokračovaní bez kódu a bez 2D expiračného dátumu.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v111:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2001,11 +2085,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "SPOTREBU vyplňte..." a skrytou natívnou maskou pri prázdnom poli.
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD (.code-split-row, AI čítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision + .date-placeholder-wrap) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD (.code-split-row 50:50, AI čítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision + .date-placeholder-wrap) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
-5. SPRÁVA (#management-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR vedľa seba, 🏠 Zobraziť priestory s premenovaním ✏️, 🏷️ Aplikácia verzia v109), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v111), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2015,6 +2099,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
         let statusClearTimer = null;
         let toastTimer = null;
         let hideEmptyItems = localStorage.getItem('fridge_hide_empty') === 'true';
+
+        let appSoundVolume = (() => {
+            const raw = localStorage.getItem('fridge_sound_volume');
+            if (raw === null) return 1.0;
+            const parsed = Number(raw);
+            return Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 1.0;
+        })();
 
         let lastScannedCode = null;
         let lastScannedEan = null;
@@ -2196,7 +2287,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v109 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v111 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2931,6 +3022,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                 'cloud-qr-modal',
                 'cloud-pin-unlock-modal',
                 'rooms-list-modal',
+                'sound-modal',
                 'management-modal'
             ];
             return overlayModalIds.some(id => {
@@ -2943,7 +3035,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -3396,6 +3488,35 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
             lastScanTime = Date.now();
         }
 
+        function updateSoundModalButtons() {
+            const btns = document.querySelectorAll('#sound-vol-grid .sound-vol-btn');
+            btns.forEach(btn => {
+                const v = Number(btn.dataset.vol);
+                btn.classList.toggle('active', Math.abs(v - appSoundVolume) < 0.01);
+            });
+        }
+
+        function setAppSoundVolume(vol) {
+            const num = Number(vol);
+            appSoundVolume = Number.isFinite(num) && num >= 0 && num <= 1 ? num : 1.0;
+            localStorage.setItem('fridge_sound_volume', String(appSoundVolume));
+            updateSoundModalButtons();
+            if (appSoundVolume > 0) {
+                playBeep('IN', true);
+            }
+        }
+
+        function openSoundModal() {
+            unlockAudio();
+            updateSoundModalButtons();
+            document.getElementById('sound-modal').style.display = 'flex';
+        }
+
+        function closeSoundModal() {
+            document.getElementById('sound-modal').style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
         function normalizeCode(raw) {
             return String(raw || '').trim().replace(/\s+/g, '');
         }
@@ -3571,32 +3692,42 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
             return isGs1 && /^\d{13,14}$/.test(code);
         }
 
-        function playBeep(type) {
+        function playBeep(type, isTest = false) {
             try {
+                const vol = isTest && appSoundVolume <= 0 ? 0.65 : appSoundVolume;
+                if (vol <= 0) return;
+
                 unlockAudio();
                 if (!sharedAudioCtx) return;
 
                 const now = sharedAudioCtx.currentTime;
-                const osc = sharedAudioCtx.createOscillator();
-                const gain = sharedAudioCtx.createGain();
-
-                osc.connect(gain);
-                gain.connect(sharedAudioCtx.destination);
+                const scheduleTone = (oscType, freqStart, freqEnd, startOffset, duration, gainPeak) => {
+                    const osc = sharedAudioCtx.createOscillator();
+                    const gain = sharedAudioCtx.createGain();
+                    osc.type = oscType;
+                    osc.frequency.setValueAtTime(freqStart, now + startOffset);
+                    if (freqEnd !== freqStart) {
+                        osc.frequency.setValueAtTime(freqEnd, now + startOffset + duration * 0.45);
+                    }
+                    gain.gain.setValueAtTime(0.0001, now + startOffset);
+                    gain.gain.linearRampToValueAtTime(gainPeak * vol, now + startOffset + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+                    osc.connect(gain);
+                    gain.connect(sharedAudioCtx.destination);
+                    osc.start(now + startOffset);
+                    osc.stop(now + startOffset + duration + 0.02);
+                };
 
                 if (type === 'ERR') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(180, now);
-                    gain.gain.setValueAtTime(0.25, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-                    osc.start(now);
-                    osc.stop(now + 0.25);
+                    scheduleTone('sawtooth', 190, 150, 0, 0.15, 0.34);
+                    scheduleTone('sawtooth', 175, 135, 0.17, 0.17, 0.34);
+                } else if (type === 'SNAP') {
+                    scheduleTone('sine', 1046, 1046, 0, 0.065, 0.3);
+                    scheduleTone('sine', 1318, 1318, 0.085, 0.075, 0.3);
+                } else if (type === 'OUT') {
+                    scheduleTone('triangle', 784, 523, 0, 0.24, 0.34);
                 } else {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(type === 'IN' ? 880 : 660, now);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-                    osc.start(now);
-                    osc.stop(now + 0.12);
+                    scheduleTone('triangle', 587, 880, 0, 0.24, 0.34);
                 }
             } catch (e) {}
         }
@@ -4037,6 +4168,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                     lookupPurchaseCode('');
                     if (parsed.isGs1 && parsed.expiry) {
                         showToast(`✅ Spotreba z 2D kódu: ${formatShortDateSk(parsed.expiry)}`);
+                    } else {
+                        showToast('ℹ️ Pokračujete bez kódu – zadajte NÁZOV');
                     }
                     playBeep('IN');
                     await closeBuyCameraOverlay(true);
@@ -4074,7 +4207,6 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
             if (!headerEl || !manualRowEl || !actionsEl || !modalContentEl) return;
 
             manualRowEl.innerHTML = '';
-            manualRowEl.style.display = 'flex';
             manualRowEl.className = 'overlay-manual-row';
             headerEl.style.fontSize = '';
 
@@ -4119,7 +4251,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                 headerEl.className = 'scanner-mode-header mode-in';
                 headerEl.style.background = '#4c1d95';
                 headerEl.style.color = '#ffffff';
-                headerEl.style.fontSize = 'clamp(0.8rem, 3.6vw, 0.95rem)';
+                headerEl.style.fontSize = 'clamp(0.86rem, 3.8vw, 0.96rem)';
                 headerEl.innerHTML = `${BARCODE_SVG_ICON} <span>Naskenujte KÓD (EAN, Datamatrix)</span>`;
 
                 manualRowEl.classList.add('code-split-row');
@@ -4512,7 +4644,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                 }
                 const targetEl = document.getElementById(targetInputId);
                 if (targetEl) targetEl.value = digits;
-                playBeep('IN');
+                playBeep('SNAP');
                 showToast('✅ Číslo kódu zapísané: ' + digits);
                 updateStatus('✅ Číslo zapísané do poľa', 'Skontrolujte ho a stlačte Pokračovať');
             } finally {
@@ -4554,7 +4686,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                 }
                 const targetEl = document.getElementById(targetInputId);
                 if (targetEl) targetEl.value = cleanName;
-                playBeep('IN');
+                playBeep('SNAP');
                 showToast('✅ Názov zapísaný: ' + cleanName);
                 updateStatus('✅ Názov zapísaný do poľa', 'Skontrolujte ho a stlačte Pokračovať');
             } finally {
@@ -4612,7 +4744,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                     purchaseNameManuallyEdited = true;
                     renderPurchaseSuggestions();
                 }
-                playBeep('IN');
+                playBeep('SNAP');
                 showToast(`✅ AI názov: ${cleanName}`);
                 await closeBuyCameraOverlay(false);
             } finally {
@@ -4668,7 +4800,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v109:
                 if (parsed) {
                     const targetExpId = capturedTargetModal === 'EDIT' ? 'edit-exp-input' : 'buy-exp-input';
                     setDateInputValue(targetExpId, parsed);
-                    playBeep('IN');
+                    playBeep('SNAP');
                     showToast(`✅ AI spotreba: ${formatShortDateSk(parsed)}`);
                     await closeBuyCameraOverlay(false);
                 } else {
