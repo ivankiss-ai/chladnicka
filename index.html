@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v112</title>
+    <title>Chladnička Kiosk v113</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,6 +63,16 @@
 
         body.mode-in { border-color: var(--color-in); }
         body.flash-error { background-color: #450a0a; }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.88) brightness(1.25);
+            opacity: 0.9;
+            cursor: pointer;
+        }
 
         .modes-bar {
             display: grid;
@@ -193,7 +203,7 @@
 
         .camera-controls-row {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
         }
 
@@ -322,6 +332,25 @@
 
         .status-title { font-weight: bold; font-size: 0.84rem; word-break: break-word; }
         .status-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; word-break: break-word; }
+
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #71717a;
+            font-size: 0.76rem;
+            font-weight: 600;
+            margin: 2px 0;
+            user-select: none;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #2e2e36;
+        }
 
         .manual-input { display: flex; gap: 5px; }
         .manual-input input {
@@ -925,10 +954,71 @@
             align-items: end;
         }
 
+        .qty-stepper {
+            display: flex;
+            align-items: stretch;
+            height: 42px;
+            min-height: 42px;
+            width: 100%;
+            background: #121214;
+            border: 1px solid #444;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .qty-step-btn {
+            width: 36px;
+            min-width: 36px;
+            background: #27272a;
+            color: #ffffff;
+            border: none;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 0;
+        }
+
+        .qty-step-btn:active {
+            background: #3f3f46;
+        }
+
+        .qty-stepper input[type="number"] {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 0 4px !important;
+            -moz-appearance: textfield;
+        }
+
+        .qty-stepper input[type="number"]::-webkit-outer-spin-button,
+        .qty-stepper input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        @media (max-width: 360px) {
+            .qty-step-btn {
+                width: 32px;
+                min-width: 32px;
+            }
+        }
+
         .buy-open-row {
             display: grid;
-            grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
-            gap: 8px;
+            grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+            gap: 6px;
             align-items: end;
         }
 
@@ -946,6 +1036,13 @@
         .buy-open-inputs input[type="date"] {
             flex: 1;
             min-width: 0;
+            padding: 8px 6px;
+            font-size: 0.86rem;
+            color: #a0a0ab;
+        }
+
+        .buy-open-inputs input[type="date"].has-value {
+            color: #ffffff;
         }
 
         .buy-opened-box {
@@ -986,8 +1083,22 @@
             overflow: hidden;
         }
 
-        .date-placeholder-wrap { position: relative; }
-        .date-placeholder-wrap input[type="date"] { color: transparent; }
+        .date-placeholder-wrap {
+            position: relative;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #121214;
+            border: 1px solid #444;
+            border-radius: 8px;
+        }
+
+        .date-placeholder-wrap input[type="date"] {
+            color: transparent;
+            border: none !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+        }
+
         .date-placeholder-wrap input[type="date"].has-value { color: #ffffff; }
 
         .date-placeholder-wrap input[type="date"]:not(.has-value)::-webkit-datetime-edit,
@@ -1510,7 +1621,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v112</span>
+                        <span class="ver-badge">v113</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1616,6 +1727,8 @@
                     <div id="last-scanned-text" style="font-weight:800; color:#ffffff; margin-top:1px; word-break:break-word;">—</div>
                 </div>
 
+                <div class="or-divider">alebo</div>
+
                 <div class="manual-input">
                     <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="KÓD zadajte alebo odfoťte číslo" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
                     <button type="button" id="btn-scan-ean-cam" style="background:#4c1d95; color:#ffffff;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu"></button>
@@ -1653,7 +1766,11 @@
                     </div>
                     <div class="buy-field">
                         <label for="buy-qty-input">Počet ks</label>
-                        <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric" style="text-align:center; font-weight:800;">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="changeBuyQty(-1)" aria-label="Odobrať kus">−</button>
+                            <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
+                            <button type="button" class="qty-step-btn" onclick="changeBuyQty(1)" aria-label="Pridať kus">+</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1679,7 +1796,7 @@
                             <label class="buy-opened-box" for="buy-opened-check" title="Otvorený">
                                 <input type="checkbox" id="buy-opened-check" onchange="handleOpenedToggle('buy')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                             </label>
-                            <input type="date" id="buy-opened-date-input" onchange="handleOpenedDateChange('buy')">
+                            <input type="date" id="buy-opened-date-input" oninput="syncDatePlaceholder(this)" onchange="handleOpenedDateChange('buy')">
                         </div>
                     </div>
                     <div class="buy-field">
@@ -1700,6 +1817,7 @@
         <div class="modal-content">
             <div id="camera-overlay-header" class="scanner-mode-header mode-in">Naskenujte KÓD</div>
             <div id="camera-overlay-slot"></div>
+            <div id="camera-overlay-divider" class="or-divider">alebo</div>
             <div id="camera-overlay-manual-row" class="overlay-manual-row"></div>
             <input type="file" id="cloud-qr-file-input" accept="image/*" style="display:none" onchange="scanCloudQrFromImageFile(event)">
             <div id="camera-overlay-actions" class="modal-actions"></div>
@@ -1742,7 +1860,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v112</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v113</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1878,7 +1996,7 @@
                             <label class="buy-opened-box" for="edit-opened-check" title="Otvorený">
                                 <input type="checkbox" id="edit-opened-check" onchange="handleOpenedToggle('edit')" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
                             </label>
-                            <input type="date" id="edit-opened-date-input" onchange="handleOpenedDateChange('edit')">
+                            <input type="date" id="edit-opened-date-input" oninput="syncDatePlaceholder(this)" onchange="handleOpenedDateChange('edit')">
                         </div>
                     </div>
                     <div class="buy-field">
@@ -2031,7 +2149,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v112 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v113 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2047,13 +2165,16 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v112:
-- Úprava okna "Naskenujte KÓD (EAN, Datamatrix)" (#camera-overlay-modal, vetva buyCameraPurpose === 'CODE'): odstránené 50:50 delenie .code-split-row, textové pole vľavo zaberá celú dostupnú šírku s placeholderom "alebo KÓD zadajte, príp. odfoťte č." a vpravo je kompaktné 52px tlačidlo s čisto bielou vektorovou SVG ikonou kamery bez textu.
-- Zmena tretieho stupňa hlasitosti v #sound-modal a v JS zo 65 % (0.65) na 70 % (0.7) vrátane automatického premapovania uloženej hodnoty 0.65 z localStorage.
+NOVINKY VO VERZII v113:
+- Jednotný dizajn dátumového poľa "SPOTREBU vyplňte..." (.date-placeholder-wrap) s pozadím #121214, rámčekom 1px solid #444 a zaoblením 8px bez iOS Safari odchýlok.
+- Viditeľná svetlosivá ikona kalendára na všetkých input[type="date"] poliach vďaka color-scheme: dark a ::-webkit-calendar-picker-indicator.
+- Jemná deliaca čiara .or-divider ("alebo") v #scanner-modal a v #camera-overlay-modal (režimy CODE, NAME, EXP) + upravené placeholdery a čisto biela SVG ikona kamery v hlavičkách NAME a EXP.
+- Vyvážený riadok "Stav a dátum otvorenia" + "Dni po otvorení" (.buy-open-row: minmax(0, 1.22fr) minmax(0, 0.78fr)) s jemným sivým placeholderom dd.mm.rrrr pri nevyplnenom dátume otvorenia.
+- Stepper tlačidlá − a + (.qty-stepper) pri poli "Počet ks" (#buy-qty-input) v #buy-modal s funkciou changeBuyQty(delta) a zachovaným ručným zadávaním čísla.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
 1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
+   - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA (Dáta a cloud): tyrkysový krúžok s presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after), jednotná výška tlačidiel (.mode-btn { min-height: 58px; }).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -2061,12 +2182,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
 3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s prekryvným predpisom "SPOTREBU vyplňte..." a skrytou natívnou maskou pri prázdnom poli.
-   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD (široké textové pole + 52px SVG kamera pre AI čítanie čísla, spodné tlačidlá "Späť" a "Pokračovať", potlačené ukladanie hesiel), NÁZOV (Gemini AI Vision), SPOTREBU (Gemini AI Vision + .date-placeholder-wrap) aj Cloud QR s možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
+   - Stepper − / + pri "Počet ks" v #buy-modal, natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s jednotným rámčekom, viditeľnou ikonou kalendára a prekryvným predpisom "SPOTREBU vyplňte...".
+   - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v112), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v113), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2136,6 +2257,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
             if (!el) return;
             el.value = String(val || '').trim();
             syncDatePlaceholder(el);
+        }
+
+        function changeBuyQty(delta) {
+            const inp = document.getElementById('buy-qty-input');
+            if (!inp) return;
+            const current = parseInt(inp.value, 10) || 1;
+            inp.value = String(Math.max(1, current + delta));
         }
 
         function bytesToBase64(bytes) {
@@ -2268,7 +2396,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v112 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v113 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2940,6 +3068,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
             const dateInp = document.getElementById(`${prefix}-opened-date-input`);
             const checkInp = document.getElementById(`${prefix}-opened-check`);
             if (!dateInp || !checkInp) return;
+            syncDatePlaceholder(dateInp);
             const dateVal = dateInp.value;
             if (dateVal) {
                 checkInp.checked = true;
@@ -2967,6 +3096,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
             } else {
                 dateInp.value = '';
             }
+            syncDatePlaceholder(dateInp);
         }
 
         function getStoredAfterOpenDays(item) {
@@ -4182,6 +4312,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
 
         function renderBuyCameraOverlayUi() {
             const headerEl = document.getElementById('camera-overlay-header');
+            const dividerEl = document.getElementById('camera-overlay-divider');
             const manualRowEl = document.getElementById('camera-overlay-manual-row');
             const actionsEl = document.getElementById('camera-overlay-actions');
             const modalContentEl = document.querySelector('#camera-overlay-modal .modal-content');
@@ -4190,6 +4321,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
             manualRowEl.innerHTML = '';
             manualRowEl.className = 'overlay-manual-row';
             headerEl.style.fontSize = '';
+            if (dividerEl) {
+                dividerEl.style.display = buyCameraPurpose === 'CLOUD_QR' ? 'none' : 'flex';
+            }
 
             const inp = document.createElement('input');
             inp.id = 'camera-overlay-manual-input';
@@ -4237,7 +4371,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
 
                 inp.type = 'text';
                 inp.name = 'non-password-barcode-field';
-                inp.placeholder = 'alebo KÓD zadajte, príp. odfoťte č.';
+                inp.placeholder = 'Čísla pod EAN napíšte / odfoťte';
                 inp.style.fontSize = '0.88rem';
                 inp.setAttribute('inputmode', 'numeric');
                 inp.setAttribute('autocomplete', 'off');
@@ -4264,11 +4398,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
                 headerEl.className = 'scanner-mode-header mode-ai-name';
                 headerEl.style.background = '';
                 headerEl.style.color = '';
-                headerEl.innerText = '📷 Odfoťte NÁZOV produktu';
+                headerEl.innerHTML = `${CAMERA_SVG_ICON} <span>Odfoťte NÁZOV produktu</span>`;
 
                 const targetNameId = cameraTargetModal === 'EDIT' ? 'edit-name-input' : 'buy-name-input';
                 inp.type = 'text';
-                inp.placeholder = 'alebo NÁZOV napíšte...';
+                inp.placeholder = 'NÁZOV napíšte...';
                 inp.value = document.getElementById(targetNameId)?.value || '';
                 inp.setAttribute('autocomplete', 'off');
                 inp.setAttribute('autocorrect', 'off');
@@ -4287,7 +4421,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
                 headerEl.className = 'scanner-mode-header mode-ai-exp';
                 headerEl.style.background = '#78350f';
                 headerEl.style.color = '#ffffff';
-                headerEl.innerText = '📷 Odfoťte dátum SPOTREBY';
+                headerEl.innerHTML = `${CAMERA_SVG_ICON} <span>Odfoťte dátum SPOTREBY</span>`;
 
                 const targetExpId = cameraTargetModal === 'EDIT' ? 'edit-exp-input' : 'buy-exp-input';
                 inp.type = 'date';
@@ -4299,7 +4433,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
                 wrap.className = 'date-placeholder-wrap';
                 const placeholderSpan = document.createElement('span');
                 placeholderSpan.className = 'date-placeholder-text';
-                placeholderSpan.innerText = 'alebo dátum SPOTREBY vyplňte...';
+                placeholderSpan.innerText = 'Dátum SPOTREBY zadajte...';
 
                 wrap.appendChild(inp);
                 wrap.appendChild(placeholderSpan);
@@ -4392,7 +4526,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
             document.getElementById('buy-qty-input').value = '1';
             document.getElementById('buy-added-date-input').value = formatLocalDate(new Date());
             document.getElementById('buy-after-open-input').value = '';
-            document.getElementById('buy-opened-date-input').value = '';
+            setDateInputValue('buy-opened-date-input', '');
             document.getElementById('buy-opened-check').checked = false;
             document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
             document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nové poradie bude <strong>#${nextItemNumber}</strong>`;
@@ -6370,7 +6504,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v112:
 
             const isOpened = !!item.opened;
             document.getElementById('edit-opened-check').checked = isOpened;
-            document.getElementById('edit-opened-date-input').value = (isOpened && item.openedDate) ? item.openedDate : '';
+            setDateInputValue('edit-opened-date-input', (isOpened && item.openedDate) ? item.openedDate : '');
 
             const storedDays = getStoredAfterOpenDays(item);
             document.getElementById('edit-after-open-input').value = storedDays !== '' ? storedDays : '';
