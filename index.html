@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v114</title>
+    <title>Chladnička Kiosk v115</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -91,6 +91,26 @@
             padding: 8px 32px 8px 8px !important;
             -webkit-appearance: none;
             appearance: none;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .date-box input[type="date"]:focus,
+        .date-box input[type="date"]:focus-visible,
+        .date-placeholder-wrap input[type="date"]:focus,
+        .date-placeholder-wrap input[type="date"]:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .date-box:focus-within,
+        .date-placeholder-wrap:focus-within {
+            border-color: #71717a;
+        }
+
+        .date-box input[type="date"]:not(#buy-added-date-input):not(#edit-added-date-input):not(.has-value) {
+            font-weight: 400;
+            color: #71717a;
         }
 
         .date-box input[type="date"]::-webkit-calendar-picker-indicator,
@@ -108,7 +128,7 @@
             right: 9px;
             top: 50%;
             transform: translateY(-50%);
-            color: #d4d4d8;
+            color: #71717a;
             display: inline-flex;
             pointer-events: none;
             z-index: 2;
@@ -974,7 +994,7 @@
             border-radius: 8px;
             cursor: pointer;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
@@ -1081,7 +1101,8 @@
         .buy-open-inputs input[type="date"] {
             padding: 8px 30px 8px 6px !important;
             font-size: 0.86rem;
-            color: #a0a0ab;
+            font-weight: 400;
+            color: #71717a;
         }
 
         .buy-open-inputs input[type="date"].has-value {
@@ -1652,7 +1673,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v114</span>
+                        <span class="ver-badge">v115</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1796,7 +1817,7 @@
                         <input type="date" id="buy-added-date-input">
                     </div>
                     <div class="buy-field">
-                        <label for="buy-qty-input">Počet ks</label>
+                        <label for="buy-qty-input" style="text-align:center;">Počet ks</label>
                         <div class="qty-stepper">
                             <button type="button" class="qty-step-btn" onclick="changeBuyQty(-1)" aria-label="Odobrať kus">−</button>
                             <input type="number" id="buy-qty-input" min="1" value="1" inputmode="numeric">
@@ -1808,7 +1829,7 @@
                 <button type="button" class="buy-lbl-code" onclick="openCameraOverlay('CODE', 'BUY')"><span class="buy-lbl-icons" id="buy-lbl-code-icons"></span><span>KÓD</span></button>
                 <div class="buy-code-row">
                     <input type="text" id="buy-code-input" name="non-password-barcode-field" placeholder="KÓD zadajte..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualBuyCodeLookup()" onchange="manualBuyCodeLookup()">
-                    <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()">🔍 Zdroje</button>
+                    <button type="button" class="buy-db-status" id="buy-db-status" onclick="openSourcesModal()"></button>
                 </div>
 
                 <button type="button" class="buy-lbl-name" onclick="openCameraOverlay('NAME', 'BUY')"><span class="buy-lbl-icons" id="buy-lbl-name-icons"></span><span>NÁZOV</span></button>
@@ -1891,7 +1912,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v114</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v115</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1985,7 +2006,7 @@
 
     <div class="modal" id="sources-modal" style="z-index: 120;">
         <div class="modal-content">
-            <h3>🔍 Zdroje názvu produktu</h3>
+            <h3 id="sources-modal-title" style="display:flex; align-items:center; gap:7px;">Zdroje názvu produktu</h3>
             <div class="name-suggestions" id="buy-suggestions-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeSourcesModal()">Zavrieť</button>
@@ -2120,12 +2141,20 @@
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
         const CAMERA_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
-        const CALENDAR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+        const CALENDAR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
         const PENCIL_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+        const SEARCH_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
         const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
         const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
         const CHECK_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        function setBuyDbStatusText(text) {
+            const btn = document.getElementById('buy-db-status');
+            if (btn) {
+                btn.innerHTML = `${SEARCH_SVG_ICON}<span>${escapeHtml(text)}</span>`;
+            }
+        }
 
         function initUiIcons() {
             const setHtml = (id, html) => {
@@ -2139,6 +2168,8 @@
             setHtml('buy-lbl-exp-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('edit-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('edit-lbl-exp-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('sources-modal-title', SEARCH_SVG_ICON + '<span>Zdroje názvu produktu</span>');
+            setBuyDbStatusText('Zdroje');
 
             document.querySelectorAll('input[type="date"]').forEach(inp => {
                 let wrap = inp.closest('.date-placeholder-wrap, .date-box');
@@ -2196,7 +2227,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v114 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v115 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2212,12 +2243,13 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v114:
-- Zjednotený štýl všetkých dátumových polí do jedného spoločného CSS (.date-box a .date-placeholder-wrap) bez duplikovania obalov v HTML.
-- Automatické JS obalenie všetkých <input type="date"> v initUiIcons() do .date-box a vloženie svetlosivej SVG ikony kalendára (.date-field-icon) do každého .date-box, .date-placeholder-wrap aj do renderBuyCameraOverlayUi() (vetva EXP).
-- Prekrytie natívneho indikátora kalendára na celú plochu poľa (opacity: 0) pre spoľahlivé otvorenie výberu dátumu aj na iOS/Android.
+NOVINKY VO VERZII v115:
+- Oprava "odkusnutých" rohov pri kliknutí na dátumové polia: odstránenie vnútorného outline/box-shadow na input[type="date"] a jemný focus-within na .date-box / .date-placeholder-wrap.
+- Zjemnenie farby a hrúbky ikony kalendára (.date-field-icon #71717a, stroke-width="1.75") a nevyplneného textu dátumu v .date-box.
+- Zarovnanie nadpisu "Počet ks" na stred v #buy-modal a úprava textu placeholderu v okne skenovania kódu na "Číslo pod EAN napíšte / odfoťte".
+- Systémová SVG ikona lupy (SEARCH_SVG_ICON) namiesto emoji pri tlačidle Zdroje (setBuyDbStatusText()) a v nadpise #sources-modal.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v115:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2232,7 +2264,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v114), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v115), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2441,7 +2473,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v114 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v115 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4416,7 +4448,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
 
                 inp.type = 'text';
                 inp.name = 'non-password-barcode-field';
-                inp.placeholder = 'Čísla pod EAN napíšte / odfoťte';
+                inp.placeholder = 'Číslo pod EAN napíšte / odfoťte';
                 inp.style.fontSize = '0.88rem';
                 inp.setAttribute('inputmode', 'numeric');
                 inp.setAttribute('autocomplete', 'off');
@@ -4577,7 +4609,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
             document.getElementById('buy-after-open-input').value = '';
             setDateInputValue('buy-opened-date-input', '');
             document.getElementById('buy-opened-check').checked = false;
-            document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
+            setBuyDbStatusText('Zdroje');
             document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nové poradie bude <strong>#${nextItemNumber}</strong>`;
             renderPurchaseSuggestions();
         }
@@ -4622,7 +4654,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
                 purchaseEan = null;
                 purchaseDbRows = [];
                 document.getElementById('buy-code-input').value = '';
-                document.getElementById('buy-db-status').innerText = '🔍 Zdroje';
+                setBuyDbStatusText('Zdroje');
                 document.getElementById('buy-current-status').innerHTML = `🆕 <strong>Nová položka (bez kódu)</strong> • 🏷️ Nové poradie bude <strong>#${nextItemNumber}</strong>`;
                 renderPurchaseSuggestions();
                 return;
@@ -4677,7 +4709,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
                 }
             }
 
-            document.getElementById('buy-db-status').innerText = '🔍 Zdroje ⏳';
+            setBuyDbStatusText('Zdroje ⏳');
             renderPurchaseSuggestions();
             fetchPurchaseDatabaseNames(scannedCode, sessionId);
         }
@@ -5059,7 +5091,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
 
             row.status = 'retrying';
             row.name = '';
-            document.getElementById('buy-db-status').innerText = '🔍 Zdroje ⏳';
+            setBuyDbStatusText('Zdroje ⏳');
             renderPurchaseSuggestions();
 
             let resolved = '';
@@ -5091,18 +5123,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
             const btn = document.getElementById('buy-db-status');
             if (!btn) return;
             if (!purchaseDbRows.length) {
-                btn.innerText = '🔍 Zdroje';
+                setBuyDbStatusText('Zdroje');
                 return;
             }
             const stillSearching = purchaseDbRows.some(r => r.status === 'searching' || r.status === 'retrying');
             if (stillSearching) {
-                btn.innerText = '🔍 Zdroje ⏳';
+                setBuyDbStatusText('Zdroje ⏳');
                 return;
             }
 
             const foundCount = purchaseDbRows.filter(r => r.status === 'found').length;
             const totalSources = purchaseDbRows.length;
-            btn.innerText = `🔍 Zdroje ${foundCount}/${totalSources}`;
+            setBuyDbStatusText(`Zdroje ${foundCount}/${totalSources}`);
         }
 
         function renderPurchaseSuggestions() {
