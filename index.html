@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v113</title>
+    <title>Chladnička Kiosk v114</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -64,14 +64,54 @@
         body.mode-in { border-color: var(--color-in); }
         body.flash-error { background-color: #450a0a; }
 
-        input[type="date"] {
-            color-scheme: dark;
+        .date-box,
+        .date-placeholder-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            background-color: #121214;
+            border: 1px solid #444;
+            border-radius: 8px;
+            height: 42px;
+            min-height: 42px;
+            overflow: hidden;
         }
 
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.88) brightness(1.25);
-            opacity: 0.9;
+        .date-box input[type="date"],
+        .date-placeholder-wrap input[type="date"] {
+            color-scheme: dark;
+            width: 100%;
+            height: 100%;
+            border: none !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+            padding: 8px 32px 8px 8px !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .date-box input[type="date"]::-webkit-calendar-picker-indicator,
+        .date-placeholder-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
             cursor: pointer;
+        }
+
+        .date-field-icon {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #d4d4d8;
+            display: inline-flex;
+            pointer-events: none;
+            z-index: 2;
         }
 
         .modes-bar {
@@ -1033,10 +1073,13 @@
             min-width: 0;
         }
 
-        .buy-open-inputs input[type="date"] {
+        .buy-open-inputs .date-box {
             flex: 1;
             min-width: 0;
-            padding: 8px 6px;
+        }
+
+        .buy-open-inputs input[type="date"] {
+            padding: 8px 30px 8px 6px !important;
             font-size: 0.86rem;
             color: #a0a0ab;
         }
@@ -1058,11 +1101,8 @@
             flex-shrink: 0;
         }
 
-        .form-block input[type="date"],
         .form-block input[type="number"],
-        .form-block input[type="text"],
-        #buy-exp-input,
-        #edit-exp-input {
+        .form-block input[type="text"] {
             -webkit-appearance: none;
             appearance: none;
             height: 42px;
@@ -1075,28 +1115,15 @@
             align-items: center;
         }
 
-        .form-block,
-        .date-placeholder-wrap {
+        .form-block {
             width: 100%;
             max-width: 100%;
             min-width: 0;
             overflow: hidden;
         }
 
-        .date-placeholder-wrap {
-            position: relative;
-            -webkit-appearance: none;
-            appearance: none;
-            background-color: #121214;
-            border: 1px solid #444;
-            border-radius: 8px;
-        }
-
         .date-placeholder-wrap input[type="date"] {
             color: transparent;
-            border: none !important;
-            background: transparent !important;
-            border-radius: 0 !important;
         }
 
         .date-placeholder-wrap input[type="date"].has-value { color: #ffffff; }
@@ -1114,11 +1141,15 @@
         .date-placeholder-text {
             position: absolute;
             left: 10px;
+            right: 32px;
             top: 50%;
             transform: translateY(-50%);
             color: #a0a0ab;
             font-size: 0.88rem;
             pointer-events: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .date-placeholder-wrap input[type="date"].has-value + .date-placeholder-text { display: none; }
@@ -1621,7 +1652,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v113</span>
+                        <span class="ver-badge">v114</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1860,7 +1891,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v113</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v114</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2108,6 +2139,22 @@
             setHtml('buy-lbl-exp-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('edit-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('edit-lbl-exp-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+
+            document.querySelectorAll('input[type="date"]').forEach(inp => {
+                let wrap = inp.closest('.date-placeholder-wrap, .date-box');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.className = 'date-box';
+                    inp.parentNode.insertBefore(wrap, inp);
+                    wrap.appendChild(inp);
+                }
+                if (!wrap.querySelector('.date-field-icon')) {
+                    const iconSpan = document.createElement('span');
+                    iconSpan.className = 'date-field-icon';
+                    iconSpan.innerHTML = CALENDAR_SVG_ICON;
+                    wrap.appendChild(iconSpan);
+                }
+            });
         }
 
         function initDynamicPwaManifest() {
@@ -2149,7 +2196,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v113 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+CHLADNIČKA KIOSK v114 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2161,18 +2208,16 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
 2. Kamera a skenovanie na iOS / iPad: Zachovať jeden zdieľaný kamerový blok (#shared-camera-block) dynamicky presúvaný medzi #scanner-camera-slot a #camera-overlay-slot cez attachCameraBlockTo(), WASM polyfill barcode-detector pre iPad/Safari, duálny dekodér (turbo interval + Html5Qrcode) a zrkadlenie prednej kamery.
 3. Potlačenie správcu hesiel v prehliadačoch: Pri vstupoch pre kódy a PINy zachovať neštandardné atribúty (name="non-password-barcode-field", autocomplete="off", data-lpignore="true", data-form-type="other", class="pin-masked-input"), aby prehliadač neponúkal ukladanie hesiel.
-4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
+4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v113:
-- Jednotný dizajn dátumového poľa "SPOTREBU vyplňte..." (.date-placeholder-wrap) s pozadím #121214, rámčekom 1px solid #444 a zaoblením 8px bez iOS Safari odchýlok.
-- Viditeľná svetlosivá ikona kalendára na všetkých input[type="date"] poliach vďaka color-scheme: dark a ::-webkit-calendar-picker-indicator.
-- Jemná deliaca čiara .or-divider ("alebo") v #scanner-modal a v #camera-overlay-modal (režimy CODE, NAME, EXP) + upravené placeholdery a čisto biela SVG ikona kamery v hlavičkách NAME a EXP.
-- Vyvážený riadok "Stav a dátum otvorenia" + "Dni po otvorení" (.buy-open-row: minmax(0, 1.22fr) minmax(0, 0.78fr)) s jemným sivým placeholderom dd.mm.rrrr pri nevyplnenom dátume otvorenia.
-- Stepper tlačidlá − a + (.qty-stepper) pri poli "Počet ks" (#buy-qty-input) v #buy-modal s funkciou changeBuyQty(delta) a zachovaným ručným zadávaním čísla.
+NOVINKY VO VERZII v114:
+- Zjednotený štýl všetkých dátumových polí do jedného spoločného CSS (.date-box a .date-placeholder-wrap) bez duplikovania obalov v HTML.
+- Automatické JS obalenie všetkých <input type="date"> v initUiIcons() do .date-box a vloženie svetlosivej SVG ikony kalendára (.date-field-icon) do každého .date-box, .date-placeholder-wrap aj do renderBuyCameraOverlayUi() (vetva EXP).
+- Prekrytie natívneho indikátora kalendára na celú plochu poľa (opacity: 0) pre spoľahlivé otvorenie výberu dátumu aj na iOS/Android.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v114:
 1. Kiosk režimy (horná lišta .modes-bar):
    - − SPOTREBA (Odobrať): červený kruh s bielym mínusom (.mode-circle.out), otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte... a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP (Vložiť): zelený kruh s bielym plusom (.mode-circle.in), otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2182,12 +2227,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
 3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
    - Čierna inline SVG ikonka košíka v hornom zelenom štítku, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Stepper − / + pri "Počet ks" v #buy-modal, natívne <input type="date"> polia SPOTREBA v .date-placeholder-wrap s jednotným rámčekom, viditeľnou ikonou kalendára a prekryvným predpisom "SPOTREBU vyplňte...".
+   - Stepper − / + pri "Počet ks" v #buy-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v113), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v114), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia 🔔 a viac priestorov:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), 🔔 Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
@@ -2396,7 +2441,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v113 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v114 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4434,9 +4479,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
                 const placeholderSpan = document.createElement('span');
                 placeholderSpan.className = 'date-placeholder-text';
                 placeholderSpan.innerText = 'Dátum SPOTREBY zadajte...';
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'date-field-icon';
+                iconSpan.innerHTML = CALENDAR_SVG_ICON;
 
                 wrap.appendChild(inp);
                 wrap.appendChild(placeholderSpan);
+                wrap.appendChild(iconSpan);
                 manualRowEl.appendChild(wrap);
                 syncDatePlaceholder(inp);
 
@@ -5438,7 +5487,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v113:
             if (sortBy === 'batch-desc') {
                 const diff = (Number(itemB.itemNumber) || 0) - (Number(itemA.itemNumber) || 0);
                 if (diff !== 0) return diff;
-                return (Number(itemB.updatedAt) || 0) - (Number(itemB.updatedAt) || 0);
+                return (Number(itemB.updatedAt) || 0) - (Number(itemA.updatedAt) || 0);
             }
             if (sortBy === 'batch-asc') {
                 const diff = (Number(itemA.itemNumber) || 0) - (Number(itemB.itemNumber) || 0);
