@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v121</title>
+    <title>Zásobáreň v122</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -798,6 +798,13 @@
             flex-direction: column;
             gap: 10px;
             margin: auto;
+        }
+
+        .modal-content h3 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            line-height: 1.3;
+            word-break: break-word;
         }
 
         #scanner-modal .modal-content,
@@ -1723,7 +1730,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v121</span>
+                        <span class="ver-badge">v122</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1937,23 +1944,23 @@
 
     <div class="modal" id="batch-select-modal" style="z-index: 115;">
         <div class="modal-content" style="border: 3px solid var(--color-out);">
-            <h3 id="batch-select-title">🔴 Potvrďte výber</h3>
-            <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Zvoľte akciu pre vybranú položku:</p>
+            <h3 id="batch-select-title">🔴 Výsledky pre</h3>
+            <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Vyberte položku a zvoľte akciu dole:</p>
             <div class="batch-list" id="batch-select-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">Zrušiť</button>
                 <button type="button" style="background:var(--color-open); color:#000000;" onclick="openSelectedBatchEditor()">Otvoriť</button>
-                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()">Spotrebovať</button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()">Zlikvidovať</button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="batch-open-modal" style="z-index: 118;">
         <div class="modal-content" style="border: 3px solid var(--color-open);">
-            <h3 id="batch-open-item-title" style="color:#fde047;">🟡 Nastaviť otvorenie</h3>
+            <h3 id="batch-open-item-title" style="color:#fde047;">🟡 Zmena pre:</h3>
             <div class="form-block">
-                <div class="buy-field">
-                    <label for="batch-consume-qty-input">Spotrebovať (ks)</label>
+                <div class="buy-field" style="padding-bottom: 10px; border-bottom: 1px solid #2e2e36;">
+                    <label for="batch-consume-qty-input">Zlikvidovať (ks)</label>
                     <div class="qty-stepper">
                         <button type="button" class="qty-step-btn" onclick="changeBatchConsumeQty(-1)" aria-label="Ubrať kus">−</button>
                         <input type="number" id="batch-consume-qty-input" min="0" value="0" inputmode="numeric">
@@ -2015,7 +2022,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v121</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v122</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2170,11 +2177,36 @@
             </div>
 
             <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Pridať do košíka na nákup</button>
+            <button type="button" id="btn-edit-move-room" style="background:#134e4a; color:#ccfbf1; border:1px solid #14b8a6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="openMoveBatchModal()">📦 Presunúť do inej zásobárne</button>
 
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
                 <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
                 <button type="button" style="background:var(--color-in); color:#000;" onclick="saveEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Uložiť</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="move-batch-modal" style="z-index: 122;">
+        <div class="modal-content" style="border: 3px solid #14b8a6;">
+            <h3 id="move-batch-title" style="color:#5eead4;">📦 Presunúť položku</h3>
+            <div class="form-block">
+                <div class="buy-field">
+                    <label for="move-target-room-select">Cieľová zásobáreň</label>
+                    <select id="move-target-room-select" class="sort-select"></select>
+                </div>
+                <div class="buy-field">
+                    <label for="move-batch-qty-input">Počet kusov na presun</label>
+                    <div class="qty-stepper">
+                        <button type="button" class="qty-step-btn" onclick="changeMoveBatchQty(-1)" aria-label="Ubrať kus">−</button>
+                        <input type="number" id="move-batch-qty-input" min="1" value="1" inputmode="numeric">
+                        <button type="button" class="qty-step-btn" onclick="changeMoveBatchQty(1)" aria-label="Pridať kus">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeMoveBatchModal()">Späť</button>
+                <button type="button" style="background:#14b8a6; color:#000000; min-height:50px;" onclick="confirmMoveBatch()">✅ Presunúť</button>
             </div>
         </div>
     </div>
@@ -2343,7 +2375,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v121 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v122 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2359,14 +2391,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v121:
-- Žltý panel otvorenia balenia bol presunutý z vnútra #batch-select-modal do samostatného vycentrovaného modálneho okna #batch-open-modal (z-index: 118), pričom zoznam #batch-select-list má max-height: 48dvh.
-- Nadpis okna #batch-select-modal upravený na "🔴 Potvrďte výber".
-- Pridaná pomocná funkcia scrollModalToTop(modalId), ktorá pri otvorení každého modálneho okna vždy odroluje stránku aj obsah modálu na samý vrch (TOP).
+NOVINKY VO VERZII v122:
+- Menšie a vyvážené nadpisy v dialógových oknách (.modal-content h3 { font-size: 1.02rem; font-weight: 800; line-height: 1.3; word-break: break-word; }).
+- Upravené texty v #batch-select-modal ("🔴 Výsledky pre: ...", "Vyberte položku a zvoľte akciu dole:", tlačidlo "Zlikvidovať") a v #batch-open-modal ("🟡 Zmena pre: ... • X ks", "Zlikvidovať (ks)" s oddeľovacou čiarou).
+- Pridaný presun položiek medzi zásobárňami cez tlačidlo #btn-edit-move-room v #edit-modal a nové okno #move-batch-modal (z-index: 122) vrátane synchronizácie cieľovej zásobárne do Firebase Cloudu.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
 1. Hlavné režimy (horná lišta .modes-bar):
-   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Spotrebovať ks) / Spotrebovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
+   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s tmavotyrkysovým krúžkom a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -2377,9 +2409,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
    - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
-   - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
+   - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v121), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v122), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia a viac zásobární:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
@@ -2665,7 +2697,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v121 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v122 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3400,6 +3432,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
                 'batch-select-modal',
                 'batch-open-modal',
                 'edit-modal',
+                'move-batch-modal',
                 'cloud-modal',
                 'cloud-qr-modal',
                 'cloud-pin-unlock-modal',
@@ -3417,7 +3450,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'batch-open-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'batch-open-modal', 'move-batch-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -4225,11 +4258,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
             const openModal = document.getElementById('batch-open-modal');
             if (openModal) openModal.style.display = 'none';
 
-            titleEl.innerText = `🔴 Potvrďte výber: ${titleName}`;
+            titleEl.innerText = `🔴 Výsledky pre: ${titleName}`;
             if (descEl) {
-                descEl.innerText = sortedKeys.length > 1
-                    ? 'Vyberte balenie a zvoľte akciu dole:'
-                    : 'Zvoľte akciu pre vybranú položku:';
+                descEl.innerText = 'Vyberte položku a zvoľte akciu dole:';
             }
             listEl.innerHTML = '';
 
@@ -4269,7 +4300,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
 
             document.getElementById('batch-select-modal').style.display = 'flex';
             scrollModalToTop('batch-select-modal');
-            updateStatus('🔴 Potvrďte výber', 'Vyberte balenie a zvoľte akciu dole');
+            updateStatus('🔴 Výsledky pre výber', 'Vyberte položku a zvoľte akciu dole');
         }
 
         function selectBatchRow(key) {
@@ -4299,7 +4330,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
 
             if (titleEl) {
                 const numText = item.itemNumber ? ` (#${item.itemNumber})` : '';
-                titleEl.innerText = `🟡 Nastaviť otvorenie: ${item.name || 'Produkt'}${numText}`;
+                const qtyText = ` • ${Number(item.qty) || 0} ks`;
+                titleEl.innerText = `🟡 Zmena pre: ${item.name || 'Produkt'}${numText}${qtyText}`;
             }
 
             if (consumeInp) {
@@ -7027,6 +7059,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
                 statusEl.innerHTML = `🏷️ Poradie: <strong>${escapeHtml(numTag)}</strong> • KÓD: <strong>${escapeHtml(eanText)}</strong><br>📊 Kúpené: <strong>${initQty} ks</strong> • Spotrebované: <strong>${consumedQty} ks</strong>`;
             }
 
+            const moveBtn = document.getElementById('btn-edit-move-room');
+            if (moveBtn) {
+                const currentRoom = getCurrentRoomId();
+                const hasOtherRooms = getRoomsList().some(r => r.id !== currentRoom);
+                moveBtn.style.display = (curQty > 0 && hasOtherRooms) ? 'block' : 'none';
+            }
+
             document.getElementById('edit-added-date-input').value = getAddedDateIso(item);
             document.getElementById('edit-qty-input').value = curQty;
             document.getElementById('edit-name-input').value = item.name || '';
@@ -7060,6 +7099,174 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
             const itemEan = getItemEan(editingKey, item);
             addItemToShoppingList(itemEan, nameVal, 1, true);
             playBeep('IN');
+        }
+
+        function openMoveBatchModal() {
+            if (!editingKey || !inventory[editingKey]) return;
+            const item = inventory[editingKey];
+            const curQty = Math.max(0, Number(item.qty) || 0);
+            if (curQty <= 0) return;
+
+            const currentRoom = getCurrentRoomId();
+            const otherRooms = getRoomsList().filter(r => r.id !== currentRoom);
+            if (!otherRooms.length) {
+                showToast('⚠️ Neexistuje žiadna ďalšia zásobáreň');
+                return;
+            }
+
+            const selectEl = document.getElementById('move-target-room-select');
+            const qtyInp = document.getElementById('move-batch-qty-input');
+            const titleEl = document.getElementById('move-batch-title');
+
+            if (titleEl) {
+                titleEl.innerText = `📦 Presunúť: ${item.name || 'Produkt'}`;
+            }
+
+            if (selectEl) {
+                selectEl.innerHTML = '';
+                otherRooms.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.label || r.id;
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            if (qtyInp) {
+                qtyInp.min = '1';
+                qtyInp.max = String(curQty);
+                qtyInp.value = String(curQty);
+            }
+
+            document.getElementById('move-batch-modal').style.display = 'flex';
+            scrollModalToTop('move-batch-modal');
+        }
+
+        function changeMoveBatchQty(delta) {
+            if (!editingKey || !inventory[editingKey]) return;
+            const curQty = Math.max(1, Number(inventory[editingKey].qty) || 1);
+            const inp = document.getElementById('move-batch-qty-input');
+            if (!inp) return;
+            const current = parseInt(inp.value, 10) || 1;
+            inp.value = String(Math.min(curQty, Math.max(1, current + delta)));
+        }
+
+        function closeMoveBatchModal() {
+            blurActiveElement();
+            document.getElementById('move-batch-modal').style.display = 'none';
+        }
+
+        async function confirmMoveBatch() {
+            if (!editingKey || !inventory[editingKey]) return;
+            const item = inventory[editingKey];
+            const curQty = Math.max(0, Number(item.qty) || 0);
+            if (curQty <= 0) return;
+
+            const selectEl = document.getElementById('move-target-room-select');
+            const qtyInp = document.getElementById('move-batch-qty-input');
+            const targetRoomId = selectEl ? selectEl.value : '';
+            if (!targetRoomId || targetRoomId === getCurrentRoomId()) return;
+
+            const moveQty = Math.min(curQty, Math.max(1, parseInt(qtyInp ? qtyInp.value : '1', 10) || 1));
+            const targetRoomObj = getRoomsList().find(r => r.id === targetRoomId);
+            const targetRoomLabel = (targetRoomObj && targetRoomObj.label) ? targetRoomObj.label : targetRoomId;
+
+            const itemEan = getItemEan(editingKey, item);
+            const itemName = item.name || `Produkt (${itemEan})`;
+
+            if (moveQty >= curQty) {
+                delete inventory[editingKey];
+            } else {
+                item.qty = curQty - moveQty;
+                item.initialQty = Math.max(item.qty, getItemInitialQty(item) - moveQty);
+                item.updatedAt = Date.now();
+                item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            const targetKeys = getStorageKeys(targetRoomId);
+            let targetRawInv = {};
+            let targetCatalog = {};
+            let targetShopping = [];
+            try {
+                targetRawInv = JSON.parse(localStorage.getItem(targetKeys.inventory)) || {};
+            } catch (e) {
+                targetRawInv = {};
+            }
+            try {
+                targetCatalog = JSON.parse(localStorage.getItem(targetKeys.catalog)) || {};
+            } catch (e) {
+                targetCatalog = {};
+            }
+            try {
+                targetShopping = normalizeShoppingList(JSON.parse(localStorage.getItem(targetKeys.shopping)));
+            } catch (e) {
+                targetShopping = [];
+            }
+
+            const storedTargetNext = Number(localStorage.getItem(targetKeys.nextNumber)) || 1;
+            const migratedTarget = migrateInventoryData(targetRawInv, storedTargetNext);
+            const targetInv = migratedTarget.inventory;
+            const targetNum = migratedTarget.nextItemNumber;
+            const nextTargetNum = targetNum + 1;
+
+            const safeEan = String(itemEan || 'NOEAN').replace(/[^a-zA-Z0-9_-]/g, '_');
+            let newBatchKey = `batch_${targetNum}_${safeEan}_${Date.now()}`;
+            let suffix = 1;
+            while (targetInv[newBatchKey]) {
+                newBatchKey = `batch_${targetNum}_${safeEan}_${Date.now()}_${suffix++}`;
+            }
+
+            const nowMs = Date.now();
+            const movedRecord = {
+                ean: itemEan,
+                itemNumber: targetNum,
+                name: itemName,
+                qty: moveQty,
+                initialQty: moveQty,
+                opened: !!item.opened,
+                expiry: item.expiry || '',
+                afterOpenDays: getStoredAfterOpenDays(item) !== '' ? getStoredAfterOpenDays(item) : null,
+                addedDate: getAddedDateIso(item) || formatLocalDate(new Date()),
+                updatedAt: nowMs,
+                updatedTime: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })
+            };
+            if (item.opened && item.openedDate) {
+                movedRecord.openedDate = item.openedDate;
+            }
+            targetInv[newBatchKey] = movedRecord;
+
+            if (itemEan && !itemEan.startsWith('BEZ-EAN-') && !isPlaceholderName(itemName, itemEan)) {
+                targetCatalog[itemEan] = itemName;
+            }
+
+            localStorage.setItem(targetKeys.inventory, JSON.stringify(targetInv));
+            localStorage.setItem(targetKeys.catalog, JSON.stringify(targetCatalog));
+            localStorage.setItem(targetKeys.nextNumber, String(nextTargetNum));
+            localStorage.setItem(targetKeys.lastUpdate, String(nowMs));
+
+            if (cloudConfig.url) {
+                const targetCloudBase = `${cloudConfig.url}/fridges/${targetRoomId}.json`;
+                const targetCloudUrl = cloudConfig.secret
+                    ? `${targetCloudBase}?auth=${encodeURIComponent(cloudConfig.secret)}`
+                    : targetCloudBase;
+                fetch(targetCloudUrl, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        inventory: targetInv,
+                        productCatalog: targetCatalog,
+                        shoppingList: targetShopping,
+                        nextItemNumber: nextTargetNum,
+                        geminiKey: cloudConfig.geminiKey || '',
+                        updatedAt: nowMs
+                    })
+                }).catch(() => {});
+            }
+
+            saveAndRender();
+            closeMoveBatchModal();
+            await closeEditModal();
+            playBeep('IN');
+            showToast(`✅ Presunuté ${moveQty} ks do: ${targetRoomLabel}`);
         }
 
         function saveEditModal() {
