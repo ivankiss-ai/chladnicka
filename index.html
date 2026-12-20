@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v120</title>
+    <title>Zásobáreň v121</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1665,7 +1665,7 @@
         .name-suggestion-btn.retrying .name-suggestion-val { color: #fde68a; font-weight: 500; }
         .name-suggestion-btn.not-found .name-suggestion-val { color: #f87171; font-weight: 500; }
 
-        .batch-list { display: flex; flex-direction: column; gap: 8px; max-height: 55dvh; overflow-y: auto; }
+        .batch-list { display: flex; flex-direction: column; gap: 8px; max-height: 48dvh; overflow-y: auto; }
 
         .batch-btn {
             width: 100%;
@@ -1723,7 +1723,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v120</span>
+                        <span class="ver-badge">v121</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1937,11 +1937,21 @@
 
     <div class="modal" id="batch-select-modal" style="z-index: 115;">
         <div class="modal-content" style="border: 3px solid var(--color-out);">
-            <h3 id="batch-select-title">🔴 Potvrdiť výber</h3>
+            <h3 id="batch-select-title">🔴 Potvrďte výber</h3>
             <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Zvoľte akciu pre vybranú položku:</p>
             <div class="batch-list" id="batch-select-list"></div>
-            <div id="batch-open-panel" class="form-block" style="display:none; border-color: var(--color-open);">
-                <div id="batch-open-item-title" style="font-size:0.86rem; font-weight:800; color:#fde047;"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">Zrušiť</button>
+                <button type="button" style="background:var(--color-open); color:#000000;" onclick="openSelectedBatchEditor()">Otvoriť</button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()">Spotrebovať</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="batch-open-modal" style="z-index: 118;">
+        <div class="modal-content" style="border: 3px solid var(--color-open);">
+            <h3 id="batch-open-item-title" style="color:#fde047;">🟡 Nastaviť otvorenie</h3>
+            <div class="form-block">
                 <div class="buy-field">
                     <label for="batch-consume-qty-input">Spotrebovať (ks)</label>
                     <div class="qty-stepper">
@@ -1972,15 +1982,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-actions">
-                    <button type="button" style="background:#3f3f46; color:white; min-height:46px;" onclick="closeBatchOpenPanel()">Zrušiť</button>
-                    <button type="button" style="background:var(--color-open); color:#000000; min-height:46px;" onclick="saveBatchOpenState()">✅ Zapísať</button>
-                </div>
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">Zrušiť</button>
-                <button type="button" style="background:var(--color-open); color:#000000;" onclick="openSelectedBatchEditor()">Otvoriť</button>
-                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()">Spotrebovať</button>
+                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeBatchOpenPanel()">Späť</button>
+                <button type="button" style="background:var(--color-open); color:#000000; min-height:50px;" onclick="saveBatchOpenState()">✅ Zapísať</button>
             </div>
         </div>
     </div>
@@ -2010,7 +2015,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v120</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v121</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2338,7 +2343,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v120 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v121 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2354,14 +2359,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v120:
-- Prepracované okno − SPOTREBA -> Potvrdiť výber (#batch-select-modal): ťuknutím na riadok (.batch-btn) sa balenie iba označí (.batch-btn.selected, predvyberie sa prvé v zozname), vpravo ostáva odznak počtu kusov (.batch-btn-qty).
-- Spodná lišta v #batch-select-modal má 3 tlačidlá: Zrušiť, Otvoriť (openSelectedBatchEditor) a Spotrebovať (consumeSelectedBatch na okamžité vynulovanie celej vybranej položky).
-- Panel #batch-open-panel obsahuje aj stepper Spotrebovať (ks) (#batch-consume-qty-input, predvolene 0) na súčasné odpočítanie kusov pri otvorení balenia.
+NOVINKY VO VERZII v121:
+- Žltý panel otvorenia balenia bol presunutý z vnútra #batch-select-modal do samostatného vycentrovaného modálneho okna #batch-open-modal (z-index: 118), pričom zoznam #batch-select-list má max-height: 48dvh.
+- Nadpis okna #batch-select-modal upravený na "🔴 Potvrďte výber".
+- Pridaná pomocná funkcia scrollModalToTop(modalId), ktorá pri otvorení každého modálneho okna vždy odroluje stránku aj obsah modálu na samý vrch (TOP).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v121:
 1. Hlavné režimy (horná lišta .modes-bar):
-   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (#batch-open-panel so stepperom Spotrebovať ks) / Spotrebovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
+   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Spotrebovať ks) / Spotrebovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s tmavotyrkysovým krúžkom a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -2374,7 +2379,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v120), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v121), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia a viac zásobární:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
@@ -2435,6 +2440,18 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
         let lastGeneratedCloudEncString = '';
 
         let sharedAudioCtx = null;
+
+        function scrollModalToTop(modalId) {
+            window.scrollTo(0, 0);
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) return;
+            modalEl.scrollTop = 0;
+            const contentEl = modalEl.querySelector('.modal-content');
+            if (contentEl) contentEl.scrollTop = 0;
+            modalEl.querySelectorAll('.batch-list, .alerts-sections-wrap, .shopping-list-wrap, .inv-list').forEach(el => {
+                el.scrollTop = 0;
+            });
+        }
 
         function syncDatePlaceholder(el) {
             if (!el) return;
@@ -2648,7 +2665,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v120 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v121 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3100,6 +3117,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
                 body.appendChild(row);
             });
             document.getElementById('rooms-list-modal').style.display = 'flex';
+            scrollModalToTop('rooms-list-modal');
         }
 
         function closeRoomsListModal() {
@@ -3380,6 +3398,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
                 'shopping-modal',
                 'sources-modal',
                 'batch-select-modal',
+                'batch-open-modal',
                 'edit-modal',
                 'cloud-modal',
                 'cloud-qr-modal',
@@ -3398,7 +3417,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'batch-open-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -3488,6 +3507,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             unlockAudio();
             renderShoppingModal();
             document.getElementById('shopping-modal').style.display = 'flex';
+            scrollModalToTop('shopping-modal');
         }
 
         function closeShoppingModal() {
@@ -3711,6 +3731,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             unlockAudio();
             renderAlertsModal();
             document.getElementById('alerts-modal').style.display = 'flex';
+            scrollModalToTop('alerts-modal');
         }
 
         function closeAlertsModal() {
@@ -3868,6 +3889,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             await attachCameraBlockTo('scanner-camera-slot');
             updateLaserLineVisibility();
             document.getElementById('scanner-modal').style.display = 'flex';
+            scrollModalToTop('scanner-modal');
             if (!isCameraRunning) {
                 if (cameras.length > 0) {
                     startSelectedCamera();
@@ -3887,6 +3909,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             const feedbackEl = document.getElementById('mgmt-feedback');
             if (feedbackEl) feedbackEl.style.display = 'none';
             document.getElementById('management-modal').style.display = 'flex';
+            scrollModalToTop('management-modal');
         }
 
         function closeManagementModal() {
@@ -3916,6 +3939,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             unlockAudio();
             updateSoundModalButtons();
             document.getElementById('sound-modal').style.display = 'flex';
+            scrollModalToTop('sound-modal');
         }
 
         function closeSoundModal() {
@@ -4195,13 +4219,13 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             const titleEl = document.getElementById('batch-select-title');
             const descEl = document.getElementById('batch-select-desc');
             const listEl = document.getElementById('batch-select-list');
-            const openPanel = document.getElementById('batch-open-panel');
 
             activeBatchOpenKey = null;
             selectedBatchKey = sortedKeys[0] || null;
-            if (openPanel) openPanel.style.display = 'none';
+            const openModal = document.getElementById('batch-open-modal');
+            if (openModal) openModal.style.display = 'none';
 
-            titleEl.innerText = `🔴 Potvrdiť výber: ${titleName}`;
+            titleEl.innerText = `🔴 Potvrďte výber: ${titleName}`;
             if (descEl) {
                 descEl.innerText = sortedKeys.length > 1
                     ? 'Vyberte balenie a zvoľte akciu dole:'
@@ -4244,7 +4268,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             });
 
             document.getElementById('batch-select-modal').style.display = 'flex';
-            updateStatus('🔴 Potvrdiť výber', 'Vyberte balenie a zvoľte akciu dole');
+            scrollModalToTop('batch-select-modal');
+            updateStatus('🔴 Potvrďte výber', 'Vyberte balenie a zvoľte akciu dole');
         }
 
         function selectBatchRow(key) {
@@ -4265,7 +4290,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             if (!item) return;
             activeBatchOpenKey = batchKey;
 
-            const panel = document.getElementById('batch-open-panel');
+            const openModal = document.getElementById('batch-open-modal');
             const titleEl = document.getElementById('batch-open-item-title');
             const consumeInp = document.getElementById('batch-consume-qty-input');
             const checkInp = document.getElementById('batch-opened-check');
@@ -4292,13 +4317,16 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             }
 
             onBatchAfterOpenDaysInput();
-            if (panel) panel.style.display = 'flex';
+            if (openModal) {
+                openModal.style.display = 'flex';
+                scrollModalToTop('batch-open-modal');
+            }
         }
 
         function closeBatchOpenPanel() {
             activeBatchOpenKey = null;
-            const panel = document.getElementById('batch-open-panel');
-            if (panel) panel.style.display = 'none';
+            const openModal = document.getElementById('batch-open-modal');
+            if (openModal) openModal.style.display = 'none';
         }
 
         function changeBatchConsumeQty(delta) {
@@ -4567,6 +4595,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
                 document.getElementById('cloud-pin-unlock-input').value = '';
                 document.getElementById('cloud-pin-unlock-error').style.display = 'none';
                 document.getElementById('cloud-pin-unlock-modal').style.display = 'flex';
+                scrollModalToTop('cloud-pin-unlock-modal');
                 setTimeout(() => document.getElementById('cloud-pin-unlock-input').focus(), 50);
                 return;
             }
@@ -4954,6 +4983,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             renderBuyCameraOverlayUi();
             await attachCameraBlockTo('camera-overlay-slot');
             document.getElementById('camera-overlay-modal').style.display = 'flex';
+            scrollModalToTop('camera-overlay-modal');
             updateLaserLineVisibility();
 
             if (!isCameraRunning) {
@@ -5030,6 +5060,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             setMode('IN');
             resetPurchaseForm();
             document.getElementById('buy-modal').style.display = 'flex';
+            scrollModalToTop('buy-modal');
             if (autoOpenCamera) {
                 await openCameraOverlay('CODE', 'BUY');
             }
@@ -5127,6 +5158,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
         function openSourcesModal() {
             renderPurchaseSuggestions();
             document.getElementById('sources-modal').style.display = 'flex';
+            scrollModalToTop('sources-modal');
         }
 
         function closeSourcesModal() {
@@ -7008,6 +7040,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             document.getElementById('edit-after-open-input').value = storedDays !== '' ? storedDays : '';
 
             document.getElementById('edit-modal').style.display = 'flex';
+            scrollModalToTop('edit-modal');
         }
 
         async function closeEditModal() {
@@ -7307,6 +7340,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             }
 
             document.getElementById('cloud-qr-modal').style.display = 'flex';
+            scrollModalToTop('cloud-qr-modal');
             if (hasUrl) {
                 setTimeout(() => pinInput.focus(), 50);
             }
@@ -7375,6 +7409,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v120:
             document.getElementById('cloud-secret-input').value = cloudConfig.secret || '';
             document.getElementById('cloud-gemini-key-input').value = cloudConfig.geminiKey || '';
             document.getElementById('cloud-modal').style.display = 'flex';
+            scrollModalToTop('cloud-modal');
         }
 
         async function closeCloudModal() {
