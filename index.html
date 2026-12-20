@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chladnička Kiosk v117</title>
+    <title>Zásobáreň v118</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1511,7 +1511,7 @@
             transform: translateY(-50%);
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             pointer-events: none;
         }
 
@@ -1714,7 +1714,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v117</span>
+                        <span class="ver-badge">v118</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1828,17 +1828,17 @@
                 <div class="or-divider">alebo</div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="KÓD zadajte alebo odfoťte číslo" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
+                    <input type="text" id="manual-ean" name="non-password-barcode-field" placeholder="Číslo KÓDU zadajte alebo odfoťte..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualScan()">
                     <button type="button" id="btn-scan-ean-cam" style="background:#4c1d95; color:#ffffff;" onclick="captureDigitsToInput('manual-ean')" title="Odfotiť číslo čiarového kódu"></button>
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-no-ean" placeholder="NÁZOV zadajte alebo odfoťte text" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
+                    <input type="text" id="manual-no-ean" placeholder="NÁZOV zadajte alebo odfoťte..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualNoEan()">
                     <button type="button" id="btn-scan-name-cam" style="background:#2563eb; color:#ffffff;" onclick="captureNameToInput('manual-no-ean')" title="Odfotiť názov produktu z obalu"></button>
                 </div>
 
                 <div class="manual-input">
-                    <input type="text" id="manual-num" placeholder="Poradie # zadajte" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualByNumber()">
+                    <input type="text" id="manual-num" placeholder="Zadajte poradie # ..." inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') manualByNumber()">
                     <span style="width:50px; min-width:50px; flex-shrink:0;" aria-hidden="true"></span>
                 </div>
             </div>
@@ -1899,7 +1899,11 @@
                     </div>
                     <div class="buy-field">
                         <label for="buy-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
-                        <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="changeBuyAfterOpenDays(-1)" aria-label="Ubrať deň">−</button>
+                            <input type="number" id="buy-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('buy')">
+                            <button type="button" class="qty-step-btn" onclick="changeBuyAfterOpenDays(1)" aria-label="Pridať deň">+</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1950,7 +1954,7 @@
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openRoomsListModal();">
-                            <span class="mgmt-btn-title">🏠 Priestory</span>
+                            <span class="mgmt-btn-title">🏠 Zásobárne</span>
                             <span class="mgmt-btn-sub">Zobraziť / skryť</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openSoundModal();">
@@ -1958,7 +1962,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v117</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v118</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -1980,7 +1984,7 @@
                             <span class="mgmt-btn-sub">Zoznam do obchodu</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAllRoomsReport();">
-                            <span class="mgmt-btn-title">🏠 Všetky priestory</span>
+                            <span class="mgmt-btn-title">🏠 Všetky zásobárne</span>
                             <span class="mgmt-btn-sub">Súhrn domácnosti</span>
                         </button>
                     </div>
@@ -2117,11 +2121,10 @@
     <div class="modal" id="cloud-modal">
         <div class="modal-content">
             <h3>☁️ Cloud synchronizácia (Firebase)</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Prepojte tablet pri chladničke s mobilom v obchode cez bezplatnú Firebase Realtime Database.</p>
             <button type="button" class="cloud-qr-scan-btn" onclick="openCameraOverlay('CLOUD_QR', 'CLOUD')">📷 Načítať nastavenia z QR kódu</button>
             <label>URL databázy Firebase</label>
             <input type="text" id="cloud-url-input" class="pin-masked-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off" data-lpignore="true" data-form-type="other">
-            <label>Názov priestoru (automaticky malé písmená)</label>
+            <label>Názov zásobárne (automaticky malé písmená)</label>
             <input type="text" id="cloud-room-input" class="pin-masked-input" placeholder="Napr. domacnost-01" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
             <label>Kľúč databázy (Firebase Database Secret)</label>
             <input type="text" id="cloud-secret-input" class="pin-masked-input" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Voliteľné heslo / secret kľúč..." autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -2170,12 +2173,12 @@
 
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
-            <h3>🏠 Zobraziť priestory</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite priestory, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete):</p>
+            <h3>🏠 Zobraziť zásobárne</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete):</p>
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white; min-height:54px; border-radius:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeRoomsListModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nový priestor</button>
+                <button type="button" style="background:var(--color-in); color:#000; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nová zásobáreň</button>
             </div>
         </div>
     </div>
@@ -2186,6 +2189,7 @@
 
     <script>
         const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
+        const QR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-4h2v2h-2v-2z"/></svg>';
         const CAMERA_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
         const CALENDAR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
         const PENCIL_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
@@ -2213,7 +2217,7 @@
             setHtml('alerts-modal-heading', BELL_SVG_ICON + '<span>Zostava na spotrebu</span>');
             setHtml('btn-scan-ean-cam', CAMERA_SVG_ICON);
             setHtml('btn-scan-name-cam', CAMERA_SVG_ICON);
-            setHtml('buy-lbl-code-icons', BARCODE_SVG_ICON + CAMERA_SVG_ICON + PENCIL_SVG_ICON);
+            setHtml('buy-lbl-code-icons', BARCODE_SVG_ICON + '<span style="font-weight:800; opacity:0.9;">/</span>' + QR_SVG_ICON + CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('buy-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('buy-lbl-exp-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
             setHtml('edit-lbl-name-icons', CAMERA_SVG_ICON + PENCIL_SVG_ICON);
@@ -2256,8 +2260,8 @@
                 const pageUrl = window.location.href.split('#')[0];
                 const manifestObj = {
                     id: pageUrl,
-                    name: 'Chladnička Kiosk',
-                    short_name: 'Chladnička',
+                    name: 'Zásobáreň',
+                    short_name: 'Zásobáreň',
                     start_url: pageUrl,
                     scope: pageUrl.substring(0, pageUrl.lastIndexOf('/') + 1),
                     display: 'standalone',
@@ -2277,7 +2281,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-CHLADNIČKA KIOSK v117 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v118 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2289,36 +2293,35 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 1. Responzivita a iOS Safari (Dynamic Type): Vždy zachovať html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }. V CSS mriežkach (.modes-bar, .mgmt-grid, .buy-purchase-row, .buy-open-row) používať minmax(0, ...) namiesto samotného fr, používať clamp() na písmo v hornej lište a chrániť modálne okná proti horizontálnemu pretečeniu.
 2. Kamera a skenovanie na iOS / iPad: Zachovať jeden zdieľaný kamerový blok (#shared-camera-block) dynamicky presúvaný medzi #scanner-camera-slot a #camera-overlay-slot cez attachCameraBlockTo(), WASM polyfill barcode-detector pre iPad/Safari, duálny dekodér (turbo interval + Html5Qrcode) a zrkadlenie prednej kamery.
 3. Potlačenie správcu hesiel v prehliadačoch: Pri vstupoch pre kódy a PINy zachovať neštandardné atribúty (name="non-password-barcode-field", autocomplete="off", data-lpignore="true", data-form-type="other", class="pin-masked-input"), aby prehliadač neponúkal ukladanie hesiel.
-4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage priestory (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
+4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v117:
-- Horné 3 tlačidlá hlavnej obrazovky (#btn-out, #btn-in, #btn-mgmt) podfarbené podľa ich farieb (červená, zelená, tyrkysová) pri zachovaní neutrálneho oceľovo-sivého rámu body.
-- Vycentrovaný text v #fridge-switcher, #search-input a #sort-select na hlavnej obrazovke.
-- Nákupný zoznam (#shopping-modal): bez zeleného rámu a bez horného štítku (čistý vycentrovaný biely nadpis s SVG košíkom), upravená legenda ("Pridať do zásob a odškrtnúť si") a automatické dohľadanie názvu podľa EAN na pozadí pri zadaní samotného EAN.
-- Vektorová SVG ikona zvončeka (BELL_SVG_ICON) v tlačidle #btn-alerts a v nadpise #alerts-modal.
-- Zjednodušené nadpisy 3 hlavných okien (SPOTREBA, NÁKUP, SPRÁVA) a placeholder "Poradie # zadajte" v #scanner-modal.
+NOVINKY VO VERZII v118:
+- Zjednotenie terminológie aplikácie na „Zásobáreň“ / „Zásobárne“ a odstránenie slova „Kiosk“.
+- Zjednodušené okno #cloud-modal (odstránený úvodný odstavec, aktualizovaný popisok pre názov zásobárne).
+- Stepper − / + pri poli „Dni po otvorení“ (#buy-after-open-input) v okne #buy-modal cez changeBuyAfterOpenDays(delta).
+- Upravené placeholdery v #scanner-modal a doplnená ikona QR_SVG_ICON v tlačidle KÓD (#buy-lbl-code-icons).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
-1. Kiosk režimy (horná lišta .modes-bar):
-   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom Poradie # zadajte a červeným spodným tlačidlom Pokračovať.
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
+1. Hlavné režimy (horná lišta .modes-bar):
+   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s tmavotyrkysovým krúžkom a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok zásob (.inv-top-row):
    - 1-riadkové zobrazenie aj na úzkom mobile (.inv-title-wrap { flex-wrap: nowrap; white-space: nowrap; }), kompaktné tlačidlá košíka (#btn-shopping) a zvončeka (#btn-alerts).
-3. Nákupný zoznam (#shopping-modal, oddelený pre každý priestor):
+3. Nákupný zoznam (#shopping-modal, oddelený pre každú zásobáreň):
    - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Stepper − / + pri "Počet ks" v #buy-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
+   - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" v #buy-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Priestory a 🔊 Zvuky, 🏷️ Aplikácia verzia v117), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky priestory), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v118), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
-6. Skener kódov, trvanlivosť, upozornenia a viac priestorov:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač priestorov (viditeľné priestory v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť priestory) a Firebase Realtime Database synchronizácia.
+6. Skener kódov, trvanlivosť, upozornenia a viac zásobární:
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2392,6 +2395,34 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             if (!inp) return;
             const current = parseInt(inp.value, 10) || 1;
             inp.value = String(Math.max(1, current + delta));
+        }
+
+        function changeBuyAfterOpenDays(delta) {
+            const inp = document.getElementById('buy-after-open-input');
+            if (!inp) return;
+            const raw = String(inp.value || '').trim();
+
+            if (delta > 0) {
+                if (raw === '') {
+                    inp.value = '0';
+                } else {
+                    const num = Math.max(0, parseInt(raw, 10) || 0);
+                    inp.value = String(num + delta);
+                }
+            } else if (delta < 0) {
+                if (raw === '') {
+                    inp.value = '';
+                } else {
+                    const num = parseInt(raw, 10);
+                    if (!Number.isFinite(num) || num <= 0) {
+                        inp.value = '';
+                    } else {
+                        inp.value = String(num - 1);
+                    }
+                }
+            }
+
+            onAfterOpenDaysInput('buy');
         }
 
         function bytesToBase64(bytes) {
@@ -2524,7 +2555,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v117 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v118 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -2629,7 +2660,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             const list = getRoomsList();
             const existing = list.find(r => r.id === id);
             if (!existing) {
-                const defaultLabel = list.length === 0 ? 'Hlavná chladnička' : id;
+                const defaultLabel = list.length === 0 ? 'Hlavná zásobáreň' : id;
                 list.push({
                     id,
                     label: (preferredLabel || '').trim() || defaultLabel,
@@ -2917,7 +2948,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
                     const visibleCount = rooms.filter(rm => rm.id !== r.id && rm.visible !== false).length;
                     if (!cb.checked && visibleCount === 0) {
                         cb.checked = true;
-                        showToast('⚠️ Aspoň jeden priestor musí ostať zobrazený');
+                        showToast('⚠️ Aspoň jedna zásobáreň musí ostať zobrazená');
                         return;
                     }
                     r.visible = cb.checked;
@@ -2948,17 +2979,17 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
                 editBtn.innerText = '✏️';
-                editBtn.title = 'Premenovať priestor';
+                editBtn.title = 'Premenovať zásobáreň';
                 editBtn.style.cssText = 'background:#27272a; color:#ffffff; border:1px solid #3f3f46; border-radius:7px; padding:5px 8px; font-size:0.82rem; cursor:pointer; flex-shrink:0;';
                 editBtn.onclick = (e) => {
                     e.stopPropagation();
-                    const newLabel = prompt('Zadajte nový zobrazovaný názov priestoru:', r.label || r.id);
+                    const newLabel = prompt('Zadajte nový zobrazovaný názov zásobárne:', r.label || r.id);
                     if (newLabel && newLabel.trim()) {
                         r.label = newLabel.trim();
                         saveRoomsList(rooms);
                         renderFridgeSwitcher();
                         openRoomsListModal();
-                        showToast(`✅ Priestor premenovaný na: ${r.label}`);
+                        showToast(`✅ Zásobáreň premenovaná na: ${r.label}`);
                     }
                 };
 
@@ -2997,7 +3028,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             let targetId = selectedId;
 
             if (selectedId === '__NEW__') {
-                const rawInput = prompt('Zadajte názov novej chladničky (napr. Mraznička alebo Chalupa):');
+                const rawInput = prompt('Zadajte názov novej zásobárne (napr. Chladnička, Špajza alebo Chalupa):');
                 if (!rawInput || !rawInput.trim()) {
                     renderFridgeSwitcher();
                     return;
@@ -3035,7 +3066,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             renderFridgeSwitcher();
             renderInventory();
             const switchedRoom = getRoomsList().find(r => r.id === targetId);
-            updateStatus(`🧊 ${switchedRoom ? switchedRoom.label : targetId}`, 'Prepnutá chladnička', true);
+            updateStatus(`🧊 ${switchedRoom ? switchedRoom.label : targetId}`, 'Prepnutá zásobáreň', true);
             startCloudSync();
         }
 
@@ -3435,7 +3466,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
 
         function clearShoppingList() {
             if (!shoppingList.length) return;
-            if (!confirm('Naozaj chcete vyčistiť celý nákupný zoznam pre tento priestor?')) return;
+            if (!confirm('Naozaj chcete vyčistiť celý nákupný zoznam pre túto zásobáreň?')) return;
             shoppingList = [];
             saveShoppingAndSync();
         }
@@ -3468,7 +3499,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             }
 
             if (shoppingList.length === 0) {
-                listEl.innerHTML = `<div class="alerts-empty-msg">✅ Nákupný zoznam pre tento priestor je prázdny.</div>`;
+                listEl.innerHTML = `<div class="alerts-empty-msg">✅ Nákupný zoznam pre túto zásobáreň je prázdny.</div>`;
                 return;
             }
 
@@ -3617,7 +3648,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             const { expiredKeys, soonKeys, openedKeys, total } = getAlertBuckets();
 
             if (total === 0) {
-                bodyEl.innerHTML = `<div class="alerts-empty-msg">✅ Všetko v poriadku! V chladničke momentálne nič nekončí ani nie je otvorené.</div>`;
+                bodyEl.innerHTML = `<div class="alerts-empty-msg">✅ Všetko v poriadku! V zásobárni momentálne nič nekončí ani nie je otvorené.</div>`;
                 return;
             }
 
@@ -4762,7 +4793,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             const statusEl = document.getElementById('buy-current-status');
             if (totalActiveQty > 0) {
                 const batchWord = activeBatches.length === 1 ? 'poradie' : (activeBatches.length < 5 ? 'poradia' : 'poradí');
-                statusEl.innerHTML = `📦 V chladničke: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord}) • 🏷️ Nové poradie <strong>#${nextItemNumber}</strong>`;
+                statusEl.innerHTML = `📦 V zásobárni: <strong>${totalActiveQty} ks</strong> (${activeBatches.length} ${batchWord}) • 🏷️ Nové poradie <strong>#${nextItemNumber}</strong>`;
             } else {
                 statusEl.innerHTML = `🆕 <strong>Nová položka</strong> • 🏷️ Nové poradie <strong>#${nextItemNumber}</strong>`;
             }
@@ -5924,7 +5955,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
 
             const nowStr = new Date().toLocaleString('sk-SK');
             const csvLines = [
-                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Zásobáreň:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
                 `${csvCell('Súhrn:')};${csvCell(metaSummary)}`,
                 '',
                 [
@@ -6049,7 +6080,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
 
             const nowStr = new Date().toLocaleString('sk-SK');
             const csvLines = [
-                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Zásobáreň:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
                 `${csvCell('Rizikové položky:')};${total}`,
                 '',
                 [
@@ -6126,7 +6157,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             };
 
             const bodyHtml = total === 0
-                ? `<p class="empty-msg">✅ Všetko v poriadku! V priestore ${escapeHtml(fridgeName)} momentálne nič nekončí ani nie je otvorené.</p>`
+                ? `<p class="empty-msg">✅ Všetko v poriadku! V zásobárni ${escapeHtml(fridgeName)} momentálne nič nekončí ani nie je otvorené.</p>`
                 : buildSection('🔴 Po záruke', expiredKeys) +
                   buildSection('🟠 Končí dnes alebo do 3 dní', soonKeys) +
                   buildSection('🟡 Otvorené balenia', openedKeys);
@@ -6150,7 +6181,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             const totalQty = shoppingList.reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
 
             const csvLines = [
-                `${csvCell('Priestor:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
+                `${csvCell('Zásobáreň:')};${csvCell(fridgeName)};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
                 `${csvCell('Položiek:')};${shoppingList.length};${csvCell('Kusov spolu:')};${totalQty}`,
                 '',
                 [
@@ -6265,10 +6296,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
 
             const csvLines = [
                 `${csvCell('Súhrn domácnosti')};${csvCell('Vygenerované:')};${csvCell(nowStr)}`,
-                `${csvCell('Priestorových jednotiek:')};${visibleRooms.length};${csvCell('Spolu poradí:')};${totalBatches};${csvCell('Spolu kusov:')};${totalPieces}`,
+                `${csvCell('Zásobární:')};${visibleRooms.length};${csvCell('Spolu poradí:')};${totalBatches};${csvCell('Spolu kusov:')};${totalPieces}`,
                 '',
                 [
-                    csvCell('Priestor'),
+                    csvCell('Zásobáreň'),
                     csvCell('Por. č.'),
                     csvCell('Názov produktu'),
                     csvCell('Kúpené'),
@@ -6319,7 +6350,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
                     <table>
                         <thead>
                             <tr>
-                                <th>Priestor</th>
+                                <th>Zásobáreň</th>
                                 <th>Por. č.</th>
                                 <th>Názov produktu</th>
                                 <th>Kúpené</th>
@@ -6338,15 +6369,15 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
             `;
 
             openReportWindow(
-                'Súhrn domácnosti: Všetky priestory',
-                'SÚHRN DOMÁCNOSTI: VŠETKY PRIESTORY',
-                `Priestorových jednotiek: ${visibleRooms.length} • Spolu poradí: ${totalBatches} • Spolu kusov: ${totalPieces}`,
+                'Súhrn domácnosti: Všetky zásobárne',
+                'SÚHRN DOMÁCNOSTI: VŠETKY ZÁSOBÁRNE',
+                `Zásobární: ${visibleRooms.length} • Spolu poradí: ${totalBatches} • Spolu kusov: ${totalPieces}`,
                 bodyHtml,
                 '\uFEFF' + csvLines.join('\r\n'),
-                `vsetky-priestory-${new Date().toISOString().slice(0, 10)}.csv`,
+                `vsetky-zasobarne-${new Date().toISOString().slice(0, 10)}.csv`,
                 true
             );
-            updateStatus('🏠 Súhrn všetkých priestorov otvorený', 'Môžete uložiť ako PDF alebo Excel', true);
+            updateStatus('🏠 Súhrn všetkých zásobární otvorený', 'Môžete uložiť ako PDF alebo Excel', true);
         }
 
         function stopTurboDecoder() {
@@ -6982,7 +7013,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v117:
                 warn.style.display = 'block';
             } else {
                 warn.style.display = 'none';
-                info.innerText = `Priestor: ${getCurrentRoomLabel()}`;
+                info.innerText = `Zásobáreň: ${getCurrentRoomLabel()}`;
                 pinInput.value = '';
                 pinStep.style.display = 'flex';
             }
