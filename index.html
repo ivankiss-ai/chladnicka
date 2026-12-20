@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v123</title>
+    <title>Zásobáreň v124</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1743,10 +1743,11 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v123</span>
+                        <span class="ver-badge">v124</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
+                        <button type="button" id="btn-voice-assistant" class="alerts-btn" onclick="openVoiceModal()" title="Hlasový asistent" style="background:#1e3a8a; border-color:#3b82f6; color:#ffffff;">🎤</button>
                         <button type="button" id="btn-shopping" class="alerts-btn" onclick="openShoppingModal()" title="Nákupný zoznam">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                             <span class="alerts-count" id="shopping-count">0</span>
@@ -2051,7 +2052,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v123</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v124</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2240,6 +2241,20 @@
         </div>
     </div>
 
+    <div class="modal" id="voice-modal" style="z-index: 124;">
+        <div class="modal-content" style="border: 3px solid #3b82f6;">
+            <h3>🎤 Hlasový asistent</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
+            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer;">🎙️ Začať hovoriť</button>
+            <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
+            <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeVoiceModal()">Späť</button>
+                <button type="button" id="btn-voice-exec" style="background:var(--color-in); color:#000000; min-height:50px;" onclick="executeVoiceCommand()">✅ Vykonať</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="cloud-modal">
         <div class="modal-content">
             <h3>☁️ Cloud synchronizácia (Firebase)</h3>
@@ -2404,7 +2419,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v123 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v124 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2420,17 +2435,20 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
+NOVINKY VO VERZII v124:
+- Hlasový asistent s mikrofónom (#btn-voice-assistant, #voice-modal) napojený na Web Speech API (sk-SK) a Gemini AI (gemini-3.5-flash-lite) pre hlasové pridávanie do nákupného zoznamu, otváranie položiek, likvidáciu a vyhľadávanie.
+
 NOVINKY VO VERZII v123:
 - Oprava zdvojeného „Výsledky pre“ v manualNoEan(), vertikálne natiahnutie červeného okna #batch-select-modal a väčšie odsadenie oddeľovacej čiary v #batch-open-modal.
 - Vyhľadávanie naprieč všetkými zásobárňami naraz cez tlačidlo 🌐 Všade (#btn-search-everywhere) a modálne okno #global-search-modal.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s tmavotyrkysovým krúžkom a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok zásob (.inv-top-row):
-   - 1-riadkové zobrazenie aj na úzkom mobile (.inv-title-wrap { flex-wrap: nowrap; white-space: nowrap; }), kompaktné tlačidlá košíka (#btn-shopping) a zvončeka (#btn-alerts).
+   - 1-riadkové zobrazenie aj na úzkom mobile (.inv-title-wrap { flex-wrap: nowrap; white-space: nowrap; }), tlačidlo hlasového asistenta (#btn-voice-assistant), kompaktné tlačidlá košíka (#btn-shopping) a zvončeka (#btn-alerts).
 3. Nákupný zoznam (#shopping-modal, oddelený pre každú zásobáreň):
    - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
@@ -2439,10 +2457,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v123), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v124), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
-6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
+6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent a viac zásobární:
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), hlasový asistent (#voice-modal), prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2498,6 +2516,9 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
         let activeShoppingItemId = null;
         let pendingEncryptedCloudPayload = null;
         let lastGeneratedCloudEncString = '';
+
+        let voiceRecognition = null;
+        let isVoiceListening = false;
 
         let sharedAudioCtx = null;
 
@@ -2725,7 +2746,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v123 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v124 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3462,6 +3483,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
                 'batch-open-modal',
                 'edit-modal',
                 'move-batch-modal',
+                'voice-modal',
                 'cloud-modal',
                 'cloud-qr-modal',
                 'cloud-pin-unlock-modal',
@@ -3479,7 +3501,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'global-search-modal', 'batch-select-modal', 'batch-open-modal', 'move-batch-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'global-search-modal', 'batch-select-modal', 'batch-open-modal', 'move-batch-modal', 'voice-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -3490,6 +3512,270 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
             }
             if (isOverlayModalOpen()) return false;
             return document.getElementById('scanner-modal')?.style.display === 'flex';
+        }
+
+        function normalizeForVoiceSearch(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function setVoiceListeningState(listening) {
+            isVoiceListening = !!listening;
+            const btn = document.getElementById('btn-voice-rec');
+            if (!btn) return;
+            if (isVoiceListening) {
+                btn.innerText = '🛑 Zastaviť nahrávanie';
+                btn.style.background = '#ea580c';
+            } else {
+                btn.innerText = '🎙️ Začať hovoriť';
+                btn.style.background = '#dc2626';
+            }
+        }
+
+        function stopVoiceRecognition() {
+            if (voiceRecognition) {
+                try { voiceRecognition.stop(); } catch (e) {}
+                voiceRecognition = null;
+            }
+            setVoiceListeningState(false);
+        }
+
+        function openVoiceModal() {
+            unlockAudio();
+            const modal = document.getElementById('voice-modal');
+            const statusEl = document.getElementById('voice-status-text');
+            const inp = document.getElementById('voice-transcript-input');
+            if (!modal) return;
+            if (statusEl) statusEl.innerText = '';
+            if (inp) inp.value = '';
+            setVoiceListeningState(false);
+            modal.style.display = 'flex';
+            scrollModalToTop('voice-modal');
+        }
+
+        function closeVoiceModal() {
+            blurActiveElement();
+            stopVoiceRecognition();
+            const modal = document.getElementById('voice-modal');
+            if (modal) modal.style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function toggleVoiceRecognition() {
+            unlockAudio();
+            const statusEl = document.getElementById('voice-status-text');
+            const inp = document.getElementById('voice-transcript-input');
+
+            if (isVoiceListening) {
+                stopVoiceRecognition();
+                if (statusEl) statusEl.innerText = 'Nahrávanie zastavené.';
+                return;
+            }
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                if (statusEl) statusEl.innerText = '⚠️ Váš prehliadač nepodporuje rozpoznávanie reči. Napíšte príkaz ručne nižšie.';
+                if (inp) inp.focus();
+                return;
+            }
+
+            try {
+                voiceRecognition = new SpeechRec();
+                voiceRecognition.lang = 'sk-SK';
+                voiceRecognition.interimResults = false;
+                voiceRecognition.maxAlternatives = 1;
+
+                voiceRecognition.onstart = () => {
+                    setVoiceListeningState(true);
+                    if (statusEl) statusEl.innerText = '🎧 Počúvam... hovorte po slovensky.';
+                };
+
+                voiceRecognition.onresult = (event) => {
+                    const transcript = event?.results?.[0]?.[0]?.transcript || '';
+                    if (inp) inp.value = transcript;
+                    setVoiceListeningState(false);
+                    if (transcript.trim()) {
+                        if (statusEl) statusEl.innerText = '⏳ Spracúvam príkaz cez Gemini AI...';
+                        executeVoiceCommand();
+                    }
+                };
+
+                voiceRecognition.onerror = (event) => {
+                    setVoiceListeningState(false);
+                    if (statusEl) statusEl.innerText = `⚠️ Chyba mikrofónu (${event.error || 'neznáma'}). Skúste príkaz napísať ručne.`;
+                };
+
+                voiceRecognition.onend = () => {
+                    setVoiceListeningState(false);
+                };
+
+                voiceRecognition.start();
+            } catch (e) {
+                setVoiceListeningState(false);
+                if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa spustiť mikrofón. Napíšte príkaz ručne.';
+            }
+        }
+
+        async function executeVoiceCommand() {
+            const inp = document.getElementById('voice-transcript-input');
+            const statusEl = document.getElementById('voice-status-text');
+            const execBtn = document.getElementById('btn-voice-exec');
+            const rawCommand = (inp ? inp.value : '').trim();
+
+            if (!rawCommand) {
+                playBeep('ERR');
+                if (statusEl) statusEl.innerText = '⚠️ Najprv povedzte alebo napíšte príkaz.';
+                return;
+            }
+
+            const geminiKey = (cloudConfig.geminiKey || '').trim();
+            if (!geminiKey) {
+                playBeep('ERR');
+                if (statusEl) statusEl.innerText = '⚠️ Najprv zadajte Gemini API kľúč v • SPRÁVA → ☁️ Cloud.';
+                showToast('⚠️ Chýba Gemini API kľúč v ☁️ Cloud');
+                return;
+            }
+
+            stopVoiceRecognition();
+            if (execBtn) execBtn.disabled = true;
+            if (statusEl) statusEl.innerText = '⏳ Gemini AI analyzuje príkaz...';
+
+            const promptText = `Si hlasový asistent pre aplikáciu Zásobáreň (domáca chladnička a špajza). Analyzuj tento slovenský príkaz používateľa a vráť VÝHRADNE čistý validný JSON bez markdown značiek (\`\`\`json ani \`\`\`) v tvare:
+{"action": "SHOP_ADD" | "OPEN_ITEM" | "CONSUME_ITEM" | "SEARCH", "items": [{"name": "...", "qty": 1, "days": null}]}
+
+Pravidlá:
+- Ak chce pridať niečo do nákupného zoznamu / kúpiť / dopísať na nákup, použi "SHOP_ADD" a pre každú položku uveď názov v základnom tvare (nominatív jednotného alebo množného čísla bez číslovky), počet "qty" (číslo, predvolene 1) a "days": null.
+- Ak chce otvoriť produkt alebo nastaviť dni po otvorení (napr. "Otvoril som džem na 5 dní"), použi "OPEN_ITEM", do "name" daj názov produktu, "qty": 1 a do "days" daj počet dní (celé číslo alebo null, ak dni neuviedol).
+- Ak chce minúť / spotrebovať / zlikvidovať produkt (napr. "Minul som jogurt"), použi "CONSUME_ITEM", do "name" daj názov produktu, "qty": 1, "days": null.
+- Ak chce niečo nájsť / vyhľadať (napr. "Nájdi vrták"), použi "SEARCH", do "name" daj hľadaný výraz, "qty": 1, "days": null.
+
+Príkaz používateľa: "${rawCommand}"`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const errMsg = data?.error?.message || `HTTP ${response.status}`;
+                    throw new Error(errMsg);
+                }
+
+                let rawReply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                rawReply = rawReply.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+                const parsed = JSON.parse(rawReply);
+
+                const action = parsed?.action;
+                const items = Array.isArray(parsed?.items) ? parsed.items : [];
+
+                if (action === 'SHOP_ADD') {
+                    if (!items.length) {
+                        playBeep('ERR');
+                        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať položky do nákupu.';
+                        return;
+                    }
+                    items.forEach(it => {
+                        const itemName = String(it?.name || '').trim();
+                        if (itemName) {
+                            const q = Math.max(1, parseInt(it?.qty, 10) || 1);
+                            addItemToShoppingList('', itemName, q, true);
+                        }
+                    });
+                    playBeep('IN');
+                    closeVoiceModal();
+                    showToast(`🛒 Pridané do nákupu (${items.length})`);
+                    return;
+                }
+
+                const firstItem = items[0] || {};
+                const queryName = String(firstItem.name || '').trim();
+
+                if (action === 'SEARCH') {
+                    closeVoiceModal();
+                    const searchInp = document.getElementById('search-input');
+                    if (searchInp) {
+                        searchInp.value = queryName;
+                        renderInventory();
+                    }
+                    const listEl = document.getElementById('inv-list');
+                    if (queryName && listEl && listEl.children.length === 0) {
+                        openGlobalSearchModal();
+                    }
+                    return;
+                }
+
+                if (action === 'OPEN_ITEM' || action === 'CONSUME_ITEM') {
+                    if (!queryName) {
+                        playBeep('ERR');
+                        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať názov produktu.';
+                        return;
+                    }
+
+                    const normQuery = normalizeForVoiceSearch(queryName);
+                    const stem = normQuery.length > 4 ? normQuery.slice(0, -1) : normQuery;
+                    const activeKeys = Object.keys(inventory).filter(k => (Number(inventory[k]?.qty) || 0) > 0);
+                    let matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(normQuery));
+                    if (matches.length === 0 && stem !== normQuery) {
+                        matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(stem));
+                    }
+
+                    if (matches.length === 0) {
+                        playBeep('ERR');
+                        showToast(`❌ Položka "${queryName}" sa v zásobárni nenašla`);
+                        if (statusEl) statusEl.innerText = `❌ Položka "${queryName}" sa nenašla.`;
+                        return;
+                    }
+
+                    closeVoiceModal();
+
+                    if (action === 'OPEN_ITEM') {
+                        const days = (firstItem.days !== null && firstItem.days !== undefined) ? parseAfterOpenDays(firstItem.days) : null;
+                        if (matches.length === 1 && days !== null) {
+                            const key = matches[0];
+                            const item = inventory[key];
+                            const todayIso = formatLocalDate(new Date());
+                            item.opened = true;
+                            item.openedDate = todayIso;
+                            item.afterOpenDays = days;
+                            item.expiry = calculateDateAfterDaysFrom(todayIso, days);
+                            item.updatedAt = Date.now();
+                            item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+                            playBeep('IN');
+                            showToast(`🟡 Otvorené: ${item.name} (${days} dní)`);
+                            highlightAndSaveItem(key);
+                        } else {
+                            playBeep('OUT');
+                            openBatchSelectModal(matches, queryName);
+                            if (selectedBatchKey) {
+                                openBatchOpenEditor(selectedBatchKey);
+                            }
+                        }
+                        return;
+                    }
+
+                    if (action === 'CONSUME_ITEM') {
+                        playBeep('OUT');
+                        openBatchSelectModal(matches, queryName);
+                        return;
+                    }
+                }
+
+                playBeep('ERR');
+                if (statusEl) statusEl.innerText = '⚠️ Nerozpoznaná akcia. Skúste príkaz formulovať inak.';
+            } catch (err) {
+                playBeep('ERR');
+                if (statusEl) statusEl.innerText = `⚠️ Chyba AI: ${err.message || 'Nepodarilo sa spracovať príkaz'}`;
+            } finally {
+                if (execBtn) execBtn.disabled = false;
+            }
         }
 
         function openGlobalSearchModal() {
