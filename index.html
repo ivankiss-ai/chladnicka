@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v124</title>
+    <title>Zásobáreň v125</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1743,7 +1743,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v124</span>
+                        <span class="ver-badge">v125</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -2052,7 +2052,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v124</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v125</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2244,7 +2244,7 @@
     <div class="modal" id="voice-modal" style="z-index: 124;">
         <div class="modal-content" style="border: 3px solid #3b82f6;">
             <h3>🎤 Hlasový asistent</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
+            <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Uložil som dva vrtáky“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
             <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer;">🎙️ Začať hovoriť</button>
             <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
             <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
@@ -2419,7 +2419,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v124 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v125 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2435,6 +2435,10 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
+NOVINKY VO VERZII v125:
+- Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
+- Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
+
 NOVINKY VO VERZII v124:
 - Hlasový asistent s mikrofónom (#btn-voice-assistant, #voice-modal) napojený na Web Speech API (sk-SK) a Gemini AI (gemini-3.5-flash-lite) pre hlasové pridávanie do nákupného zoznamu, otváranie položiek, likvidáciu a vyhľadávanie.
 
@@ -2442,7 +2446,7 @@ NOVINKY VO VERZII v123:
 - Oprava zdvojeného „Výsledky pre“ v manualNoEan(), vertikálne natiahnutie červeného okna #batch-select-modal a väčšie odsadenie oddeľovacej čiary v #batch-open-modal.
 - Vyhľadávanie naprieč všetkými zásobárňami naraz cez tlačidlo 🌐 Všade (#btn-search-everywhere) a modálne okno #global-search-modal.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v125:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2457,7 +2461,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v124), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v125), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent a viac zásobární:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), hlasový asistent (#voice-modal), prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
@@ -2746,7 +2750,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v124 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v125 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3518,6 +3522,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
             return String(str || '')
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
+                .replace(/#/g, ' ')
+                .replace(/\s+/g, ' ')
                 .toLowerCase()
                 .trim();
         }
@@ -3643,14 +3649,25 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v124:
             if (execBtn) execBtn.disabled = true;
             if (statusEl) statusEl.innerText = '⏳ Gemini AI analyzuje príkaz...';
 
-            const promptText = `Si hlasový asistent pre aplikáciu Zásobáreň (domáca chladnička a špajza). Analyzuj tento slovenský príkaz používateľa a vráť VÝHRADNE čistý validný JSON bez markdown značiek (\`\`\`json ani \`\`\`) v tvare:
-{"action": "SHOP_ADD" | "OPEN_ITEM" | "CONSUME_ITEM" | "SEARCH", "items": [{"name": "...", "qty": 1, "days": null}]}
+            const activeStockSummary = Object.keys(inventory)
+                .filter(k => (Number(inventory[k]?.qty) || 0) > 0)
+                .map(k => `#${inventory[k].itemNumber || ''}: ${inventory[k].name || ''} (${inventory[k].qty} ks)`)
+                .join('\n');
+
+            const promptText = `Si hlasový asistent pre aplikáciu Zásobáreň (domáca chladnička, špajza, lekárnička, dielňa, pivnica). Používateľ hovorí po slovensky, ale názvy produktov v zásobárni môžu byť v slovenčine, češtine (vrátane písmena ř) aj v angličtine.
+
+Zoznam aktuálnych položiek v zásobárni:
+${activeStockSummary || '(prázdna zásobáreň)'}
+
+Analyzuj príkaz používateľa a vráť VÝHRADNE čistý validný JSON bez markdown značiek (\`\`\`json ani \`\`\`) v tvare:
+{"action": "SHOP_ADD" | "STOCK_ADD" | "OPEN_ITEM" | "CONSUME_ITEM" | "SEARCH", "matchedNumbers": [], "items": [{"name": "...", "qty": 1, "days": null}]}
 
 Pravidlá:
-- Ak chce pridať niečo do nákupného zoznamu / kúpiť / dopísať na nákup, použi "SHOP_ADD" a pre každú položku uveď názov v základnom tvare (nominatív jednotného alebo množného čísla bez číslovky), počet "qty" (číslo, predvolene 1) a "days": null.
-- Ak chce otvoriť produkt alebo nastaviť dni po otvorení (napr. "Otvoril som džem na 5 dní"), použi "OPEN_ITEM", do "name" daj názov produktu, "qty": 1 a do "days" daj počet dní (celé číslo alebo null, ak dni neuviedol).
-- Ak chce minúť / spotrebovať / zlikvidovať produkt (napr. "Minul som jogurt"), použi "CONSUME_ITEM", do "name" daj názov produktu, "qty": 1, "days": null.
-- Ak chce niečo nájsť / vyhľadať (napr. "Nájdi vrták"), použi "SEARCH", do "name" daj hľadaný výraz, "qty": 1, "days": null.
+- "SHOP_ADD": ak chce pridať niečo do nákupného zoznamu / kúpiť / dopísať na nákup (napr. "pridaj do nákupu maslo", "kúpiť chlieb"). Do "items" uveď názvy v základnom tvare a "qty" (predvolene 1).
+- "STOCK_ADD": ak chce priamo vložiť / uložiť novú položku do aktuálnej zásobárne (napr. "uložil som dva vrtáky", "pridaj do zásob kladivo", "vlož do zásobárne zimné topánky"). Do "items" uveď názvy s veľkým začiatočným písmenom v nominatíve (jednotné číslo pre 1 ks, množné pre viac ks) a počet "qty" (predvolene 1).
+- "OPEN_ITEM": ak chce označiť existujúci produkt ako otvorený ALEBO nastavuje počet dní trvanlivosti po otvorení (napr. "otvoril som džem na 5 dní", "položka 53 na 10 dní", "kvapky vydržia 30 dní"). Do "days" daj počet dní (celé číslo alebo null) a do "matchedNumbers" vlož poradové čísla # zo zoznamu vyššie, ktoré zodpovedajú hľadanému produktu (aj pri preklade SK <-> CZ / EN, skloňovaní alebo zadaní čísla položky).
+- "CONSUME_ITEM": ak chce minúť / spotrebovať / zlikvidovať existujúci produkt zo zásob (bez nastavovania dní otvorenia). Do "matchedNumbers" vlož zodpovedajúce poradové čísla # zo zoznamu vyššie a do "items[0].qty" uveď počet kusov (predvolene 1).
+- "SEARCH": ak chce niečo nájsť / vyhľadať. Do "items[0].name" daj hľadaný výraz a do "matchedNumbers" prípadné zhody zo zoznamu.
 
 Príkaz používateľa: "${rawCommand}"`;
 
@@ -3675,6 +3692,9 @@ Príkaz používateľa: "${rawCommand}"`;
 
                 const action = parsed?.action;
                 const items = Array.isArray(parsed?.items) ? parsed.items : [];
+                const matchedNums = Array.isArray(parsed?.matchedNumbers)
+                    ? parsed.matchedNumbers.map(n => parseInt(String(n).replace(/\D/g, ''), 10)).filter(n => Number.isFinite(n) && n > 0)
+                    : [];
 
                 if (action === 'SHOP_ADD') {
                     if (!items.length) {
@@ -3692,6 +3712,36 @@ Príkaz používateľa: "${rawCommand}"`;
                     playBeep('IN');
                     closeVoiceModal();
                     showToast(`🛒 Pridané do nákupu (${items.length})`);
+                    return;
+                }
+
+                if (action === 'STOCK_ADD') {
+                    if (!items.length) {
+                        playBeep('ERR');
+                        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať položky na uloženie.';
+                        return;
+                    }
+                    let lastCreatedKey = null;
+                    let addedCount = 0;
+                    items.forEach(it => {
+                        const cleanName = String(it?.name || '').trim();
+                        if (cleanName) {
+                            const q = Math.max(1, parseInt(it?.qty, 10) || 1);
+                            const slug = cleanName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '_');
+                            const storageCode = `BEZ-EAN-${slug || ('POLOZKA_' + nextItemNumber)}`;
+                            lastCreatedKey = createNewBatchRecord(storageCode, cleanName, q, '', null, false, '', formatLocalDate(new Date()));
+                            addedCount++;
+                        }
+                    });
+                    if (addedCount > 0 && lastCreatedKey) {
+                        playBeep('IN');
+                        closeVoiceModal();
+                        showToast(`✅ Pridané do zásob (${addedCount})`);
+                        highlightAndSaveItem(lastCreatedKey);
+                    } else {
+                        playBeep('ERR');
+                        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa uložiť žiadnu položku.';
+                    }
                     return;
                 }
 
@@ -3713,24 +3763,27 @@ Príkaz používateľa: "${rawCommand}"`;
                 }
 
                 if (action === 'OPEN_ITEM' || action === 'CONSUME_ITEM') {
-                    if (!queryName) {
-                        playBeep('ERR');
-                        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať názov produktu.';
-                        return;
+                    const activeKeys = Object.keys(inventory).filter(k => (Number(inventory[k]?.qty) || 0) > 0);
+                    let matches = [];
+
+                    if (matchedNums.length > 0) {
+                        matches = activeKeys.filter(k => matchedNums.includes(Number(inventory[k]?.itemNumber)));
                     }
 
-                    const normQuery = normalizeForVoiceSearch(queryName);
-                    const stem = normQuery.length > 4 ? normQuery.slice(0, -1) : normQuery;
-                    const activeKeys = Object.keys(inventory).filter(k => (Number(inventory[k]?.qty) || 0) > 0);
-                    let matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(normQuery));
-                    if (matches.length === 0 && stem !== normQuery) {
-                        matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(stem));
+                    if (matches.length === 0 && queryName) {
+                        const normQuery = normalizeForVoiceSearch(queryName);
+                        const stem = normQuery.length > 4 ? normQuery.slice(0, -1) : normQuery;
+                        matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(normQuery));
+                        if (matches.length === 0 && stem !== normQuery) {
+                            matches = activeKeys.filter(k => normalizeForVoiceSearch(inventory[k]?.name).includes(stem));
+                        }
                     }
 
                     if (matches.length === 0) {
                         playBeep('ERR');
-                        showToast(`❌ Položka "${queryName}" sa v zásobárni nenašla`);
-                        if (statusEl) statusEl.innerText = `❌ Položka "${queryName}" sa nenašla.`;
+                        const notFoundLabel = queryName || rawCommand;
+                        showToast(`❌ Položka "${notFoundLabel}" sa v zásobárni nenašla`);
+                        if (statusEl) statusEl.innerText = `❌ Položka "${notFoundLabel}" sa nenašla.`;
                         return;
                     }
 
@@ -3753,7 +3806,7 @@ Príkaz používateľa: "${rawCommand}"`;
                             highlightAndSaveItem(key);
                         } else {
                             playBeep('OUT');
-                            openBatchSelectModal(matches, queryName);
+                            openBatchSelectModal(matches, queryName || inventory[matches[0]]?.name || rawCommand);
                             if (selectedBatchKey) {
                                 openBatchOpenEditor(selectedBatchKey);
                             }
@@ -3762,8 +3815,16 @@ Príkaz používateľa: "${rawCommand}"`;
                     }
 
                     if (action === 'CONSUME_ITEM') {
-                        playBeep('OUT');
-                        openBatchSelectModal(matches, queryName);
+                        const requestedQty = parseInt(firstItem.qty, 10) || 1;
+                        const hasExplicitQty = requestedQty > 1 || /\d|jed|dv|tri|styri|pat|sest|sedem|osem|devat|desat/i.test(normalizeForVoiceSearch(rawCommand));
+                        if (matches.length === 1 && hasExplicitQty) {
+                            const targetKey = matches[0];
+                            const availQty = Math.max(1, Number(inventory[targetKey]?.qty) || 1);
+                            deductFromBatch(targetKey, Math.min(availQty, Math.max(1, requestedQty)));
+                        } else {
+                            playBeep('OUT');
+                            openBatchSelectModal(matches, queryName || inventory[matches[0]]?.name || rawCommand);
+                        }
                         return;
                     }
                 }
