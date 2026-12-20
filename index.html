@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v118</title>
+    <title>Zásobáreň v119</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1692,6 +1692,20 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
+
+        .batch-open-btn {
+            font-size: 0.88rem;
+            font-weight: 800;
+            background: var(--color-open);
+            color: #000000;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .batch-open-btn:active { transform: scale(0.96); }
     </style>
 </head>
 <body>
@@ -1714,7 +1728,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v118</span>
+                        <span class="ver-badge">v119</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1931,6 +1945,35 @@
             <h3 id="batch-select-title">🔴 Potvrdiť výber</h3>
             <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Ťuknutím odoberiete 1 ks:</p>
             <div class="batch-list" id="batch-select-list"></div>
+            <div id="batch-open-panel" class="form-block" style="display:none; border-color: var(--color-open);">
+                <div id="batch-open-item-title" style="font-size:0.86rem; font-weight:800; color:#fde047;"></div>
+                <div class="buy-open-row">
+                    <div class="buy-field">
+                        <label for="batch-opened-date-input" style="white-space:nowrap;">Stav a dátum otvorenia</label>
+                        <div class="buy-open-inputs">
+                            <label class="buy-opened-box" for="batch-opened-check" title="Otvorený">
+                                <input type="checkbox" id="batch-opened-check" onchange="handleBatchOpenedToggle()" title="Otvorený" style="width:22px; height:22px; cursor:pointer;">
+                            </label>
+                            <div class="date-box">
+                                <input type="date" id="batch-opened-date-input" oninput="syncDatePlaceholder(this)" onchange="handleBatchOpenedDateChange()">
+                                <span class="date-field-icon"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="buy-field">
+                        <label for="batch-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="changeBatchAfterOpenDays(-1)" aria-label="Ubrať deň">−</button>
+                            <input type="number" id="batch-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onBatchAfterOpenDaysInput()">
+                            <button type="button" class="qty-step-btn" onclick="changeBatchAfterOpenDays(1)" aria-label="Pridať deň">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" style="background:#3f3f46; color:white; min-height:46px;" onclick="closeBatchOpenPanel()">Zrušiť</button>
+                    <button type="button" style="background:var(--color-open); color:#000000; min-height:46px;" onclick="saveBatchOpenState()">✅ Zapísať</button>
+                </div>
+            </div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">❌ Zrušiť</button>
             </div>
@@ -1962,7 +2005,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v118</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v119</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2078,7 +2121,11 @@
                     </div>
                     <div class="buy-field">
                         <label for="edit-qty-input">Počet ks</label>
-                        <input type="number" id="edit-qty-input" min="0" inputmode="numeric" style="text-align:center; font-weight:800;">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="changeEditQty(-1)" aria-label="Odobrať kus">−</button>
+                            <input type="number" id="edit-qty-input" min="0" inputmode="numeric">
+                            <button type="button" class="qty-step-btn" onclick="changeEditQty(1)" aria-label="Pridať kus">+</button>
+                        </div>
                     </div>
                 </div>
 
@@ -2103,7 +2150,11 @@
                     </div>
                     <div class="buy-field">
                         <label for="edit-after-open-input" style="white-space:nowrap;">Dni po otvorení</label>
-                        <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-step-btn" onclick="changeEditAfterOpenDays(-1)" aria-label="Ubrať deň">−</button>
+                            <input type="number" id="edit-after-open-input" min="0" step="1" value="" inputmode="numeric" oninput="onAfterOpenDaysInput('edit')">
+                            <button type="button" class="qty-step-btn" onclick="changeEditAfterOpenDays(1)" aria-label="Pridať deň">+</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2233,12 +2284,13 @@
                     inp.parentNode.insertBefore(wrap, inp);
                     wrap.appendChild(inp);
                 }
-                if (!wrap.querySelector('.date-field-icon')) {
-                    const iconSpan = document.createElement('span');
+                let iconSpan = wrap.querySelector('.date-field-icon');
+                if (!iconSpan) {
+                    iconSpan = document.createElement('span');
                     iconSpan.className = 'date-field-icon';
-                    iconSpan.innerHTML = CALENDAR_SVG_ICON;
                     wrap.appendChild(iconSpan);
                 }
+                iconSpan.innerHTML = CALENDAR_SVG_ICON;
             });
         }
 
@@ -2281,7 +2333,7 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v118 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v119 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -2297,15 +2349,14 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v118:
-- Zjednotenie terminológie aplikácie na „Zásobáreň“ / „Zásobárne“ a odstránenie slova „Kiosk“.
-- Zjednodušené okno #cloud-modal (odstránený úvodný odstavec, aktualizovaný popisok pre názov zásobárne).
-- Stepper − / + pri poli „Dni po otvorení“ (#buy-after-open-input) v okne #buy-modal cez changeBuyAfterOpenDays(delta).
-- Upravené placeholdery v #scanner-modal a doplnená ikona QR_SVG_ICON v tlačidle KÓD (#buy-lbl-code-icons).
+NOVINKY VO VERZII v119:
+- Stepper − / + pre počet kusov (changeEditQty) a dni po otvorení (changeEditAfterOpenDays) aj v okne ✏️ UPRAVIŤ POLOŽKU (#edit-modal).
+- Potvrdzovací dialóg pred odpojením Cloudu v disconnectCloud().
+- Tlačidlo „Otvoriť“ (.batch-open-btn) a inline panel otvorenia (#batch-open-panel) priamo v okne − SPOTREBA -> Potvrdiť výber (#batch-select-modal) bez odpočítania kusu.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v119:
 1. Hlavné režimy (horná lišta .modes-bar):
-   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
+   - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, možnosťou priamo označiť balenie ako otvorené cez tlačidlo „Otvoriť“ (#batch-open-panel), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s tmavotyrkysovým krúžkom a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok zásob (.inv-top-row):
@@ -2313,12 +2364,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
 3. Nákupný zoznam (#shopping-modal, oddelený pre každú zásobáreň):
    - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" v #buy-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
+   - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty) a zobrazenie bilancie Kúpené / Spotrebované v #edit-modal.
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v118), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v119), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia a viac zásobární:
    - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
@@ -2362,6 +2413,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
         let isTurboDetecting = false;
 
         let editingKey = null;
+        let activeBatchOpenKey = null;
 
         let purchaseEan = null;
         let purchaseRawEan = null;
@@ -2423,6 +2475,41 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
             }
 
             onAfterOpenDaysInput('buy');
+        }
+
+        function changeEditQty(delta) {
+            const inp = document.getElementById('edit-qty-input');
+            if (!inp) return;
+            const current = parseInt(inp.value, 10) || 0;
+            inp.value = String(Math.max(0, current + delta));
+        }
+
+        function changeEditAfterOpenDays(delta) {
+            const inp = document.getElementById('edit-after-open-input');
+            if (!inp) return;
+            const raw = String(inp.value || '').trim();
+
+            if (delta > 0) {
+                if (raw === '') {
+                    inp.value = '0';
+                } else {
+                    const num = Math.max(0, parseInt(raw, 10) || 0);
+                    inp.value = String(num + delta);
+                }
+            } else if (delta < 0) {
+                if (raw === '') {
+                    inp.value = '';
+                } else {
+                    const num = parseInt(raw, 10);
+                    if (!Number.isFinite(num) || num <= 0) {
+                        inp.value = '';
+                    } else {
+                        inp.value = String(num - 1);
+                    }
+                }
+            }
+
+            onAfterOpenDaysInput('edit');
         }
 
         function bytesToBase64(bytes) {
@@ -2555,7 +2642,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v118 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v119 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -4102,6 +4189,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
             const titleEl = document.getElementById('batch-select-title');
             const descEl = document.getElementById('batch-select-desc');
             const listEl = document.getElementById('batch-select-list');
+            const openPanel = document.getElementById('batch-open-panel');
+
+            activeBatchOpenKey = null;
+            if (openPanel) openPanel.style.display = 'none';
 
             titleEl.innerText = `🔴 Potvrdiť výber: ${titleName}`;
             if (descEl) {
@@ -4117,10 +4208,11 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
                 const qty = Number(item.qty) || 0;
                 const isRec = idx === 0 && sortedKeys.length > 1;
                 const dateInfo = getItemDateDisplay(item);
+                const safeKeyAttr = escapeHtml(key);
 
-                const btn = document.createElement('button');
-                btn.type = 'button';
+                const btn = document.createElement('div');
                 btn.className = 'batch-btn' + (isRec ? ' recommended' : '');
+                btn.dataset.key = key;
                 btn.onclick = () => selectBatchForOut(key);
 
                 const expBadge = item.expiry
@@ -4131,6 +4223,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
                     <div class="batch-btn-info">
                         <div class="batch-btn-title">${escapeHtml(item.name || 'Produkt')}</div>
                         <div class="batch-btn-meta">
+                            <span class="badge badge-num">${qty} ks</span>
                             ${isRec ? '<span class="badge badge-rec">⭐ ODPORÚČANÁ</span>' : ''}
                             ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
                             ${item.opened ? `<span class="badge badge-open">${escapeHtml(dateInfo.openedBadgeText)}</span>` : ''}
@@ -4139,7 +4232,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
                             ${dateInfo.dateBadgeHtml}
                         </div>
                     </div>
-                    <div class="batch-btn-qty">${qty} ks</div>
+                    <button type="button" class="batch-open-btn" data-key="${safeKeyAttr}" onclick="event.stopPropagation(); openBatchOpenEditor(this.dataset.key)">Otvoriť</button>
                 `;
 
                 listEl.appendChild(btn);
@@ -4149,7 +4242,148 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
             updateStatus('🔴 Potvrdiť výber', 'Ťuknutím odoberiete 1 ks');
         }
 
+        function openBatchOpenEditor(batchKey) {
+            const item = inventory[batchKey];
+            if (!item) return;
+            activeBatchOpenKey = batchKey;
+
+            const panel = document.getElementById('batch-open-panel');
+            const titleEl = document.getElementById('batch-open-item-title');
+            const checkInp = document.getElementById('batch-opened-check');
+            const dateInp = document.getElementById('batch-opened-date-input');
+            const daysInp = document.getElementById('batch-after-open-input');
+
+            if (titleEl) {
+                const numText = item.itemNumber ? ` (#${item.itemNumber})` : '';
+                titleEl.innerText = `🟡 Nastaviť otvorenie: ${item.name || 'Produkt'}${numText}`;
+            }
+
+            if (checkInp) checkInp.checked = true;
+            if (dateInp) {
+                dateInp.value = (item.opened && item.openedDate) ? item.openedDate : formatLocalDate(new Date());
+                syncDatePlaceholder(dateInp);
+            }
+            if (daysInp) {
+                const storedDays = getStoredAfterOpenDays(item);
+                daysInp.value = storedDays !== '' ? storedDays : '';
+            }
+
+            document.querySelectorAll('#batch-select-list .batch-btn').forEach(el => {
+                el.style.borderColor = (el.dataset.key === batchKey) ? 'var(--color-open)' : '';
+            });
+
+            onBatchAfterOpenDaysInput();
+            if (panel) panel.style.display = 'flex';
+        }
+
+        function closeBatchOpenPanel() {
+            activeBatchOpenKey = null;
+            const panel = document.getElementById('batch-open-panel');
+            if (panel) panel.style.display = 'none';
+            document.querySelectorAll('#batch-select-list .batch-btn').forEach(el => {
+                el.style.borderColor = '';
+            });
+        }
+
+        function handleBatchOpenedToggle() {
+            const checkInp = document.getElementById('batch-opened-check');
+            const dateInp = document.getElementById('batch-opened-date-input');
+            if (!checkInp || !dateInp) return;
+            if (checkInp.checked) {
+                if (!dateInp.value) {
+                    dateInp.value = formatLocalDate(new Date());
+                }
+            } else {
+                dateInp.value = '';
+            }
+            syncDatePlaceholder(dateInp);
+        }
+
+        function handleBatchOpenedDateChange() {
+            const dateInp = document.getElementById('batch-opened-date-input');
+            const checkInp = document.getElementById('batch-opened-check');
+            if (!dateInp || !checkInp) return;
+            syncDatePlaceholder(dateInp);
+            checkInp.checked = !!dateInp.value;
+        }
+
+        function changeBatchAfterOpenDays(delta) {
+            const inp = document.getElementById('batch-after-open-input');
+            if (!inp) return;
+            const raw = String(inp.value || '').trim();
+
+            if (delta > 0) {
+                if (raw === '') {
+                    inp.value = '0';
+                } else {
+                    const num = Math.max(0, parseInt(raw, 10) || 0);
+                    inp.value = String(num + delta);
+                }
+            } else if (delta < 0) {
+                if (raw === '') {
+                    inp.value = '';
+                } else {
+                    const num = parseInt(raw, 10);
+                    if (!Number.isFinite(num) || num <= 0) {
+                        inp.value = '';
+                    } else {
+                        inp.value = String(num - 1);
+                    }
+                }
+            }
+
+            onBatchAfterOpenDaysInput();
+        }
+
+        function onBatchAfterOpenDaysInput() {
+            const daysInp = document.getElementById('batch-after-open-input');
+            const dateInp = document.getElementById('batch-opened-date-input');
+            if (!daysInp || !dateInp) return;
+            const days = parseAfterOpenDays(daysInp.value);
+            if (days !== null && dateInp.value) {
+                calculateDateAfterDaysFrom(dateInp.value, days);
+            }
+        }
+
+        function saveBatchOpenState() {
+            if (!activeBatchOpenKey || !inventory[activeBatchOpenKey]) return;
+            const targetKey = activeBatchOpenKey;
+            const item = inventory[targetKey];
+
+            const checkInp = document.getElementById('batch-opened-check');
+            const dateInp = document.getElementById('batch-opened-date-input');
+            const daysInp = document.getElementById('batch-after-open-input');
+
+            item.opened = !!(checkInp && checkInp.checked);
+            if (item.opened) {
+                item.openedDate = (dateInp && dateInp.value) ? dateInp.value : formatLocalDate(new Date());
+            } else {
+                delete item.openedDate;
+            }
+
+            item.afterOpenDays = parseAfterOpenDays(daysInp ? daysInp.value : '');
+            if (item.opened && item.afterOpenDays !== null) {
+                item.expiry = calculateDateAfterDaysFrom(item.openedDate, item.afterOpenDays);
+            }
+
+            item.updatedAt = Date.now();
+            item.updatedTime = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+
+            closeBatchOpenPanel();
+            closeBatchSelectModal();
+            playBeep('IN');
+            const numLabel = item.itemNumber ? ` (#${item.itemNumber})` : '';
+            const msg = item.opened
+                ? `🟡 Otvorené: ${item.name}${numLabel}`
+                : `✅ Stav otvorenia upravený: ${item.name}${numLabel}`;
+            showToast(msg);
+            updateStatus(msg, `Zostáva: ${item.qty} ks`, true);
+            updateLastScannedBar(msg, '#eab308');
+            highlightAndSaveItem(targetKey);
+        }
+
         function closeBatchSelectModal() {
+            closeBatchOpenPanel();
             document.getElementById('batch-select-modal').style.display = 'none';
             lastScanTime = Date.now();
         }
@@ -7151,6 +7385,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v118:
         }
 
         function disconnectCloud() {
+            if (!confirm('Naozaj chcete odpojiť Cloud synchronizáciu?\n(URL databázy a kľúč budú z tohto zariadenia vymazané.)')) return;
             cloudConfig = { url: '', room: cloudConfig.room || '', geminiKey: cloudConfig.geminiKey || '', secret: '' };
             localStorage.setItem('fridge_cloud', JSON.stringify(cloudConfig));
             document.getElementById('sync-dot').classList.remove('online');
