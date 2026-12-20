@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v122</title>
+    <title>Zásobáreň v123</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -826,6 +826,19 @@
             max-height: 92dvh;
             display: flex;
             flex-direction: column;
+        }
+
+        #batch-select-modal .modal-content {
+            min-height: 76dvh;
+            max-height: 92dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #batch-select-list {
+            flex: 1;
+            min-height: 0;
+            max-height: none;
         }
 
         #scanner-modal .modal-content {
@@ -1730,7 +1743,7 @@
                 <div class="inv-top-row">
                     <div class="inv-title-wrap">
                         <strong>🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</strong>
-                        <span class="ver-badge">v122</span>
+                        <span class="ver-badge">v123</span>
                         <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
                     </div>
                     <div class="inv-top-actions">
@@ -1748,9 +1761,12 @@
             </div>
 
             <div class="filter-bar">
-                <div class="search-wrap">
-                    <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
-                    <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
+                <div style="display:flex; gap:6px; align-items:stretch;">
+                    <div class="search-wrap" style="flex:1; min-width:0;">
+                        <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
+                        <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
+                    </div>
+                    <button type="button" id="btn-search-everywhere" onclick="openGlobalSearchModal()" title="Hľadať vo všetkých zásobárňach" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:8px; padding:0 10px; font-size:0.8rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0;">🌐 Všade</button>
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
@@ -1942,6 +1958,19 @@
         </div>
     </div>
 
+    <div class="modal" id="global-search-modal" style="z-index: 112;">
+        <div class="modal-content" style="min-height: 76dvh; max-height: 92dvh; border: 3px solid #2563eb;">
+            <h3>🌐 Hľadať vo všetkých zásobárňach</h3>
+            <div class="search-wrap">
+                <input type="text" id="global-search-input" placeholder="🔍 Zadajte názov, # alebo EAN..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderGlobalSearchResults()">
+            </div>
+            <div id="global-search-results" class="batch-list" style="flex:1; min-height:0; max-height:none;"></div>
+            <div class="modal-actions">
+                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeGlobalSearchModal()">Späť</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="batch-select-modal" style="z-index: 115;">
         <div class="modal-content" style="border: 3px solid var(--color-out);">
             <h3 id="batch-select-title">🔴 Výsledky pre</h3>
@@ -1959,7 +1988,7 @@
         <div class="modal-content" style="border: 3px solid var(--color-open);">
             <h3 id="batch-open-item-title" style="color:#fde047;">🟡 Zmena pre:</h3>
             <div class="form-block">
-                <div class="buy-field" style="padding-bottom: 10px; border-bottom: 1px solid #2e2e36;">
+                <div class="buy-field" style="padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid #3f3f46;">
                     <label for="batch-consume-qty-input">Zlikvidovať (ks)</label>
                     <div class="qty-stepper">
                         <button type="button" class="qty-step-btn" onclick="changeBatchConsumeQty(-1)" aria-label="Ubrať kus">−</button>
@@ -2022,7 +2051,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v122</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v123</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -2375,11 +2404,11 @@
         initDynamicPwaManifest();
 
         const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v122 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v123 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
-1. Poradiť sa o nápadoch a vplyvoch: pred každým návrhom najprv pomenovať všetky miesta v kóde, ktoré zmena ovplyvní, upozorniť na prípadné vedľajšie účinky alebo riziká a opýť sa iba na skutočné nejasnosti.
+1. Poradiť sa o nápadoch a vplyvoch: pred každým návrhom najprv pomenovať všetky miesta v kóde, ktoré zmena ovplyvní, upozorniť na prípadné vedľajšie účinky alebo riziká a opýtať sa iba na skutočné nejasnosti.
 2. Pripraviť presný technický prompt pre Google AI Studio: spísať jednoznačné zadanie úprav nad aktuálnym kódom (uviesť konkrétne CSS selektory, ID elementov, názvy JS funkcií a zákaz markdown značiek na výstupe).
 3. Skontrolovať kód pred GitHubom: overiť kompletnosť HTML/CSS/JS od <!DOCTYPE html> po </html>, absenciu chýb a zachovanie všetkých existujúcich funkcií pred nasadením na GitHub Pages.
 
@@ -2391,12 +2420,11 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
 
-NOVINKY VO VERZII v122:
-- Menšie a vyvážené nadpisy v dialógových oknách (.modal-content h3 { font-size: 1.02rem; font-weight: 800; line-height: 1.3; word-break: break-word; }).
-- Upravené texty v #batch-select-modal ("🔴 Výsledky pre: ...", "Vyberte položku a zvoľte akciu dole:", tlačidlo "Zlikvidovať") a v #batch-open-modal ("🟡 Zmena pre: ... • X ks", "Zlikvidovať (ks)" s oddeľovacou čiarou).
-- Pridaný presun položiek medzi zásobárňami cez tlačidlo #btn-edit-move-room v #edit-modal a nové okno #move-batch-modal (z-index: 122) vrátane synchronizácie cieľovej zásobárne do Firebase Cloudu.
+NOVINKY VO VERZII v123:
+- Oprava zdvojeného „Výsledky pre“ v manualNoEan(), vertikálne natiahnutie červeného okna #batch-select-modal a väčšie odsadenie oddeľovacej čiary v #batch-open-modal.
+- Vyhľadávanie naprieč všetkými zásobárňami naraz cez tlačidlo 🌐 Všade (#btn-search-everywhere) a modálne okno #global-search-modal.
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v123:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s tmavočerveným kruhom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: zelené tlačidlo s tmavozeleným kruhom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
@@ -2411,10 +2439,10 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v122), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v123), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
-6. Skener kódov, trvanlivosť, upozornenia a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
+6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie a viac zásobární:
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
         let currentMode = 'OUT';
@@ -2697,7 +2725,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
         async function copyAiStarterPrompt() {
             const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
             const msg = copied
-                ? '✅ Štartovací prompt v122 skopírovaný do schránky'
+                ? '✅ Štartovací prompt v123 skopírovaný do schránky'
                 : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
             const feedbackEl = document.getElementById('mgmt-feedback');
@@ -3429,6 +3457,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
                 'alerts-modal',
                 'shopping-modal',
                 'sources-modal',
+                'global-search-modal',
                 'batch-select-modal',
                 'batch-open-modal',
                 'edit-modal',
@@ -3450,7 +3479,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
             if (!isCameraRunning) return false;
             const camOverlayOpen = document.getElementById('camera-overlay-modal')?.style.display === 'flex';
             if (camOverlayOpen) {
-                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'batch-select-modal', 'batch-open-modal', 'move-batch-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
+                const higherModals = ['alerts-modal', 'shopping-modal', 'sources-modal', 'global-search-modal', 'batch-select-modal', 'batch-open-modal', 'move-batch-modal', 'management-modal', 'sound-modal', 'cloud-qr-modal', 'cloud-pin-unlock-modal', 'rooms-list-modal'];
                 const blocked = higherModals.some(id => {
                     const el = document.getElementById(id);
                     return el && el.style.display === 'flex';
@@ -3461,6 +3490,118 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
             }
             if (isOverlayModalOpen()) return false;
             return document.getElementById('scanner-modal')?.style.display === 'flex';
+        }
+
+        function openGlobalSearchModal() {
+            const modal = document.getElementById('global-search-modal');
+            const inp = document.getElementById('global-search-input');
+            const mainSearch = document.getElementById('search-input');
+            if (!modal || !inp) return;
+            inp.value = mainSearch ? mainSearch.value : '';
+            modal.style.display = 'flex';
+            renderGlobalSearchResults();
+            scrollModalToTop('global-search-modal');
+            setTimeout(() => inp.focus(), 50);
+        }
+
+        function closeGlobalSearchModal() {
+            blurActiveElement();
+            const modal = document.getElementById('global-search-modal');
+            if (modal) modal.style.display = 'none';
+            lastScanTime = Date.now();
+        }
+
+        function renderGlobalSearchResults() {
+            const resultsEl = document.getElementById('global-search-results');
+            const inp = document.getElementById('global-search-input');
+            if (!resultsEl || !inp) return;
+
+            const query = inp.value.trim().toLowerCase();
+            if (!query) {
+                resultsEl.innerHTML = `<div style="font-size:0.86rem; color:var(--text-muted); text-align:center; padding:18px;">Zadajte hľadaný názov alebo kód...</div>`;
+                return;
+            }
+
+            const currentRoomId = getCurrentRoomId();
+            const visibleRooms = ensureRoomInList(currentRoomId).filter(r => r.visible !== false);
+            const matches = [];
+
+            visibleRooms.forEach(r => {
+                let roomInv = {};
+                if (r.id === currentRoomId) {
+                    roomInv = inventory;
+                } else {
+                    let rawInv = {};
+                    try {
+                        rawInv = JSON.parse(localStorage.getItem(getStorageKeys(r.id).inventory)) || {};
+                    } catch (e) {
+                        rawInv = {};
+                    }
+                    roomInv = migrateInventoryData(rawInv, 1).inventory;
+                }
+
+                Object.keys(roomInv).forEach(batchKey => {
+                    const item = roomInv[batchKey];
+                    if (!item || (Number(item.qty) || 0) <= 0) return;
+
+                    const storedDays = getStoredAfterOpenDays(item);
+                    const daysStr = storedDays !== '' ? `po otvorení ${storedDays} dní` : '';
+                    const eanStr = getItemEan(batchKey, item).toLowerCase();
+                    const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
+                    const isMatch = (item.name || '').toLowerCase().includes(query) ||
+                        daysStr.includes(query) ||
+                        (item.afterOpenNote || '').toLowerCase().includes(query) ||
+                        eanStr.includes(query) ||
+                        numStr.includes(query) ||
+                        batchKey.toLowerCase().includes(query);
+
+                    if (isMatch) {
+                        matches.push({
+                            roomId: r.id,
+                            roomLabel: r.label || r.id,
+                            batchKey,
+                            item
+                        });
+                    }
+                });
+            });
+
+            if (matches.length === 0) {
+                resultsEl.innerHTML = `<div style="font-size:0.86rem; color:var(--text-muted); text-align:center; padding:18px;">❌ Žiadne položky sa nenašli v žiadnej zásobárni.</div>`;
+                return;
+            }
+
+            resultsEl.innerHTML = '';
+            matches.forEach(m => {
+                const { roomId, roomLabel, batchKey, item } = m;
+                const qty = Number(item.qty) || 0;
+                const expBadge = item.expiry
+                    ? getExpiryBadgeHtml(item.expiry)
+                    : '<span class="badge badge-exp-ok">Bez dátumu spotreby</span>';
+
+                const row = document.createElement('div');
+                row.className = 'batch-btn';
+                row.onclick = () => {
+                    closeGlobalSearchModal();
+                    if (roomId !== getCurrentRoomId()) {
+                        onFridgeSwitch(roomId);
+                    }
+                    highlightAndSaveItem(batchKey);
+                };
+
+                row.innerHTML = `
+                    <div class="batch-btn-info">
+                        <div class="batch-btn-title">${escapeHtml(item.name || 'Produkt')}</div>
+                        <div class="batch-btn-meta">
+                            <span class="badge" style="background:#1e3a8a; color:#dbeafe;">🏠 ${escapeHtml(roomLabel)}</span>
+                            ${item.itemNumber ? `<span class="badge badge-num">#${escapeHtml(String(item.itemNumber))}</span>` : ''}
+                            ${expBadge}
+                        </div>
+                    </div>
+                    <div class="batch-btn-qty">${qty} ks</div>
+                `;
+                resultsEl.appendChild(row);
+            });
         }
 
         function updateShoppingButton() {
@@ -5833,7 +5974,7 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v122:
 
             playBeep('OUT');
             const allSameName = matches.every(k => (inventory[k].name || '').trim().toLowerCase() === (inventory[matches[0]].name || '').trim().toLowerCase());
-            const modalTitle = allSameName ? inventory[matches[0]].name : `Výsledky pre "${val}"`;
+            const modalTitle = allSameName ? inventory[matches[0]].name : `"${val}"`;
             openBatchSelectModal(matches, modalTitle);
         }
 
