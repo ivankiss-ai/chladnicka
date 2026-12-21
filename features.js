@@ -95,7 +95,7 @@ function setVoiceListeningState(listening) {
         btn.innerText = '🛑 Zastaviť nahrávanie';
         btn.style.background = '#ea580c';
     } else {
-        btn.innerText = '🎙️ Začnite hovoriť...';
+        btn.innerHTML = MIC_SVG_ICON + ' <span>Začnite hovoriť...</span>';
         btn.style.background = '#dc2626';
     }
 }

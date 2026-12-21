@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v127</title>
+    <title>Zásobáreň v128</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,9 +13,28 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=127">
+    <link rel="stylesheet" href="style.css?v=128">
 </head>
 <body>
+
+    <div class="inv-top-row">
+        <div class="inv-title-wrap">
+            <strong>ZÁSOBÁREŇ</strong>
+            <span class="ver-badge">v128</span>
+            <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
+        </div>
+        <div class="inv-top-actions">
+            <button type="button" id="btn-voice-assistant" class="alerts-btn" onclick="openVoiceModal()" title="Hlasový asistent"></button>
+            <button type="button" id="btn-shopping" class="alerts-btn" onclick="openShoppingModal()" title="Nákupný zoznam">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span class="alerts-count" id="shopping-count">0</span>
+            </button>
+            <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
+                <span id="alerts-bell-icon" style="display:inline-flex; align-items:center;"></span>
+                <span class="alerts-count" id="alerts-count">0</span>
+            </button>
+        </div>
+    </div>
 
     <div class="modes-bar">
         <button id="btn-out" class="mode-btn" onclick="openScannerModal('OUT')">
@@ -32,37 +51,20 @@
     <div class="main-layout">
         <div class="inventory-panel">
             <div class="inv-header">
-                <div class="inv-top-row">
-                    <div class="inv-title-wrap">
-                        <strong>ZÁSOBÁREŇ</strong>
-                        <span class="ver-badge">v127</span>
-                        <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
-                    </div>
-                    <div class="inv-top-actions">
-                        <button type="button" id="btn-voice-assistant" class="alerts-btn" onclick="openVoiceModal()" title="Hlasový asistent" style="background:#1e3a8a; border-color:#3b82f6; color:#ffffff;">🎤</button>
-                        <button type="button" id="btn-shopping" class="alerts-btn" onclick="openShoppingModal()" title="Nákupný zoznam">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                            <span class="alerts-count" id="shopping-count">0</span>
-                        </button>
-                        <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
-                            <span id="alerts-bell-icon" style="display:inline-flex; align-items:center;"></span>
-                            <span class="alerts-count" id="alerts-count">0</span>
-                        </button>
-                    </div>
-                </div>
                 <div class="fridge-switcher-row">
                     <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
-                    <div class="fridge-counts-wrap"><span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</div>
+                    <div class="fridge-counts-wrap"><span><span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</span></div>
                 </div>
             </div>
 
             <div class="filter-bar">
                 <div style="display:flex; gap:6px; align-items:stretch;">
                     <div class="search-wrap" style="flex:1; min-width:0;">
-                        <input type="text" id="search-input" placeholder="🔍 Hľadať produkt..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
+                        <span id="search-field-icon" class="search-field-icon"></span>
+                        <input type="text" id="search-input" placeholder="Hľadať produkt tu ..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
                         <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
                     </div>
-                    <button type="button" id="btn-search-everywhere" onclick="openGlobalSearchModal()" title="Hľadať vo všetkých zásobárňach" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:0; padding:0 10px; font-size:0.8rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0;">🌐 Všade</button>
+                    <button type="button" id="btn-search-everywhere" onclick="openGlobalSearchModal()" title="Hľadať vo všetkých zásobárňach" style="background:#121214; color:#ffffff; border:1px solid #333; border-radius:0; padding:0 10px; gap:5px; font-size:0.8rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0;"><span>Všade</span></button>
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
@@ -347,7 +349,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v127</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v128</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -540,7 +542,7 @@
         <div class="modal-content" style="border: 3px solid #3b82f6;">
             <h3>🎤 Hlasový asistent</h3>
             <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Uložil som dva vrtáky“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
-            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer;">🎙️ Začnite hovoriť...</button>
+            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;"><span>Začnite hovoriť...</span></button>
             <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
             <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
             <div class="modal-actions">
@@ -619,7 +621,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=127"></script>
-    <script src="features.js?v=127"></script>
+    <script src="core.js?v=128"></script>
+    <script src="features.js?v=128"></script>
 </body>
 </html>

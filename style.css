@@ -461,6 +461,9 @@ body.flash-error { background-color: #450a0a; }
     justify-content: space-between;
     align-items: center;
     gap: 6px;
+    padding: 6px 10px 4px 10px;
+    background: #09090b;
+    flex-shrink: 0;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -660,6 +663,17 @@ body.flash-error { background-color: #450a0a; }
     width: 100%;
     display: flex;
     align-items: center;
+}
+
+.search-field-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #71717a;
+    display: inline-flex;
+    pointer-events: none;
+    z-index: 2;
 }
 
 .search-wrap input {
