@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v128</title>
+    <title>Zásobáreň v129</title>
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,14 +13,14 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=128">
+    <link rel="stylesheet" href="style.css?v=129">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">v128</span>
+            <span class="ver-badge">v129</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -64,7 +64,7 @@
                         <input type="text" id="search-input" placeholder="Hľadať produkt tu ..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderInventory()">
                         <button class="clear-search" id="clear-search-btn" onclick="clearSearch()">✕</button>
                     </div>
-                    <button type="button" id="btn-search-everywhere" onclick="openGlobalSearchModal()" title="Hľadať vo všetkých zásobárňach" style="background:#121214; color:#ffffff; border:1px solid #333; border-radius:0; padding:0 10px; gap:5px; font-size:0.8rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0;"><span>Všade</span></button>
+                    <button type="button" id="btn-search-everywhere" onclick="openGlobalSearchModal()" title="Hľadať vo všetkých zásobárňach" style="background:#121214; border:1px solid #333; border-radius:0; padding:0 10px; gap:5px; font-size:0.8rem; font-weight:800; white-space:nowrap; cursor:pointer; flex-shrink:0;"><span>Všade</span></button>
                 </div>
                 <div class="sort-row">
                     <select id="sort-select" class="sort-select" onchange="renderInventory()">
@@ -349,7 +349,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v128</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v129</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -621,7 +621,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=128"></script>
-    <script src="features.js?v=128"></script>
+    <script src="core.js?v=129"></script>
+    <script src="features.js?v=129"></script>
 </body>
 </html>
