@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=126">
+    <link rel="stylesheet" href="style.css?v=126g">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
                 </div>
                 <div class="fridge-switcher-row">
                     <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
-                    <div class="fridge-counts-wrap">🧊 <span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</div>
+                    <div class="fridge-counts-wrap"><span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</div>
                 </div>
             </div>
 
@@ -540,12 +540,12 @@
         <div class="modal-content" style="border: 3px solid #3b82f6;">
             <h3>🎤 Hlasový asistent</h3>
             <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Uložil som dva vrtáky“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
-            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer;">🎙️ Začať hovoriť</button>
+            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer;">🎙️ Začnite hovoriť...</button>
             <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
             <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeVoiceModal()">Späť</button>
-                <button type="button" id="btn-voice-exec" style="background:var(--color-in); color:#000000; min-height:50px;" onclick="executeVoiceCommand()">✅ Vykonať</button>
+                <button type="button" id="btn-voice-exec" style="background:var(--color-in); color:#000000; min-height:50px;" onclick="executeVoiceCommand()">✓ Vykonať</button>
             </div>
         </div>
     </div>
@@ -619,7 +619,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=126"></script>
-    <script src="features.js?v=126"></script>
+    <script src="core.js?v=126g"></script>
+    <script src="features.js?v=126g"></script>
 </body>
 </html>

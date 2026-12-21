@@ -83,6 +83,10 @@ function normalizeForVoiceSearch(str) {
         .trim();
 }
 
+let voiceRetryCount = 0;
+let voiceStartTimestamp = 0;
+let voiceSessionTimer = null;
+
 function setVoiceListeningState(listening) {
     isVoiceListening = !!listening;
     const btn = document.getElementById('btn-voice-rec');
@@ -91,15 +95,22 @@ function setVoiceListeningState(listening) {
         btn.innerText = '🛑 Zastaviť nahrávanie';
         btn.style.background = '#ea580c';
     } else {
-        btn.innerText = '🎙️ Začať hovoriť';
+        btn.innerText = '🎙️ Začnite hovoriť...';
         btn.style.background = '#dc2626';
     }
 }
 
 function stopVoiceRecognition() {
+    voiceRetryCount = 99;
+    if (voiceSessionTimer) {
+        clearTimeout(voiceSessionTimer);
+        voiceSessionTimer = null;
+    }
     if (voiceRecognition) {
-        try { voiceRecognition.stop(); } catch (e) {}
+        const rec = voiceRecognition;
         voiceRecognition = null;
+        try { rec.abort(); } catch (e) {}
+        try { rec.stop(); } catch (e) {}
     }
     setVoiceListeningState(false);
 }
@@ -125,6 +136,135 @@ function closeVoiceModal() {
     lastScanTime = Date.now();
 }
 
+function startVoiceSession(isRetry = false) {
+    const statusEl = document.getElementById('voice-status-text');
+    const inp = document.getElementById('voice-transcript-input');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+        setVoiceListeningState(false);
+        if (statusEl) statusEl.innerText = '⚠️ Váš prehliadač nepodporuje rozpoznávanie reči. Napíšte príkaz ručne nižšie.';
+        if (inp) inp.focus();
+        return;
+    }
+
+    if (voiceRetryCount >= 99) return;
+    if (!isRetry) {
+        voiceRetryCount = 0;
+    }
+
+    if (voiceRecognition) {
+        const oldRec = voiceRecognition;
+        voiceRecognition = null;
+        try { oldRec.abort(); } catch (e) {}
+        try { oldRec.stop(); } catch (e) {}
+    }
+
+    try {
+        const rec = new SpeechRec();
+        voiceRecognition = rec;
+        rec.lang = 'sk-SK';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        let gotFinalResult = false;
+        let gotAnySpeech = false;
+        let retryScheduled = false;
+        voiceStartTimestamp = Date.now();
+
+        rec.onstart = () => {
+            if (voiceRecognition !== rec) return;
+            voiceStartTimestamp = Date.now();
+            setVoiceListeningState(true);
+            if (statusEl) statusEl.innerText = '🎧 Počúvam... hovorte po slovensky.';
+        };
+
+        rec.onresult = (event) => {
+            if (voiceRecognition !== rec) return;
+            let interimTranscript = '';
+            let finalTranscript = '';
+            for (let i = 0; i < event.results.length; i++) {
+                const res = event.results[i];
+                const txt = res[0]?.transcript || '';
+                if (res.isFinal) {
+                    finalTranscript += txt;
+                } else {
+                    interimTranscript += txt;
+                }
+            }
+            const combined = (finalTranscript || interimTranscript).trim();
+            if (combined) {
+                gotAnySpeech = true;
+                if (inp) inp.value = combined;
+            }
+            if (finalTranscript.trim() && !gotFinalResult) {
+                gotFinalResult = true;
+                voiceRecognition = null;
+                try { rec.stop(); } catch (e) {}
+                setVoiceListeningState(false);
+                if (statusEl) statusEl.innerText = '⏳ Spracúvam príkaz cez Gemini AI...';
+                executeVoiceCommand();
+            }
+        };
+
+        rec.onerror = (event) => {
+            if (voiceRecognition !== rec) return;
+            const elapsed = Date.now() - voiceStartTimestamp;
+            const errCode = event?.error || '';
+            if ((errCode === 'aborted' || errCode === 'no-speech') && elapsed <= 1500 && voiceRetryCount < 1 && !gotFinalResult) {
+                voiceRetryCount++;
+                retryScheduled = true;
+                voiceRecognition = null;
+                try { rec.abort(); } catch (e) {}
+                if (voiceSessionTimer) clearTimeout(voiceSessionTimer);
+                voiceSessionTimer = setTimeout(() => {
+                    voiceSessionTimer = null;
+                    if (voiceRetryCount <= 1 && isVoiceListening) {
+                        startVoiceSession(true);
+                    }
+                }, 180);
+                return;
+            }
+            voiceRecognition = null;
+            setVoiceListeningState(false);
+            if (statusEl) statusEl.innerText = `⚠️ Chyba mikrofónu (${errCode || 'neznáma'}). Skúste príkaz napísať ručne.`;
+        };
+
+        rec.onend = () => {
+            if (voiceRecognition !== rec) return;
+            const elapsed = Date.now() - voiceStartTimestamp;
+            if (!gotFinalResult && !retryScheduled && !gotAnySpeech && elapsed <= 1200 && voiceRetryCount < 1) {
+                voiceRetryCount++;
+                retryScheduled = true;
+                voiceRecognition = null;
+                if (voiceSessionTimer) clearTimeout(voiceSessionTimer);
+                voiceSessionTimer = setTimeout(() => {
+                    voiceSessionTimer = null;
+                    if (voiceRetryCount <= 1 && isVoiceListening) {
+                        startVoiceSession(true);
+                    }
+                }, 180);
+                return;
+            }
+            voiceRecognition = null;
+            if (!gotFinalResult && !retryScheduled) {
+                const currentVal = (inp ? inp.value : '').trim();
+                setVoiceListeningState(false);
+                if (currentVal && gotAnySpeech) {
+                    if (statusEl) statusEl.innerText = '⏳ Spracúvam príkaz cez Gemini AI...';
+                    executeVoiceCommand();
+                }
+            }
+        };
+
+        rec.start();
+    } catch (e) {
+        voiceRecognition = null;
+        setVoiceListeningState(false);
+        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa spustiť mikrofón. Napíšte príkaz ručne.';
+    }
+}
+
 function toggleVoiceRecognition() {
     unlockAudio();
     const statusEl = document.getElementById('voice-status-text');
@@ -143,41 +283,19 @@ function toggleVoiceRecognition() {
         return;
     }
 
-    try {
-        voiceRecognition = new SpeechRec();
-        voiceRecognition.lang = 'sk-SK';
-        voiceRecognition.interimResults = false;
-        voiceRecognition.maxAlternatives = 1;
+    voiceRetryCount = 0;
+    setVoiceListeningState(true);
+    const btn = document.getElementById('btn-voice-rec');
+    if (btn) btn.innerText = '⏳ Pripravujem mikrofón...';
+    if (statusEl) statusEl.innerText = '⏳ Pripravujem mikrofón...';
 
-        voiceRecognition.onstart = () => {
-            setVoiceListeningState(true);
-            if (statusEl) statusEl.innerText = '🎧 Počúvam... hovorte po slovensky.';
-        };
-
-        voiceRecognition.onresult = (event) => {
-            const transcript = event?.results?.[0]?.[0]?.transcript || '';
-            if (inp) inp.value = transcript;
-            setVoiceListeningState(false);
-            if (transcript.trim()) {
-                if (statusEl) statusEl.innerText = '⏳ Spracúvam príkaz cez Gemini AI...';
-                executeVoiceCommand();
-            }
-        };
-
-        voiceRecognition.onerror = (event) => {
-            setVoiceListeningState(false);
-            if (statusEl) statusEl.innerText = `⚠️ Chyba mikrofónu (${event.error || 'neznáma'}). Skúste príkaz napísať ručne.`;
-        };
-
-        voiceRecognition.onend = () => {
-            setVoiceListeningState(false);
-        };
-
-        voiceRecognition.start();
-    } catch (e) {
-        setVoiceListeningState(false);
-        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa spustiť mikrofón. Napíšte príkaz ručne.';
-    }
+    if (voiceSessionTimer) clearTimeout(voiceSessionTimer);
+    voiceSessionTimer = setTimeout(() => {
+        voiceSessionTimer = null;
+        if (voiceRetryCount < 99 && isVoiceListening) {
+            startVoiceSession(false);
+        }
+    }, 120);
 }
 
 async function executeVoiceCommand() {
