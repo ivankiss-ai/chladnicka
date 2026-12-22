@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v134</title>
+    <title>Zásobáreň 135</title>
     <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
-    <meta property="og:title" content="Zásobáreň v134">
+    <meta property="og:title" content="Zásobáreň 135">
     <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=134">
+    <link rel="stylesheet" href="style.css?v=135">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">v134</span>
+            <span class="ver-badge">135</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -75,8 +75,8 @@
                         <option value="change-asc">Zmena (od najstaršej)</option>
                         <option value="exp-asc">Spotreba (od najskoršej) ↓</option>
                         <option value="exp-desc">Spotreba (od najstaršej)</option>
-                        <option value="batch-desc">Poradie # (od najvyššieho) ↓</option>
-                        <option value="batch-asc">Poradie # (od najnižšieho)</option>
+                        <option value="batch-desc">Por.č. (od najvyššieho) ↓</option>
+                        <option value="batch-asc">Por.č. (od najnižšieho)</option>
                         <option value="alpha-asc">Názov (A..Z) ↓</option>
                         <option value="alpha-desc">Názov (Z..A)</option>
                     </select>
@@ -109,10 +109,18 @@
             </div>
             <div class="shopping-add-box">
                 <div class="shopping-add-inputs">
-                    <input type="text" id="shopping-manual-input" placeholder="Zadajte NÁZOV položky..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') addManualShoppingItem()">
+                    <input type="text" id="shopping-manual-input" placeholder="Zadajte NÁZOV položky alebo úlohu..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') addManualShoppingItem()">
                     <input type="text" id="shopping-ean-input" name="non-password-barcode-field" placeholder="Zadajte EAN položky..." inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') addManualShoppingItem()">
                 </div>
-                <button type="button" onclick="addManualShoppingItem()">+ Pridať</button>
+                <div class="shopping-add-btns">
+                    <button type="button" class="shop-add-item-btn" onclick="addManualShoppingItem()">+ Tovar</button>
+                    <button type="button" class="shop-add-task-btn" onclick="addManualShoppingTask()">+ Úloha</button>
+                </div>
+            </div>
+            <div class="shopping-filter-bar" id="shopping-filter-bar">
+                <button type="button" class="shop-filter-btn active" data-filter="ALL" onclick="setShoppingFilterMode('ALL')">Všetko</button>
+                <button type="button" class="shop-filter-btn" data-filter="ITEMS" onclick="setShoppingFilterMode('ITEMS')">Nákup</button>
+                <button type="button" class="shop-filter-btn" data-filter="TASKS" onclick="setShoppingFilterMode('TASKS')">Úlohy</button>
             </div>
             <div id="shopping-list" class="shopping-list-wrap"></div>
             <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Pridať do zásob a odškrtnúť si &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
@@ -336,23 +344,23 @@
                     <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openCloudModal)">
-                            <span class="mgmt-btn-title">☁️ Cloud</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-cloud" class="mgmt-btn-icon"></span><span>Cloud</span></span>
                             <span class="mgmt-btn-sub">Firebase a API</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openCloudQrModal)">
-                            <span class="mgmt-btn-title" style="white-space:nowrap;">📱 Zdieľať QR</span>
+                            <span class="mgmt-btn-title" style="white-space:nowrap;"><span id="mgmt-icon-qr" class="mgmt-btn-icon"></span><span>Zdieľať QR</span></span>
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openRoomsListModal)">
-                            <span class="mgmt-btn-title">🏠 Zásobárne</span>
-                            <span class="mgmt-btn-sub">Zobraziť, skryť, premenovať alebo vymazať</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-rooms" class="mgmt-btn-icon"></span><span>Zásobárne</span></span>
+                            <span class="mgmt-btn-sub">Zobraziť, skryť, vybrať, premenovať, vymazať, vytvoriť</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openSoundModal)">
-                            <span class="mgmt-btn-title">🔊 Zvuky</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-sound" class="mgmt-btn-icon"></span><span>Zvuky</span></span>
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v134</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-version" class="mgmt-btn-icon"></span><span>Aplikácia verzia 135</span></span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -362,19 +370,19 @@
                     <div class="mgmt-section-title">📊 REPORTY</div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportFridgeStatus();">
-                            <span class="mgmt-btn-title">📋 Stav zásob</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-status" class="mgmt-btn-icon"></span><span>Stav zásob</span></span>
                             <span class="mgmt-btn-sub">Kompletný + bilancia</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAlertsReport();">
-                            <span class="mgmt-btn-title">🔔 Na spotrebu</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-alerts" class="mgmt-btn-icon"></span><span>Na spotrebu</span></span>
                             <span class="mgmt-btn-sub">Po záruke a otvorené</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportShoppingReport();">
-                            <span class="mgmt-btn-title">🛒 Nákupný zoznam</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-shopping" class="mgmt-btn-icon"></span><span>Nákupný zoznam</span></span>
                             <span class="mgmt-btn-sub">Zoznam do obchodu</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAllRoomsReport();">
-                            <span class="mgmt-btn-title">🏠 Všetky zásobárne</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-all-rooms" class="mgmt-btn-icon"></span><span>Všetky zásobárne</span></span>
                             <span class="mgmt-btn-sub">Súhrn domácnosti</span>
                         </button>
                     </div>
@@ -544,21 +552,22 @@
     <div class="modal" id="voice-modal" style="z-index: 124;">
         <div class="modal-content" style="border: 3px solid #3b82f6;">
             <h3 id="voice-modal-heading" class="voice-modal-heading"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>HLASOVÝ ASISTENT</span></h3>
+            <div class="voice-examples-title">Príklady príkazov:</div>
             <ul class="voice-examples-list">
-                <li>„Pridaj do nákupu dve maslá a mlieko“</li>
-                <li>„Kúpiť chlieb, vajcia a syr“</li>
-                <li>„Uložil som dvoje zimné topánky“</li>
-                <li>„Pridaj do zásob olivový olej“</li>
-                <li>„Úloha: Ísť do obchodu“</li>
-                <li>„Mám úlohu objednať sa k lekárovi“</li>
-                <li>„Otvoril som džem na 5 dní“</li>
-                <li>„Položka 53 vydrží 10 dní“</li>
-                <li>„Minul som jogurt“</li>
-                <li>„Spotreboval som dva kusy mlieka“</li>
-                <li>„Nájdi zimné topánky“</li>
+                <li>Pridaj do nákupu dve maslá a mlieko</li>
+                <li>Kúpiť chlieb, vajcia a syr</li>
+                <li>Uložil som dvoje zimné topánky</li>
+                <li>Pridaj do zásob olivový olej</li>
+                <li>Úloha: Ísť do obchodu</li>
+                <li>Mám úlohu objednať sa k lekárovi</li>
+                <li>Otvoril som džem na 5 dní</li>
+                <li>Položka 53 vydrží 10 dní</li>
+                <li>Minul som jogurt</li>
+                <li>Spotreboval som dva kusy mlieka</li>
+                <li>Nájdi zimné topánky</li>
             </ul>
             <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Stlačte a hovorte... (1)</span></button>
-            <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
+            <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;">Najprv stlačte červené tlačidlo vyššie</div>
             <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:#ffffff; min-height:50px;" onclick="closeVoiceModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
@@ -623,7 +632,7 @@
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
             <h3 style="display:flex; align-items:center; justify-content:center; gap:7px; text-align:center; width:100%;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>ZÁSOBÁRNE</span></h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete). Cez ikonu ceruzky ich možno premenovať a cez ikonu koša natrvalo vymazať vrátane všetkých dát.</p>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete mať k dispozícii v hlavnom menu. Kliknutím na niektorú zásobáreň zvolíte predvolenú.</p>
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
@@ -636,7 +645,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=134"></script>
-    <script src="features.js?v=134"></script>
+    <script src="core.js?v=135"></script>
+    <script src="features.js?v=135"></script>
 </body>
 </html>

@@ -139,7 +139,7 @@ function openVoiceModal() {
     if (!modal) return;
     voiceAttemptNumber = 1;
     voiceAttemptHadResult = false;
-    if (statusEl) statusEl.innerText = 'Najprv stlačte červené tlačidlo nižšie';
+    if (statusEl) statusEl.innerText = 'Najprv stlačte červené tlačidlo vyššie';
     if (inp) inp.value = '';
     setVoiceListeningState(false);
     modal.style.display = 'flex';
