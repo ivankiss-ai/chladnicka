@@ -155,8 +155,8 @@ body.flash-error { background-color: #450a0a; }
 }
 
 #btn-in {
-    background: var(--color-in);
-    color: #000000;
+    background: #16a34a;
+    color: #ffffff;
 }
 
 #btn-mgmt {
@@ -174,7 +174,8 @@ body.flash-error { background-color: #450a0a; }
     text-overflow: ellipsis;
 }
 
-.mode-circle {
+.mode-circle,
+.modal-border-title .mode-circle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -184,8 +185,8 @@ body.flash-error { background-color: #450a0a; }
     font-size: 0.85rem;
     font-weight: 900;
     line-height: 1;
-    color: #ffffff;
-    background: transparent;
+    color: #ffffff !important;
+    background: transparent !important;
     flex-shrink: 0;
     border: 1.5px solid rgba(255, 255, 255, 0.85);
 }
@@ -228,7 +229,7 @@ body.flash-error { background-color: #450a0a; }
     overflow: hidden;
 }
 
-.scanner-mode-header.mode-in { background: var(--color-in); color: #000000; }
+.scanner-mode-header.mode-in { background: #16a34a; color: #ffffff; }
 .scanner-mode-header.mode-ai-name { background: #1e3a8a; color: #ffffff; }
 .scanner-mode-header.mode-ai-exp { background: #713f12; color: #fef08a; }
 .scanner-mode-header.mode-mgmt { background: #0f766e; color: #ffffff; }
@@ -359,6 +360,10 @@ body.flash-error { background-color: #450a0a; }
     font-weight: 800;
     border-radius: 10px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
 }
 
 .status-box {
@@ -641,14 +646,15 @@ body.flash-error { background-color: #450a0a; }
 }
 
 #btn-shopping {
-    background: #e4e4e7;
-    border-color: #ffffff;
-    color: #000000;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #a0a0ab;
 }
 #btn-shopping.has-items {
-    background: #22c55e;
-    border-color: #4ade80;
-    color: #000000;
+    background: #16a34a;
+    border-color: #22c55e;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
 }
 
 .alerts-btn .alerts-count {
@@ -892,6 +898,16 @@ body.flash-error { background-color: #450a0a; }
     word-break: break-word;
 }
 
+.voice-modal-heading,
+#voice-modal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    width: 100%;
+}
+
 #scanner-modal .modal-content,
 #buy-modal .modal-content,
 #management-modal .modal-content,
@@ -933,7 +949,7 @@ body.flash-error { background-color: #450a0a; }
 }
 
 #buy-modal .modal-content {
-    border-color: var(--color-in);
+    border-color: #16a34a;
 }
 
 #management-modal .modal-content {
@@ -967,14 +983,11 @@ body.flash-error { background-color: #450a0a; }
 }
 
 .modal-border-title.mode-out { background: var(--color-out); color: #ffffff; border: 2px solid var(--color-out); }
-.modal-border-title.mode-out .mode-circle.out { background: #7f1d1d; color: #ffffff; }
-.modal-border-title.mode-in { background: var(--color-in); color: #000000; border: 2px solid var(--color-in); }
-.modal-border-title.mode-in .mode-circle.in { background: #14532d; color: #ffffff; }
+.modal-border-title.mode-in { background: #16a34a; color: #ffffff; border: 2px solid #16a34a; }
 .modal-border-title.mode-mgmt { background: #0f766e; color: #ffffff; border: 2px solid #14b8a6; }
-.modal-border-title.mode-mgmt .mode-circle.mgmt { background: #115e59; color: #ffffff; }
 
 #camera-overlay-modal .modal-content {
-    border: 4px solid var(--color-in);
+    border: 4px solid #16a34a;
     padding: 14px;
     gap: 10px;
 }
@@ -993,8 +1006,8 @@ body.flash-error { background-color: #450a0a; }
 }
 
 .overlay-manual-row button {
-    background: #22c55e;
-    color: #000000;
+    background: #16a34a;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
     width: 52px;
@@ -1025,10 +1038,6 @@ body.flash-error { background-color: #450a0a; }
     font-size: 0.98rem;
     font-weight: 800;
     border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
 }
 
 #batch-select-modal .modal-actions button {
@@ -1058,7 +1067,7 @@ body.flash-error { background-color: #450a0a; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
 }
 
 .sound-vol-btn.active {
@@ -1429,8 +1438,8 @@ body.flash-error { background-color: #450a0a; }
 }
 
 .shopping-add-box button {
-    background: var(--color-in);
-    color: #000000;
+    background: #16a34a;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
     padding: 0 12px;
@@ -1505,8 +1514,8 @@ body.flash-error { background-color: #450a0a; }
 }
 
 .shop-buy-btn {
-    background: var(--color-in);
-    color: #000000;
+    background: #16a34a;
+    color: #ffffff;
     border: none;
     border-radius: 7px;
     min-width: 40px;
@@ -1515,6 +1524,10 @@ body.flash-error { background-color: #450a0a; }
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
 }
 
 .shop-del-btn {
@@ -1527,6 +1540,9 @@ body.flash-error { background-color: #450a0a; }
     font-size: 0.86rem;
     font-weight: 800;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .shopping-legend { font-size: 0.72rem; color: var(--text-muted); text-align: center; line-height: 1.3; }
@@ -1665,12 +1681,16 @@ body.flash-error { background-color: #450a0a; }
     font-weight: bold;
     font-size: 0.9rem;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 }
 
 .buy-status-banner {
     background: #121214;
     border: 1px solid #3f3f46;
-    border-left: 4px solid var(--color-in);
+    border-left: 4px solid #16a34a;
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 0.8rem;
@@ -1701,6 +1721,10 @@ body.flash-error { background-color: #450a0a; }
     cursor: pointer;
     width: 100%;
     text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
 }
 
 .toast-banner {

@@ -92,7 +92,7 @@ function setVoiceListeningState(listening) {
     const btn = document.getElementById('btn-voice-rec');
     if (!btn) return;
     if (isVoiceListening) {
-        btn.innerText = '🛑 Zastaviť nahrávanie';
+        btn.innerHTML = STOP_SVG_ICON + ' <span>Zastaviť nahrávanie</span>';
         btn.style.background = '#ea580c';
     } else {
         btn.innerHTML = MIC_SVG_ICON + ' <span>Začnite hovoriť...</span>';
@@ -286,7 +286,7 @@ function toggleVoiceRecognition() {
     voiceRetryCount = 0;
     setVoiceListeningState(true);
     const btn = document.getElementById('btn-voice-rec');
-    if (btn) btn.innerText = '⏳ Pripravujem mikrofón...';
+    if (btn) btn.innerHTML = STOP_SVG_ICON + ' <span>Pripravujem mikrofón...</span>';
     if (statusEl) statusEl.innerText = '⏳ Pripravujem mikrofón...';
 
     if (voiceSessionTimer) clearTimeout(voiceSessionTimer);
@@ -570,7 +570,6 @@ function renderGlobalSearchResults() {
             const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
             const isMatch = (item.name || '').toLowerCase().includes(query) ||
                 daysStr.includes(query) ||
-                (item.afterOpenNote || '').toLowerCase().includes(query) ||
                 eanStr.includes(query) ||
                 numStr.includes(query) ||
                 batchKey.toLowerCase().includes(query);
@@ -687,8 +686,6 @@ async function handleCloudQrDecoded(rawText, fromCamera = true) {
         if (/^FC1:/i.test(cleanText)) {
             const b64Clean = cleanText.slice(4).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
             parsedObj = JSON.parse(atob(b64Clean));
-        } else {
-            parsedObj = JSON.parse(cleanText);
         }
     } catch (e) {
         parsedObj = null;
@@ -706,18 +703,9 @@ async function handleCloudQrDecoded(rawText, fromCamera = true) {
         return;
     }
 
-    if (!parsedObj || typeof parsedObj !== 'object' || parsedObj.fridgeCloudSync !== 1) {
-        playBeep('ERR');
-        updateStatus('⚠️ Neplatný QR kód', 'Prečítané: ' + cleanText.slice(0, 36));
-        showToast('⚠️ Neplatný QR / textový kód pre Cloud');
-        return;
-    }
-
-    applyDecodedCloudSettings(parsedObj);
-    playBeep('IN');
-    await closeBuyCameraOverlay(false);
-    showToast('✅ Cloud nastavenia načítané z QR kódu');
-    updateStatus('✅ Cloud nastavenia načítané z QR kódu', 'Skontrolujte údaje a stlačte Pripojiť', true);
+    playBeep('ERR');
+    updateStatus('⚠️ Neplatný QR kód', 'Očakáva sa šifrovaný FC1 kód');
+    showToast('⚠️ Neplatný alebo nešifrovaný QR kód pre Cloud');
 }
 
 async function scanCloudQrFromImageFile(event) {
@@ -1444,7 +1432,6 @@ function exportFridgeStatus() {
         const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
         return (item.name || '').toLowerCase().includes(query) ||
             daysStr.includes(query) ||
-            (item.afterOpenNote || '').toLowerCase().includes(query) ||
             eanStr.includes(query) ||
             numStr.includes(query) ||
             code.toLowerCase().includes(query);
@@ -1920,109 +1907,41 @@ function parseDetectedDate(text) {
     let work = String(text || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (!work) return null;
 
-    const isValidYMD = (y, m, d) => {
-        if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const makeYMD = (y, m, d) => {
+        if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return null;
         const dt = new Date(y, m - 1, d);
-        return dt.getFullYear() === y && dt.getMonth() === (m - 1) && dt.getDate() === d;
+        if (dt.getFullYear() !== y || dt.getMonth() !== (m - 1) || dt.getDate() !== d) return null;
+        return `${y}-${pad2(m)}-${pad2(d)}`;
     };
+    const makeMonthEnd = (y, m) => {
+        if (y < 2020 || y > 2099 || m < 1 || m > 12) return null;
+        const lastDay = new Date(y, m, 0).getDate();
+        return `${y}-${pad2(m)}-${pad2(lastDay)}`;
+    };
+
+    const patterns = [
+        { re: /(?:^|[^\d])((20\d{2})\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(0?[1-9]|[12]\d|3[01]))(?=[^\d]|$)/, fn: m => makeYMD(+m[2], +m[3], +m[4]) },
+        { re: /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/, fn: m => makeYMD(+m[4], +m[3], +m[2]) },
+        { re: /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(\d{2}))(?=[^\d]|$)/, fn: m => makeYMD(2000 + Number(m[4]), +m[3], +m[2]) },
+        { re: /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/, fn: m => makeMonthEnd(+m[3], +m[2]) },
+        { re: /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:]\s*(\d{2}))(?=[^\d]|$)/, fn: m => makeMonthEnd(2000 + Number(m[3]), +m[2]) },
+        { re: /(?:^|[^\d])((0?[1-9]|1[0-2])\s+(2\d|3\d|4[0-5]))(?=[^\d]|$)/, fn: m => makeMonthEnd(2000 + Number(m[3]), +m[2]) }
+    ];
 
     const candidates = [];
-
-    const consumeMatches = (regex, handler) => {
+    for (const { re, fn } of patterns) {
         let m;
-        while ((m = regex.exec(work)) !== null) {
+        while ((m = re.exec(work)) !== null) {
             const token = m[1];
-            const offsetInFull = m[0].indexOf(token);
-            const start = m.index + offsetInFull;
-            const end = start + token.length;
-            const formatted = handler(m);
-            if (formatted) {
-                candidates.push(formatted);
-            }
-            work = work.slice(0, start) + ' '.repeat(token.length) + work.slice(end);
+            const start = m.index + m[0].indexOf(token);
+            const formatted = fn(m);
+            if (formatted) candidates.push(formatted);
+            work = work.slice(0, start) + ' '.repeat(token.length) + work.slice(start + token.length);
         }
-    };
-
-    consumeMatches(
-        /(?:^|[^\d])((20\d{2})\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(0?[1-9]|[12]\d|3[01]))(?=[^\d]|$)/,
-        (m) => {
-            const year = Number(m[2]);
-            const month = Number(m[3]);
-            const day = Number(m[4]);
-            if (isValidYMD(year, month, day)) {
-                return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
-
-    consumeMatches(
-        /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/,
-        (m) => {
-            const day = Number(m[2]);
-            const month = Number(m[3]);
-            const year = Number(m[4]);
-            if (isValidYMD(year, month, day)) {
-                return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
-
-    consumeMatches(
-        /(?:^|[^\d])((0?[1-9]|[12]\d|3[01])\s*[.\-\/:\s]\s*(0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(\d{2}))(?=[^\d]|$)/,
-        (m) => {
-            const day = Number(m[2]);
-            const month = Number(m[3]);
-            const year = 2000 + Number(m[4]);
-            if (isValidYMD(year, month, day)) {
-                return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
-
-    consumeMatches(
-        /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:\s]\s*(20\d{2}))(?=[^\d]|$)/,
-        (m) => {
-            const month = Number(m[2]);
-            const year = Number(m[3]);
-            if (year >= 2020 && year <= 2099 && month >= 1 && month <= 12) {
-                const lastDay = new Date(year, month, 0).getDate();
-                return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
-
-    consumeMatches(
-        /(?:^|[^\d])((0?[1-9]|1[0-2])\s*[.\-\/:]\s*(\d{2}))(?=[^\d]|$)/,
-        (m) => {
-            const month = Number(m[2]);
-            const year = 2000 + Number(m[3]);
-            if (year >= 2020 && year <= 2099 && month >= 1 && month <= 12) {
-                const lastDay = new Date(year, month, 0).getDate();
-                return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
-
-    consumeMatches(
-        /(?:^|[^\d])((0?[1-9]|1[0-2])\s+(2\d|3\d|4[0-5]))(?=[^\d]|$)/,
-        (m) => {
-            const month = Number(m[2]);
-            const year = 2000 + Number(m[3]);
-            if (year >= 2020 && year <= 2099 && month >= 1 && month <= 12) {
-                const lastDay = new Date(year, month, 0).getDate();
-                return `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-            }
-            return null;
-        }
-    );
+    }
 
     if (candidates.length === 0) return null;
-
     const todayStr = formatLocalDate(new Date());
     const futureOrToday = candidates.filter(d => d >= todayStr);
     const pool = futureOrToday.length > 0 ? futureOrToday : candidates;

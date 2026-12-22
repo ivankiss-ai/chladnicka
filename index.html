@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v129</title>
+    <title>Zásobáreň v130</title>
+    <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
+    <meta property="og:title" content="Zásobáreň v130">
+    <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,20 +16,20 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=129">
+    <link rel="stylesheet" href="style.css?v=130">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">v129</span>
+            <span class="ver-badge">v130</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
             <button type="button" id="btn-voice-assistant" class="alerts-btn" onclick="openVoiceModal()" title="Hlasový asistent"></button>
             <button type="button" id="btn-shopping" class="alerts-btn" onclick="openShoppingModal()" title="Nákupný zoznam">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 <span class="alerts-count" id="shopping-count">0</span>
             </button>
             <button type="button" id="btn-alerts" class="alerts-btn" onclick="openAlertsModal()" title="Zostava na spotrebu">
@@ -88,12 +91,12 @@
     <div class="modal" id="alerts-modal" style="z-index: 95;">
         <div class="modal-content">
             <div style="text-align: center;">
-                <h3 id="alerts-modal-heading" style="display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#ffffff;">Zostava na spotrebu</h3>
+                <h3 id="alerts-modal-heading" style="display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#ffffff;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>ZOSTAVA NA SPOTREBU</span></h3>
                 <div id="alerts-fridge-label" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
             </div>
             <div id="alerts-body" class="alerts-sections-wrap"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeAlertsModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeAlertsModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -101,7 +104,7 @@
     <div class="modal" id="shopping-modal" style="z-index: 95;">
         <div class="modal-content">
             <div style="text-align: center;">
-                <h3 style="display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#ffffff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>NÁKUPNÝ ZOZNAM</span></h3>
+                <h3 id="shopping-modal-heading" style="display:inline-flex; align-items:center; justify-content:center; gap:7px; color:#ffffff;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>NÁKUPNÝ ZOZNAM</span></h3>
                 <div id="shopping-fridge-label" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
             </div>
             <div class="shopping-add-box">
@@ -114,8 +117,8 @@
             <div id="shopping-list" class="shopping-list-wrap"></div>
             <div class="shopping-legend"><strong style="color:#4ade80;">+✓</strong> Pridať do zásob a odškrtnúť si &nbsp;•&nbsp; <strong style="color:#e4e4e7;">✓</strong> Iba odškrtnúť</div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeShoppingModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:white; display:none;" onclick="clearShoppingList()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Vyčistiť</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeShoppingModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" id="btn-clear-shopping" style="background:#7f1d1d; color:#ffffff; display:none;" onclick="clearShoppingList()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Vyčistiť</span></button>
             </div>
         </div>
     </div>
@@ -131,9 +134,9 @@
                             <div id="reader"></div>
                             <div id="reader-laser-line" class="laser-line"></div>
                             <div id="qr-square-guide"></div>
-                            <div id="camera-tap-hint">👆 Ťuknite na obraz = odfotiť</div>
+                            <div id="camera-tap-hint">Ťuknite na obraz = odfotiť</div>
                             <div id="start-cam-overlay">
-                                <button type="button" class="big-start-btn" onclick="initCameras()">📷 ZAPNÚŤ KAMERU</button>
+                                <button type="button" class="big-start-btn" onclick="initCameras()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>ZAPNÚŤ KAMERU</span></button>
                             </div>
                         </div>
 
@@ -174,8 +177,8 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeScannerModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="confirmScannerContinue()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Pokračovať</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeScannerModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="confirmScannerContinue()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Pokračovať</span></button>
             </div>
         </div>
     </div>
@@ -239,8 +242,8 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closePurchaseModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="confirmPurchaseModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Zapísať</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closePurchaseModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#16a34a; color:#ffffff;" onclick="confirmPurchaseModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Zapísať</span></button>
             </div>
         </div>
     </div>
@@ -258,33 +261,33 @@
 
     <div class="modal" id="global-search-modal" style="z-index: 112;">
         <div class="modal-content" style="min-height: 76dvh; max-height: 92dvh; border: 3px solid #2563eb;">
-            <h3>🌐 Hľadať vo všetkých zásobárňach</h3>
+            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Hľadať vo všetkých zásobárňach</span></h3>
             <div class="search-wrap">
-                <input type="text" id="global-search-input" placeholder="🔍 Zadajte názov, # alebo EAN..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderGlobalSearchResults()">
+                <input type="text" id="global-search-input" placeholder="Zadajte názov, # alebo EAN..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderGlobalSearchResults()">
             </div>
             <div id="global-search-results" class="batch-list" style="flex:1; min-height:0; max-height:none;"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeGlobalSearchModal()">Späť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff; min-height:50px;" onclick="closeGlobalSearchModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="batch-select-modal" style="z-index: 115;">
         <div class="modal-content" style="border: 3px solid var(--color-out);">
-            <h3 id="batch-select-title">🔴 Výsledky pre</h3>
+            <h3 id="batch-select-title">Výsledky pre</h3>
             <p id="batch-select-desc" style="font-size:0.78rem; color:var(--text-muted);">Vyberte položku a zvoľte akciu dole:</p>
             <div class="batch-list" id="batch-select-list"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeBatchSelectModal()">Zrušiť</button>
-                <button type="button" style="background:var(--color-open); color:#000000;" onclick="openSelectedBatchEditor()">Otvoriť</button>
-                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()">Zlikvidovať</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBatchSelectModal()"><span>Zrušiť</span></button>
+                <button type="button" style="background:var(--color-open); color:#000000;" onclick="openSelectedBatchEditor()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Otvoriť</span></button>
+                <button type="button" style="background:var(--color-out); color:#ffffff;" onclick="consumeSelectedBatch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Zlikvidovať</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="batch-open-modal" style="z-index: 118;">
         <div class="modal-content" style="border: 3px solid var(--color-open);">
-            <h3 id="batch-open-item-title" style="color:#fde047;">🟡 Zmena pre:</h3>
+            <h3 id="batch-open-item-title" style="color:#fde047;">Zmena pre:</h3>
             <div class="form-block">
                 <div class="buy-field" style="padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid #3f3f46;">
                     <label for="batch-consume-qty-input">Zlikvidovať (ks)</label>
@@ -318,8 +321,8 @@
                 </div>
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeBatchOpenPanel()">Späť</button>
-                <button type="button" style="background:var(--color-open); color:#000000; min-height:50px;" onclick="saveBatchOpenState()">✅ Zapísať</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff; min-height:50px;" onclick="closeBatchOpenPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#16a34a; color:#ffffff; min-height:50px;" onclick="saveBatchOpenState()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Zapísať</span></button>
             </div>
         </div>
     </div>
@@ -349,7 +352,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v129</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v130</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -413,30 +416,30 @@
             <div id="mgmt-feedback" style="display:none; font-size:0.78rem; font-weight:700; color:#4ade80; text-align:center;"></div>
             <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeManagementModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeManagementModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="sound-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
-            <h3>🔊 Zvuky a hlasitosť</h3>
+            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Zvuky a hlasitosť</span></h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Hlasitosť zvukovej signalizácie v aplikácii (rešpektuje aj tichý režim zariadenia):</p>
             <div class="sound-grid" id="sound-vol-grid">
-                <button type="button" class="sound-vol-btn" data-vol="0" onclick="setAppSoundVolume(0)"><span>🔇</span><span>0 %</span></button>
-                <button type="button" class="sound-vol-btn" data-vol="0.3" onclick="setAppSoundVolume(0.3)"><span>🔈</span><span>30 %</span></button>
-                <button type="button" class="sound-vol-btn" data-vol="0.7" onclick="setAppSoundVolume(0.7)"><span>🔉</span><span>70 %</span></button>
-                <button type="button" class="sound-vol-btn" data-vol="1" onclick="setAppSoundVolume(1.0)"><span>🔊</span><span>100 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0" onclick="setAppSoundVolume(0)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span>0 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0.3" onclick="setAppSoundVolume(0.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg><span>30 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="0.7" onclick="setAppSoundVolume(0.7)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>70 %</span></button>
+                <button type="button" class="sound-vol-btn" data-vol="1" onclick="setAppSoundVolume(1.0)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>100 %</span></button>
             </div>
             <label style="margin-top:4px;">Test zvukov (ťuknutím prehráte):</label>
             <div class="sound-test-grid">
-                <button type="button" class="sound-test-btn" onclick="playBeep('IN', true)">▶ 🟢 Nákup (vklad)</button>
-                <button type="button" class="sound-test-btn" onclick="playBeep('OUT', true)">▶ 🔴 Spotreba (odber)</button>
-                <button type="button" class="sound-test-btn" onclick="playBeep('SNAP', true)">▶ 📸 AI foto (zápis)</button>
-                <button type="button" class="sound-test-btn" onclick="playBeep('ERR', true)">▶ ⚠️ Chyba / 0 ks</button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('IN', true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Nákup (vklad)</span></button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('OUT', true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Spotreba (odber)</span></button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('SNAP', true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>AI foto (zápis)</span></button>
+                <button type="button" class="sound-test-btn" onclick="playBeep('ERR', true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Chyba / 0 ks</span></button>
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeSoundModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeSoundModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
             </div>
         </div>
     </div>
@@ -446,14 +449,14 @@
             <h3 id="sources-modal-title" style="display:flex; align-items:center; gap:7px;">Zdroje názvu produktu</h3>
             <div class="name-suggestions" id="buy-suggestions-list"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeSourcesModal()">Zavrieť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeSourcesModal()">Zavrieť</button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="edit-modal">
         <div class="modal-content">
-            <div class="modal-border-title mode-mgmt" style="background:#2563eb; border-color:#3b82f6;">✏️ UPRAVIŤ POLOŽKU</div>
+            <div class="modal-border-title mode-mgmt" style="background:#2563eb; border-color:#3b82f6;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>UPRAVIŤ POLOŽKU</span></div>
 
             <div class="buy-status-banner edit-banner" id="edit-current-status"></div>
 
@@ -503,20 +506,20 @@
                 </div>
             </div>
 
-            <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="addCurrentEditItemToShopping()">🛒 Pridať do košíka na nákup</button>
-            <button type="button" id="btn-edit-move-room" style="background:#134e4a; color:#ccfbf1; border:1px solid #14b8a6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="openMoveBatchModal()">📦 Presunúť do inej zásobárne</button>
+            <button type="button" style="background:#1e3a8a; color:#dbeafe; border:1px solid #3b82f6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;" onclick="addCurrentEditItemToShopping()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Pridať do košíka na nákup</span></button>
+            <button type="button" id="btn-edit-move-room" style="background:#134e4a; color:#ccfbf1; border:1px solid #14b8a6; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;" onclick="openMoveBatchModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Presunúť do inej zásobárne</span></button>
 
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:#7f1d1d; color:white;" onclick="deleteCurrentItem()">🗑 Zmazať</button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="saveEditModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Uložiť</span></button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeEditModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#7f1d1d; color:#ffffff;" onclick="deleteCurrentItem()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Zmazať</span></button>
+                <button type="button" style="background:#16a34a; color:#ffffff;" onclick="saveEditModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Uložiť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="move-batch-modal" style="z-index: 122;">
         <div class="modal-content" style="border: 3px solid #14b8a6;">
-            <h3 id="move-batch-title" style="color:#5eead4;">📦 Presunúť položku</h3>
+            <h3 id="move-batch-title" style="color:#5eead4; display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Presunúť položku</span></h3>
             <div class="form-block">
                 <div class="buy-field">
                     <label for="move-target-room-select">Cieľová zásobáreň</label>
@@ -532,30 +535,30 @@
                 </div>
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeMoveBatchModal()">Späť</button>
-                <button type="button" style="background:#14b8a6; color:#000000; min-height:50px;" onclick="confirmMoveBatch()">✅ Presunúť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff; min-height:50px;" onclick="closeMoveBatchModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#16a34a; color:#ffffff; min-height:50px;" onclick="confirmMoveBatch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Presunúť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="voice-modal" style="z-index: 124;">
         <div class="modal-content" style="border: 3px solid #3b82f6;">
-            <h3>🎤 Hlasový asistent</h3>
+            <h3 id="voice-modal-heading" class="voice-modal-heading"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>HLASOVÝ ASISTENT</span></h3>
             <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">Povedzte napr.: <em>„Pridaj do nákupu dve maslá a mlieko“</em>, <em>„Uložil som dva vrtáky“</em>, <em>„Otvoril som džem na 5 dní“</em>, <em>„Minul som jogurt“</em> alebo <em>„Nájdi vrták“</em>.</p>
-            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;"><span>Začnite hovoriť...</span></button>
+            <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Začnite hovoriť...</span></button>
             <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;"></div>
             <input type="text" id="voice-transcript-input" placeholder="Alebo napíšte príkaz sem..." autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" onkeydown="if(event.key==='Enter') executeVoiceCommand()">
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; min-height:50px;" onclick="closeVoiceModal()">Späť</button>
-                <button type="button" id="btn-voice-exec" style="background:var(--color-in); color:#000000; min-height:50px;" onclick="executeVoiceCommand()">✓ Vykonať</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff; min-height:50px;" onclick="closeVoiceModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" id="btn-voice-exec" style="background:#16a34a; color:#ffffff; min-height:50px;" onclick="executeVoiceCommand()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Vykonať</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="cloud-modal">
         <div class="modal-content">
-            <h3>☁️ Cloud synchronizácia (Firebase)</h3>
-            <button type="button" class="cloud-qr-scan-btn" onclick="openCameraOverlay('CLOUD_QR', 'CLOUD')">📷 Načítať nastavenia z QR kódu</button>
+            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Cloud synchronizácia (Firebase)</span></h3>
+            <button type="button" class="cloud-qr-scan-btn" onclick="openCameraOverlay('CLOUD_QR', 'CLOUD')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Načítať nastavenia z QR kódu</span></button>
             <label>URL databázy Firebase</label>
             <input type="text" id="cloud-url-input" class="pin-masked-input" placeholder="https://tvoj-projekt-default-rtdb.firebaseio.com" autocomplete="off" data-lpignore="true" data-form-type="other">
             <label>Názov zásobárne (automaticky malé písmená)</label>
@@ -565,54 +568,54 @@
             <label>Gemini API kľúč (pre čítanie dátumu a názvu z obalu)</label>
             <input type="text" id="cloud-gemini-key-input" class="pin-masked-input" placeholder="AIzaSy..." autocomplete="off" data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false">
             <div class="modal-actions">
-                <button type="button" style="background:#7f1d1d; color:white;" onclick="disconnectCloud()">Odpojiť</button>
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudModal()">Zavrieť</button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="saveCloudConfig()">Pripojiť</button>
+                <button type="button" style="background:#7f1d1d; color:#ffffff;" onclick="disconnectCloud()">Odpojiť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudModal()">Zavrieť</button>
+                <button type="button" style="background:#16a34a; color:#ffffff;" onclick="saveCloudConfig()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Pripojiť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="cloud-qr-modal" style="z-index: 125;">
         <div class="modal-content" style="border: 3px solid #0f766e; text-align:center;">
-            <h3>📱 Zdieľať Cloud (QR)</h3>
+            <h3 style="display:inline-flex; align-items:center; justify-content:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h3v1"/><path d="M20 20h1v1"/></svg><span>Zdieľať Cloud (QR)</span></h3>
             <div id="cloud-qr-info" style="font-size:0.82rem; color:var(--text-muted);"></div>
             <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
                 <p style="font-size:0.8rem; color:var(--text-muted);">Zadajte 4-miestny PIN na zašifrovanie QR kódu:</p>
                 <input type="text" id="cloud-qr-pin-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
-                <button type="button" style="background:#2563eb; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer;" onclick="generateEncryptedCloudQr()">🔐 Vygenerovať QR</button>
+                <button type="button" style="background:#16a34a; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;" onclick="generateEncryptedCloudQr()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Vytvoriť QR</span></button>
             </div>
             <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
-            <button type="button" id="cloud-qr-copy-btn" style="display:none; background:#1d4ed8; color:#ffffff; border:none; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer;" onclick="copyEncryptedCloudCode()">📋 Kopírovať šifrovaný kód</button>
+            <button type="button" id="cloud-qr-copy-btn" style="display:none; background:#1d4ed8; color:#ffffff; border:none; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer; align-items:center; justify-content:center; gap:7px;" onclick="copyEncryptedCloudCode()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Kopírovať šifrovaný kód</span></button>
             <div id="cloud-qr-warning" style="display:none; background:#450a0a; border:1px solid #ef4444; color:#fecaca; padding:12px; border-radius:10px; font-size:0.86rem; font-weight:600;">
-                ⚠️ Najprv nastavte URL cloudu v ☁️ Cloud.
+                Najprv nastavte URL cloudu v nastavení Cloud.
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudQrModal()">✖ Zavrieť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudQrModal()">Zavrieť</button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="cloud-pin-unlock-modal" style="z-index: 130;">
         <div class="modal-content" style="border: 3px solid #0f766e; text-align:center;">
-            <h3>🔐 Odomknúť Cloud QR</h3>
+            <h3 style="display:inline-flex; align-items:center; justify-content:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Odomknúť Cloud QR</span></h3>
             <p style="font-size:0.8rem; color:var(--text-muted);">Zadajte 4-miestny PIN kód pre dešifrovanie nastavení Cloudu:</p>
             <input type="text" id="cloud-pin-unlock-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') unlockEncryptedCloudQr()">
-            <div id="cloud-pin-unlock-error" style="display:none; color:#f87171; font-size:0.82rem; font-weight:700;">❌ Nesprávny PIN</div>
+            <div id="cloud-pin-unlock-error" style="display:none; color:#f87171; font-size:0.82rem; font-weight:700;">Nesprávny PIN</div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white;" onclick="closeCloudPinUnlockModal()">✖ Zrušiť</button>
-                <button type="button" style="background:var(--color-in); color:#000;" onclick="unlockEncryptedCloudQr()">🔓 Odomknúť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudPinUnlockModal()">Zrušiť</button>
+                <button type="button" style="background:#16a34a; color:#ffffff;" onclick="unlockEncryptedCloudQr()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Odomknúť</span></button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
-            <h3>🏠 Zobraziť zásobárne</h3>
+            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Zobraziť zásobárne</span></h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete):</p>
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:white; min-height:54px; border-radius:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="closeRoomsListModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:var(--color-in); color:#000; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nová zásobáreň</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" style="background:#16a34a; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nová zásobáreň</button>
             </div>
         </div>
     </div>
@@ -621,7 +624,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=129"></script>
-    <script src="features.js?v=129"></script>
+    <script src="core.js?v=130"></script>
+    <script src="features.js?v=130"></script>
 </body>
 </html>

@@ -1,17 +1,21 @@
-const BARCODE_SVG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
-const QR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 0h2v2h-2v-2zm2-4h2v2h-2v-2z"/></svg>';
-const CAMERA_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
-const CALENDAR_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-const PENCIL_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
-const SEARCH_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-const MIC_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
-const GLOBE_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-const TRASH_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+const BARCODE_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><rect x="2" y="4" width="2" height="16"/><rect x="5" y="4" width="1" height="16"/><rect x="7.5" y="4" width="2.5" height="16"/><rect x="11.5" y="4" width="1" height="16"/><rect x="14" y="4" width="2" height="16"/><rect x="17.5" y="4" width="1.5" height="16"/><rect x="20.5" y="4" width="1.5" height="16"/></svg>';
+const QR_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h3v1"/><path d="M20 20h1v1"/></svg>';
+const CAMERA_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+const CALENDAR_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+const PENCIL_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+const SEARCH_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+const MIC_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+const STOP_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const GLOBE_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+const TRASH_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 const BELL_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const CART_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+const MOVE_BOX_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>';
+const IMAGE_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
 const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
-const BACK_ARROW_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
-const CHECK_SVG_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
+const BACK_ARROW_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
+const CHECK_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
 
 function setBuyDbStatusText(text) {
     const btn = document.getElementById('buy-db-status');
@@ -26,7 +30,8 @@ function initUiIcons() {
         if (el) el.innerHTML = html;
     };
     setHtml('alerts-bell-icon', BELL_SVG_ICON);
-    setHtml('alerts-modal-heading', BELL_SVG_ICON + '<span>Zostava na spotrebu</span>');
+    setHtml('alerts-modal-heading', BELL_SVG_ICON + '<span>ZOSTAVA NA SPOTREBU</span>');
+    setHtml('voice-modal-heading', MIC_SVG_ICON + '<span>HLASOVÝ ASISTENT</span>');
     setHtml('btn-voice-assistant', MIC_SVG_ICON);
     setHtml('btn-voice-rec', MIC_SVG_ICON + ' <span>Začnite hovoriť...</span>');
     setHtml('search-field-icon', SEARCH_SVG_ICON);
@@ -98,7 +103,7 @@ function initDynamicPwaManifest() {
 initDynamicPwaManifest();
 
 const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v129 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v130 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -113,7 +118,13 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
-7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=129), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=130), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+
+NOVINKY VO VERZII v130:
+- Oprava izolácie zásobární pri vytváraní novej miestnosti: migrateLegacyStorageIfNeeded(roomId) migruje staré kľúče výlučne pre roomId === 'default', pri __NEW__ sa overuje kolízia v getRoomsList() aj localStorage (prípona -{timestamp}) s okamžitým uložením prázdneho stavu a pushToCloud(), a pullFromCloud() používa AbortController (activeCloudPullController), ktorý sa pri prepnutí zásobárne okamžite zruší.
+- Farebné zjednotenie hornej lišty, krúžkov .mode-circle (background: transparent !important; color: #ffffff !important;), sýtozelenej #16a34a s bielym písmom na #btn-in, .modal-border-title.mode-in, .scanner-mode-header.mode-in a hlavných potvrdzovacích tlačidlách (Zapísať, Uložiť, Vykonať, Pripojiť, Vytvoriť QR, Odomknúť, Presunúť), jednotné tmavosivé tlačidlá Späť/Zrušiť/Zavrieť (#3f3f46) a tmavý štýl #btn-shopping (zelený pri .has-items).
+- Systémové jednofarebné 16x16 SVG ikony mimo okna SPRÁVA (#management-modal) a ovládania kamery (#camera-controls-row), veľké nadpisy ZOSTAVA NA SPOTREBU a vycentrovaný HLASOVÝ ASISTENT.
+- Prečistenie kódu: zlúčenie stepAfterOpenDays(prefix, delta), zovšeobecnenie buildCloudUrlForRoom(roomId), odstránenie prekonaného atribútu afterOpenNote z filtrovania a odznakov, zjednodušenie parseDetectedDate(text) bez regex lookbehindov (kompatibilné so starším iOS Safari) a odstránenie nešifrovanej vetvy z handleCloudQrDecoded().
 
 NOVINKY VO VERZII v129:
 - Oprava vzhľadu rámčeka pri označení/kliknutí v 3., 4. a 5. riadku (.fridge-switcher-row, .filter-bar, .sort-row): potlačenie predvoleného modrého ani dvojitého obrysu prehliadača na #fridge-switcher, .search-wrap input, .sort-row .sort-select, .fridge-counts-wrap, #btn-search-everywhere a .toggle-empty-btn a nastavenie čistého zosvetlenia existujúceho 1px rámika (border-color: #71717a !important;) pri :focus, :focus-visible a :active.
@@ -136,27 +147,27 @@ NOVINKY VO VERZII v125:
 - Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
 - Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v129:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v130:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
-   - + NÁKUP: zelené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
+   - + NÁKUP: sýtozelené tlačidlo (#16a34a) s bielym písmom a krúžkom vo farbe tlačidla s bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s krúžkom vo farbe tlačidla a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok a prehľad zásob (.inv-header):
    - Prvý riadok .fridge-switcher-row s prepínačom zásobární (#fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap) vpravo.
-   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ v129, indikátorom #sync-dot, tmavým tlačidlom hlasového asistenta so systémovou SVG ikonou mikrofónu (#btn-voice-assistant), tlačidlom košíka (#btn-shopping) a zvončeka (#btn-alerts).
+   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ v130, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping so zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts).
    - Vyhľadávanie so systémovou SVG ikonou lupy (#search-field-icon) a tmavým tlačidlom Všade so systémovou SVG ikonou glóbusu (#btn-search-everywhere) v tlmenej farbe #a0a0ab (s rozsvietením na #ffffff pri :active) a čistým 1px zosvetlením rámika #71717a pri označení/kliknutí.
 3. Nákupný zoznam (#shopping-modal, oddelený pre každú zásobáreň):
-   - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo +🛒 pri 0 ks v hlavnom zozname.
+   - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
-   - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
+   - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" (stepAfterOpenDays) v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), zvuky (#sound-modal) a šifrovaný Cloud QR:
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v129), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v130), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV.
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), Zostava na spotrebu, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), hlasový asistent (#voice-modal), prepínač zásobární (viditeľné zásobárne v hlavnom menu, správa zobrazenia/skrytia a premenovania v okne Zobraziť zásobárne) a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU, vyhľadávanie naprieč všetkými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal), bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
 let currentMode = 'OUT';
@@ -249,8 +260,8 @@ function changeBuyQty(delta) {
     inp.value = String(Math.max(1, current + delta));
 }
 
-function changeBuyAfterOpenDays(delta) {
-    const inp = document.getElementById('buy-after-open-input');
+function stepAfterOpenDays(prefix, delta) {
+    const inp = document.getElementById(`${prefix}-after-open-input`);
     if (!inp) return;
     const raw = String(inp.value || '').trim();
 
@@ -274,7 +285,15 @@ function changeBuyAfterOpenDays(delta) {
         }
     }
 
-    onAfterOpenDaysInput('buy');
+    if (prefix === 'batch') {
+        onBatchAfterOpenDaysInput();
+    } else {
+        onAfterOpenDaysInput(prefix);
+    }
+}
+
+function changeBuyAfterOpenDays(delta) {
+    stepAfterOpenDays('buy', delta);
 }
 
 function changeEditQty(delta) {
@@ -285,31 +304,7 @@ function changeEditQty(delta) {
 }
 
 function changeEditAfterOpenDays(delta) {
-    const inp = document.getElementById('edit-after-open-input');
-    if (!inp) return;
-    const raw = String(inp.value || '').trim();
-
-    if (delta > 0) {
-        if (raw === '') {
-            inp.value = '0';
-        } else {
-            const num = Math.max(0, parseInt(raw, 10) || 0);
-            inp.value = String(num + delta);
-        }
-    } else if (delta < 0) {
-        if (raw === '') {
-            inp.value = '';
-        } else {
-            const num = parseInt(raw, 10);
-            if (!Number.isFinite(num) || num <= 0) {
-                inp.value = '';
-            } else {
-                inp.value = String(num - 1);
-            }
-        }
-    }
-
-    onAfterOpenDaysInput('edit');
+    stepAfterOpenDays('edit', delta);
 }
 
 function showToast(message, durationMs = 3200, undoCallback = null) {
@@ -379,7 +374,7 @@ async function copyTextToClipboard(text) {
 async function copyAiStarterPrompt() {
     const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
     const msg = copied
-        ? '✅ Štartovací prompt v129 skopírovaný do schránky'
+        ? '✅ Štartovací prompt v130 skopírovaný do schránky'
         : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
     const feedbackEl = document.getElementById('mgmt-feedback');
@@ -487,6 +482,7 @@ function ensureRoomInList(roomId, preferredLabel = '') {
 }
 
 function migrateLegacyStorageIfNeeded(roomId) {
+    if (roomId !== 'default') return;
     const keys = getStorageKeys(roomId);
     if (localStorage.getItem(keys.inventory) === null && localStorage.getItem('fridge_inventory') !== null) {
         localStorage.setItem(keys.inventory, localStorage.getItem('fridge_inventory'));
@@ -676,14 +672,19 @@ loadRoomData(getCurrentRoomId());
 let isPushingToCloud = false;
 let cloudPushQueued = false;
 let cloudPollTimer = null;
+let activeCloudPullController = null;
 
-function buildCloudUrl() {
-    const room = getCurrentRoomId();
+function buildCloudUrlForRoom(roomId = getCurrentRoomId()) {
+    const room = (roomId || '').trim().toLowerCase() || 'default';
     const base = `${cloudConfig.url}/fridges/${room}.json`;
     if (cloudConfig.secret) {
         return `${base}?auth=${encodeURIComponent(cloudConfig.secret)}`;
     }
     return base;
+}
+
+function buildCloudUrl() {
+    return buildCloudUrlForRoom(getCurrentRoomId());
 }
 
 function applyIncomingCloudData(data) {
@@ -790,9 +791,9 @@ function openRoomsListModal() {
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
-        editBtn.innerText = '✏️';
+        editBtn.innerHTML = PENCIL_SVG_ICON;
         editBtn.title = 'Premenovať zásobáreň';
-        editBtn.style.cssText = 'background:#27272a; color:#ffffff; border:1px solid #3f3f46; border-radius:7px; padding:5px 8px; font-size:0.82rem; cursor:pointer; flex-shrink:0;';
+        editBtn.style.cssText = 'background:#27272a; color:#ffffff; border:1px solid #3f3f46; border-radius:7px; padding:5px 8px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;';
         editBtn.onclick = (e) => {
             e.stopPropagation();
             const newLabel = prompt('Zadajte nový zobrazovaný názov zásobárne:', r.label || r.id);
@@ -839,6 +840,7 @@ function sanitizeRoomId(rawName) {
 function onFridgeSwitch(selectedId) {
     const currentId = getCurrentRoomId();
     let targetId = selectedId;
+    let isNewRoom = false;
 
     if (selectedId === '__NEW__') {
         const rawInput = prompt('Zadajte názov novej zásobárne (napr. Chladnička, Špajza alebo Chalupa):');
@@ -851,13 +853,26 @@ function onFridgeSwitch(selectedId) {
         if (!slug) {
             slug = 'chladnicka-' + Date.now();
         }
+        const existingRooms = getRoomsList();
+        const candidateKeys = Object.values(getStorageKeys(slug));
+        const slugExists = existingRooms.some(r => r.id === slug) ||
+            candidateKeys.some(k => localStorage.getItem(k) !== null);
+        if (slugExists) {
+            slug = `${slug}-${Date.now().toString(36)}`;
+        }
         targetId = slug;
+        isNewRoom = true;
         ensureRoomInList(targetId, cleanLabel);
     }
 
     if (targetId === currentId) {
         renderFridgeSwitcher();
         return;
+    }
+
+    if (activeCloudPullController) {
+        try { activeCloudPullController.abort(); } catch (e) {}
+        activeCloudPullController = null;
     }
 
     clearInterval(cloudPollTimer);
@@ -874,13 +889,36 @@ function onFridgeSwitch(selectedId) {
     const bar = document.getElementById('last-scanned-bar');
     if (bar) bar.style.display = 'none';
 
-    loadRoomData(targetId);
-    syncInventoryToCatalog();
+    if (isNewRoom) {
+        inventory = {};
+        productCatalog = {};
+        shoppingList = [];
+        nextItemNumber = 1;
+        lastLocalUpdate = Date.now();
+        saveInventoryLocal();
+        saveCatalogLocal();
+        saveShoppingLocal();
+        saveLastUpdateLocal();
+        saveNextNumberLocal();
+    } else {
+        loadRoomData(targetId);
+        syncInventoryToCatalog();
+    }
+
     renderFridgeSwitcher();
     renderInventory();
     const switchedRoom = getRoomsList().find(r => r.id === targetId);
     updateStatus(`🧊 ${switchedRoom ? switchedRoom.label : targetId}`, 'Prepnutá zásobáreň', true);
-    startCloudSync();
+
+    if (isNewRoom) {
+        Promise.resolve(pushToCloud()).finally(() => {
+            if (getCurrentRoomId() === targetId) {
+                startCloudSync();
+            }
+        });
+    } else {
+        startCloudSync();
+    }
 }
 
 function clearCurrentCatalog() {
@@ -1087,9 +1125,6 @@ function getAfterOpenBadgeHtml(item) {
             ? '⏱️ Po otvorení: 0 dní (dnes)'
             : `⏱️ Po otvorení: ${days} dní`;
         return `<span class="badge badge-open-note">${label}</span>`;
-    }
-    if (item.afterOpenNote) {
-        return `<span class="badge badge-open-note">⏱️ ${escapeHtml(item.afterOpenNote)}</span>`;
     }
     return '';
 }
@@ -1900,7 +1935,7 @@ function openBatchSelectModal(batchKeys, titleName) {
     const openModal = document.getElementById('batch-open-modal');
     if (openModal) openModal.style.display = 'none';
 
-    titleEl.innerText = `🔴 Výsledky pre: ${titleName}`;
+    titleEl.innerText = `Výsledky pre: ${titleName}`;
     if (descEl) {
         descEl.innerText = 'Vyberte položku a zvoľte akciu dole:';
     }
@@ -1973,7 +2008,7 @@ function openBatchOpenEditor(batchKey) {
     if (titleEl) {
         const numText = item.itemNumber ? ` (#${item.itemNumber})` : '';
         const qtyText = ` • ${Number(item.qty) || 0} ks`;
-        titleEl.innerText = `🟡 Zmena pre: ${item.name || 'Produkt'}${numText}${qtyText}`;
+        titleEl.innerText = `Zmena pre: ${item.name || 'Produkt'}${numText}${qtyText}`;
     }
 
     if (consumeInp) {
@@ -2036,31 +2071,7 @@ function handleBatchOpenedDateChange() {
 }
 
 function changeBatchAfterOpenDays(delta) {
-    const inp = document.getElementById('batch-after-open-input');
-    if (!inp) return;
-    const raw = String(inp.value || '').trim();
-
-    if (delta > 0) {
-        if (raw === '') {
-            inp.value = '0';
-        } else {
-            const num = Math.max(0, parseInt(raw, 10) || 0);
-            inp.value = String(num + delta);
-        }
-    } else if (delta < 0) {
-        if (raw === '') {
-            inp.value = '';
-        } else {
-            const num = parseInt(raw, 10);
-            if (!Number.isFinite(num) || num <= 0) {
-                inp.value = '';
-            } else {
-                inp.value = String(num - 1);
-            }
-        }
-    }
-
-    onBatchAfterOpenDaysInput();
+    stepAfterOpenDays('batch', delta);
 }
 
 function onBatchAfterOpenDaysInput() {
@@ -2387,7 +2398,7 @@ function renderBuyCameraOverlayUi() {
         headerEl.className = 'scanner-mode-header mode-mgmt';
         headerEl.style.background = '';
         headerEl.style.color = '';
-        headerEl.innerText = '📷 Načítať Cloud nastavenia z QR kódu';
+        headerEl.innerHTML = `${QR_SVG_ICON} <span>Načítať Cloud nastavenia z QR kódu</span>`;
 
         inp.type = 'text';
         inp.placeholder = 'Alebo vložte zašifrovaný textový kód...';
@@ -2402,7 +2413,7 @@ function renderBuyCameraOverlayUi() {
 
         actionsEl.innerHTML = `
             <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeBuyCameraOverlay(false)">${BACK_ARROW_SVG}<span>Späť</span></button>
-            <button type="button" style="background:#0f766e; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">🖼 Nahrať QR</button>
+            <button type="button" style="background:#0f766e; color:#ffffff;" onclick="document.getElementById('cloud-qr-file-input').click()">${IMAGE_SVG_ICON}<span>Nahrať QR</span></button>
         `;
     } else if (buyCameraPurpose === 'CODE') {
         modalContentEl.style.borderColor = '#4c1d95';
@@ -3073,7 +3084,6 @@ function renderInventory() {
         const numStr = item.itemNumber ? `#${item.itemNumber}` : '';
         return (item.name || '').toLowerCase().includes(query) ||
             daysStr.includes(query) ||
-            (item.afterOpenNote || '').toLowerCase().includes(query) ||
             eanStr.includes(query) ||
             numStr.includes(query) ||
             k.toLowerCase().includes(query);
@@ -3104,7 +3114,7 @@ function renderInventory() {
                 </div>
             </div>
             <div class="item-controls">
-                ${qty === 0 ? `<button type="button" style="background:#14532d; color:#dcfce7; border:1px solid #22c55e; border-radius:7px; padding:4px 7px; font-size:0.78rem; font-weight:800; margin-right:6px; cursor:pointer;" onclick="event.stopPropagation(); addItemToShoppingList(getItemEan(this.closest('.inv-item').dataset.code, inventory[this.closest('.inv-item').dataset.code]), inventory[this.closest('.inv-item').dataset.code].name, 1, true); playBeep('IN');" title="Pridať do košíka na nákup">+🛒</button>` : ''}
+                ${qty === 0 ? `<button type="button" style="background:#16a34a; color:#ffffff; border:1px solid #22c55e; border-radius:7px; padding:4px 7px; font-size:0.78rem; font-weight:800; margin-right:6px; cursor:pointer; display:inline-flex; align-items:center; gap:3px;" onclick="event.stopPropagation(); addItemToShoppingList(getItemEan(this.closest('.inv-item').dataset.code, inventory[this.closest('.inv-item').dataset.code]), inventory[this.closest('.inv-item').dataset.code].name, 1, true); playBeep('IN');" title="Pridať do košíka na nákup"><span>+</span>${CART_SVG_ICON}</button>` : ''}
                 <div class="qty-badge">${qty} ks</div>
             </div>
         `;
@@ -3443,7 +3453,7 @@ function openEditModal(batchKey) {
     if (moveBtn) {
         const currentRoom = getCurrentRoomId();
         const hasOtherRooms = getRoomsList().some(r => r.id !== currentRoom);
-        moveBtn.style.display = (curQty > 0 && hasOtherRooms) ? 'block' : 'none';
+        moveBtn.style.display = (curQty > 0 && hasOtherRooms) ? 'inline-flex' : 'none';
     }
 
     document.getElementById('edit-added-date-input').value = getAddedDateIso(item);
@@ -3499,7 +3509,7 @@ function openMoveBatchModal() {
     const titleEl = document.getElementById('move-batch-title');
 
     if (titleEl) {
-        titleEl.innerText = `📦 Presunúť: ${item.name || 'Produkt'}`;
+        titleEl.innerHTML = `${MOVE_BOX_SVG_ICON}<span>Presunúť: ${escapeHtml(item.name || 'Produkt')}</span>`;
     }
 
     if (selectEl) {
@@ -3625,11 +3635,7 @@ async function confirmMoveBatch() {
     localStorage.setItem(targetKeys.lastUpdate, String(nowMs));
 
     if (cloudConfig.url) {
-        const targetCloudBase = `${cloudConfig.url}/fridges/${targetRoomId}.json`;
-        const targetCloudUrl = cloudConfig.secret
-            ? `${targetCloudBase}?auth=${encodeURIComponent(cloudConfig.secret)}`
-            : targetCloudBase;
-        fetch(targetCloudUrl, {
+        fetch(buildCloudUrlForRoom(targetRoomId), {
             method: 'PUT',
             body: JSON.stringify({
                 inventory: targetInv,
@@ -3853,18 +3859,29 @@ async function pushToCloud() {
 async function pullFromCloud() {
     if (document.visibilityState === 'hidden') return;
     if (!cloudConfig.url || !cloudConfig.room || isPushingToCloud) return;
+    if (activeCloudPullController) {
+        try { activeCloudPullController.abort(); } catch (e) {}
+    }
+    const controller = new AbortController();
+    activeCloudPullController = controller;
     const requestRoom = getCurrentRoomId();
     try {
-        const res = await fetch(buildCloudUrl());
+        const res = await fetch(buildCloudUrlForRoom(requestRoom), { signal: controller.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (isPushingToCloud || requestRoom !== getCurrentRoomId()) return;
+        if (controller.signal.aborted || isPushingToCloud || requestRoom !== getCurrentRoomId()) return;
         applyIncomingCloudData(data);
         document.getElementById('sync-dot').classList.add('online');
     } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (requestRoom !== getCurrentRoomId()) return;
         document.getElementById('sync-dot').classList.remove('online');
         const safeUrl = `${cloudConfig.url}/fridges/${getCurrentRoomId()}.json`;
         updateStatus(`❌ Cloud chyba: ${e.message}`, safeUrl);
+    } finally {
+        if (activeCloudPullController === controller) {
+            activeCloudPullController = null;
+        }
     }
 }
 
