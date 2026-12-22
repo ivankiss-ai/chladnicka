@@ -104,7 +104,7 @@ function initDynamicPwaManifest() {
 initDynamicPwaManifest();
 
 const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ v131 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ v132 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -119,7 +119,11 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
-7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=131), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=132), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+
+NOVINKY VO VERZII v132:
+- Návrat do menu SPRÁVA (#management-modal) z podokien nastavení: stavová premenná returnToManagementModal a pomocník openFromManagement(fn) zabezpečujú, že tlačidlo Späť v oknách Cloud (#cloud-modal), Zdieľať QR (#cloud-qr-modal), Zásobárne (#rooms-list-modal) a Zvuky (#sound-modal) vráti používateľa späť do otvoreného okna SPRÁVA.
+- Zjednotenie tlačidla Späť (so šípkou BACK_ARROW_SVG) v okne Cloud synchronizácia (#cloud-modal).
 
 NOVINKY VO VERZII v131:
 - Natrvalo vymazať zásobáreň (deleteRoomById): v okne ZÁSOBÁRNE (#rooms-list-modal) s vycentrovaným nadpisom, čistým textovým štítkom AKTÍVNY a ikonou koša (TRASH_SVG_ICON) vedľa ceruzky možno zásobáreň natrvalo vymazať z localStorage aj Firebase Cloudu (DELETE).
@@ -153,14 +157,14 @@ NOVINKY VO VERZII v125:
 - Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
 - Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v131:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v132:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: sýtozelené tlačidlo (#16a34a) s bielym písmom a krúžkom vo farbe tlačidla s bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s krúžkom vo farbe tlačidla a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok a prehľad zásob (.inv-header):
    - Prvý riadok .fridge-switcher-row s prepínačom zásobární (#fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap) vpravo.
-   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ v131, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping so zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts).
+   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ v132, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping so zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts).
    - Vyhľadávanie so systémovou SVG ikonou lupy (#search-field-icon) a tmavým tlačidlom Všade so systémovou SVG ikonou domčeka HOME_SVG_ICON (#btn-search-everywhere) v tlmenej farbe #a0a0ab (s rozsvietením na #ffffff pri :active) a čistým 1px zosvetlením rámika #71717a pri označení/kliknutí.
 3. Nákupný zoznam (#shopping-modal, oddelený pre každú zásobáreň):
    - Dvojriadkové pridanie NÁZOV + EAN (s automatickým dohľadaním názvu podľa EAN na pozadí), stepper kusov .shop-qty-stepper, tlačidlá "+✓" a "✓", automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
@@ -170,7 +174,8 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE v131:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), ZVUKY A HLASITOSŤ (#sound-modal), ZÁSOBÁRNE (#rooms-list-modal) a šifrovaný Cloud QR (#cloud-qr-modal):
-   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v131), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV (vrátane 🧹 Vymazať zásoby).
+   - 4 sekcie: ⚙️ NASTAVENIA (☁️ Cloud a 📱 Zdieľať QR, 🏠 Zásobárne a 🔊 Zvuky, 🏷️ Aplikácia verzia v132), 📊 REPORTY (📋 Stav zásob, 🔔 Na spotrebu, 🛒 Nákupný zoznam, 🏠 Všetky zásobárne), 🗄️ ZÁLOHY (kompaktné riadky 💾 Záloha dát / 📂 Obnoviť dáta), 🧹 ČISTENIE ÚDAJOV (vrátane 🧹 Vymazať zásoby).
+   - Podokná nastavení (Cloud, Zdieľať QR, Zásobárne, Zvuky) otvorené cez SPRÁVA sa po stlačení Späť vracajú naspäť do okna SPRÁVA (returnToManagementModal / openFromManagement).
    - V okne ZÁSOBÁRNE (#rooms-list-modal) správa viditeľnosti, premenovanie aj trvalé vymazanie zásobárne (deleteRoomById).
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) s tlačidlami Späť (vľavo) a Vytvoriť QR (vpravo) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent a viac zásobární:
@@ -181,6 +186,7 @@ let currentMode = 'OUT';
 let statusClearTimer = null;
 let toastTimer = null;
 let hideEmptyItems = localStorage.getItem('fridge_hide_empty') === 'true';
+let returnToManagementModal = false;
 
 let appSoundVolume = (() => {
     const raw = localStorage.getItem('fridge_sound_volume');
@@ -381,7 +387,7 @@ async function copyTextToClipboard(text) {
 async function copyAiStarterPrompt() {
     const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
     const msg = copied
-        ? '✅ Štartovací prompt v131 skopírovaný do schránky'
+        ? '✅ Štartovací prompt v132 skopírovaný do schránky'
         : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
     const feedbackEl = document.getElementById('mgmt-feedback');
@@ -791,6 +797,7 @@ function openRoomsListModal() {
                 r.visible = true;
                 saveRoomsList(rooms);
             }
+            returnToManagementModal = false;
             closeRoomsListModal();
             onFridgeSwitch(r.id);
         };
@@ -881,6 +888,9 @@ async function deleteRoomById(roomId) {
 function closeRoomsListModal() {
     document.getElementById('rooms-list-modal').style.display = 'none';
     lastScanTime = Date.now();
+    if (returnToManagementModal) {
+        openManagementModal();
+    }
 }
 
 function sanitizeRoomId(rawName) {
@@ -1701,13 +1711,21 @@ async function closeScannerModal() {
 }
 
 function openManagementModal() {
+    returnToManagementModal = false;
     const feedbackEl = document.getElementById('mgmt-feedback');
     if (feedbackEl) feedbackEl.style.display = 'none';
     document.getElementById('management-modal').style.display = 'flex';
     scrollModalToTop('management-modal');
 }
 
+function openFromManagement(openFn) {
+    closeManagementModal();
+    returnToManagementModal = true;
+    if (typeof openFn === 'function') openFn();
+}
+
 function closeManagementModal() {
+    returnToManagementModal = false;
     document.getElementById('management-modal').style.display = 'none';
     lastScanTime = Date.now();
 }
@@ -3814,6 +3832,9 @@ async function closeCloudModal() {
     }
     document.getElementById('cloud-modal').style.display = 'none';
     lastScanTime = Date.now();
+    if (returnToManagementModal) {
+        openManagementModal();
+    }
 }
 
 async function saveCloudConfig() {

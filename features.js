@@ -651,6 +651,9 @@ function openSoundModal() {
 function closeSoundModal() {
     document.getElementById('sound-modal').style.display = 'none';
     lastScanTime = Date.now();
+    if (returnToManagementModal) {
+        openManagementModal();
+    }
 }
 
 function applyDecodedCloudSettings(parsedObj) {
@@ -2090,6 +2093,9 @@ function closeCloudQrModal() {
     blurActiveElement();
     document.getElementById('cloud-qr-modal').style.display = 'none';
     lastScanTime = Date.now();
+    if (returnToManagementModal) {
+        openManagementModal();
+    }
 }
 
 initUiIcons();

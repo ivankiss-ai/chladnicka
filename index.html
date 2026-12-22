@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v131</title>
+    <title>Zásobáreň v132</title>
     <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
-    <meta property="og:title" content="Zásobáreň v131">
+    <meta property="og:title" content="Zásobáreň v132">
     <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=131">
+    <link rel="stylesheet" href="style.css?v=132">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">v131</span>
+            <span class="ver-badge">v132</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -335,24 +335,24 @@
                 <div class="mgmt-section">
                     <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudModal();">
+                        <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openCloudModal)">
                             <span class="mgmt-btn-title">☁️ Cloud</span>
                             <span class="mgmt-btn-sub">Firebase a API</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openCloudQrModal();">
+                        <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openCloudQrModal)">
                             <span class="mgmt-btn-title" style="white-space:nowrap;">📱 Zdieľať QR</span>
                             <span class="mgmt-btn-sub">Prenos Cloudu</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openRoomsListModal();">
+                        <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openRoomsListModal)">
                             <span class="mgmt-btn-title">🏠 Zásobárne</span>
                             <span class="mgmt-btn-sub">Zobraziť, skryť, premenovať alebo vymazať</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openSoundModal();">
+                        <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openSoundModal)">
                             <span class="mgmt-btn-title">🔊 Zvuky</span>
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v131</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v132</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -569,7 +569,7 @@
             <input type="text" id="cloud-gemini-key-input" class="pin-masked-input" placeholder="AIzaSy..." autocomplete="off" data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false">
             <div class="modal-actions">
                 <button type="button" style="background:#7f1d1d; color:#ffffff;" onclick="disconnectCloud()">Odpojiť</button>
-                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudModal()">Zavrieť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
                 <button type="button" style="background:#16a34a; color:#ffffff;" onclick="saveCloudConfig()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Pripojiť</span></button>
             </div>
         </div>
@@ -615,7 +615,7 @@
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
-                <button type="button" style="background:#16a34a; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nová zásobáreň</button>
+                <button type="button" style="background:#16a34a; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="returnToManagementModal = false; closeRoomsListModal(); onFridgeSwitch('__NEW__');">+ Nová zásobáreň</button>
             </div>
         </div>
     </div>
@@ -624,7 +624,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=131"></script>
-    <script src="features.js?v=131"></script>
+    <script src="core.js?v=132"></script>
+    <script src="features.js?v=132"></script>
 </body>
 </html>
