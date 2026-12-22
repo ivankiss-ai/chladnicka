@@ -94,10 +94,10 @@ function setVoiceListeningState(listening) {
     const btn = document.getElementById('btn-voice-rec');
     if (!btn) return;
     if (isVoiceListening) {
-        btn.innerHTML = STOP_SVG_ICON + ` <span>${voiceAttemptNumber}. Počúvam — zastaviť</span>`;
+        btn.innerHTML = STOP_SVG_ICON + ` <span>Počúvam / Zastaviť (${voiceAttemptNumber})</span>`;
         btn.style.background = '#ea580c';
     } else {
-        btn.innerHTML = MIC_SVG_ICON + ` <span>${voiceAttemptNumber}. Stlačte a hovorte...</span>`;
+        btn.innerHTML = MIC_SVG_ICON + ` <span>Stlačte a hovorte... (${voiceAttemptNumber})</span>`;
         btn.style.background = '#dc2626';
     }
 }
@@ -107,7 +107,7 @@ function handleVoiceAttemptNoResult() {
     setVoiceListeningState(false);
     const statusEl = document.getElementById('voice-status-text');
     if (statusEl) {
-        statusEl.innerText = `Mikrofón sa nepodarilo aktivovať. Stlačte tlačidlo znova (${voiceAttemptNumber}. pokus).`;
+        statusEl.innerText = `Mikrofón sa nepodarilo aktivovať. Stlačte tlačidlo znova — pokus (${voiceAttemptNumber}).`;
     }
 }
 
@@ -139,7 +139,7 @@ function openVoiceModal() {
     if (!modal) return;
     voiceAttemptNumber = 1;
     voiceAttemptHadResult = false;
-    if (statusEl) statusEl.innerText = '1. Najprv stlačte červené tlačidlo nižšie';
+    if (statusEl) statusEl.innerText = 'Najprv stlačte červené tlačidlo nižšie';
     if (inp) inp.value = '';
     setVoiceListeningState(false);
     modal.style.display = 'flex';

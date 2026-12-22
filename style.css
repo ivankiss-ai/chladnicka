@@ -912,7 +912,7 @@ body.flash-error { background-color: #450a0a; }
     font-size: 0.78rem;
     line-height: 1.35;
     color: var(--text-muted);
-    list-style: none;
+    list-style: disc outside;
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -920,6 +920,7 @@ body.flash-error { background-color: #450a0a; }
     border: 1px solid #2e2e36;
     border-radius: 9px;
     padding: 8px 10px;
+    padding-left: 22px;
 }
 
 #scanner-modal .modal-content,
