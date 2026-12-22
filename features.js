@@ -2004,6 +2004,7 @@ function openCloudQrModal() {
     const info = document.getElementById('cloud-qr-info');
     const pinStep = document.getElementById('cloud-qr-pin-step');
     const pinInput = document.getElementById('cloud-qr-pin-input');
+    const createBtn = document.getElementById('btn-cloud-qr-create');
     if (!box || !warn || !info || !pinStep || !pinInput) return;
 
     lastGeneratedCloudEncString = '';
@@ -2015,12 +2016,14 @@ function openCloudQrModal() {
     if (!hasUrl) {
         info.innerText = '';
         pinStep.style.display = 'none';
+        if (createBtn) createBtn.style.display = 'none';
         warn.style.display = 'block';
     } else {
         warn.style.display = 'none';
         info.innerText = `Zásobáreň: ${getCurrentRoomLabel()}`;
         pinInput.value = '';
         pinStep.style.display = 'flex';
+        if (createBtn) createBtn.style.display = 'inline-flex';
     }
 
     document.getElementById('cloud-qr-modal').style.display = 'flex';
@@ -2035,6 +2038,7 @@ async function generateEncryptedCloudQr() {
     const pinStep = document.getElementById('cloud-qr-pin-step');
     const box = document.getElementById('cloud-qr-box');
     const copyBtn = document.getElementById('cloud-qr-copy-btn');
+    const createBtn = document.getElementById('btn-cloud-qr-create');
     const warn = document.getElementById('cloud-qr-warning');
     const pin = (pinInput?.value || '').trim();
 
@@ -2055,6 +2059,7 @@ async function generateEncryptedCloudQr() {
         const payload = "FC1:" + btoa(JSON.stringify(encObj));
         lastGeneratedCloudEncString = payload;
         pinStep.style.display = 'none';
+        if (createBtn) createBtn.style.display = 'none';
         box.innerHTML = '';
 
         if (typeof QRCode !== 'undefined') {

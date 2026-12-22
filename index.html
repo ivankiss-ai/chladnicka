@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň v130</title>
+    <title>Zásobáreň v131</title>
     <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
-    <meta property="og:title" content="Zásobáreň v130">
+    <meta property="og:title" content="Zásobáreň v131">
     <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=130">
+    <link rel="stylesheet" href="style.css?v=131">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">v130</span>
+            <span class="ver-badge">v131</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -345,14 +345,14 @@
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openRoomsListModal();">
                             <span class="mgmt-btn-title">🏠 Zásobárne</span>
-                            <span class="mgmt-btn-sub">Zobraziť / skryť</span>
+                            <span class="mgmt-btn-sub">Zobraziť, skryť, premenovať alebo vymazať</span>
                         </button>
                         <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); openSoundModal();">
                             <span class="mgmt-btn-title">🔊 Zvuky</span>
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v130</span>
+                            <span class="mgmt-btn-title">🏷️ Aplikácia verzia v131</span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -402,7 +402,7 @@
                             <span class="mgmt-btn-sub">Odstráni zo zoznamu spotrebované položky s počtom 0 ks</span>
                         </button>
                         <button type="button" class="mgmt-btn danger" onclick="closeManagementModal(); emptyFridge();">
-                            <span class="mgmt-btn-title">🗑 Vyprázdniť zásoby</span>
+                            <span class="mgmt-btn-title">🧹 Vymazať zásoby</span>
                             <span class="mgmt-btn-sub">Vyprázdniť zásoby, katalóg názvov ostane zachovaný</span>
                         </button>
                         <button type="button" class="mgmt-btn danger" onclick="closeManagementModal(); clearCurrentCatalog();">
@@ -423,7 +423,7 @@
 
     <div class="modal" id="sound-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
-            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Zvuky a hlasitosť</span></h3>
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:7px; text-align:center; width:100%;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>ZVUKY A HLASITOSŤ</span></h3>
             <p style="font-size:0.78rem; color:var(--text-muted);">Hlasitosť zvukovej signalizácie v aplikácii (rešpektuje aj tichý režim zariadenia):</p>
             <div class="sound-grid" id="sound-vol-grid">
                 <button type="button" class="sound-vol-btn" data-vol="0" onclick="setAppSoundVolume(0)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span>0 %</span></button>
@@ -582,7 +582,6 @@
             <div id="cloud-qr-pin-step" style="display:none; flex-direction:column; gap:8px;">
                 <p style="font-size:0.8rem; color:var(--text-muted);">Zadajte 4-miestny PIN na zašifrovanie QR kódu:</p>
                 <input type="text" id="cloud-qr-pin-input" class="pin-masked-input" maxlength="4" inputmode="numeric" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-miestny PIN (napr. 1234)" style="text-align:center; font-size:0.95rem; letter-spacing:normal; font-weight:800;" onkeydown="if(event.key==='Enter') generateEncryptedCloudQr()">
-                <button type="button" style="background:#16a34a; color:#ffffff; border:none; border-radius:9px; padding:11px; font-weight:800; font-size:0.9rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;" onclick="generateEncryptedCloudQr()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Vytvoriť QR</span></button>
             </div>
             <div id="cloud-qr-box" class="cloud-qr-box" style="display:none;"></div>
             <button type="button" id="cloud-qr-copy-btn" style="display:none; background:#1d4ed8; color:#ffffff; border:none; border-radius:9px; padding:10px; font-weight:800; font-size:0.88rem; cursor:pointer; align-items:center; justify-content:center; gap:7px;" onclick="copyEncryptedCloudCode()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Kopírovať šifrovaný kód</span></button>
@@ -590,7 +589,8 @@
                 Najprv nastavte URL cloudu v nastavení Cloud.
             </div>
             <div class="modal-actions">
-                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudQrModal()">Zavrieť</button>
+                <button type="button" style="background:#3f3f46; color:#ffffff;" onclick="closeCloudQrModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
+                <button type="button" id="btn-cloud-qr-create" style="background:#16a34a; color:#ffffff;" onclick="generateEncryptedCloudQr()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>Vytvoriť QR</span></button>
             </div>
         </div>
     </div>
@@ -610,8 +610,8 @@
 
     <div class="modal" id="rooms-list-modal" style="z-index: 120;">
         <div class="modal-content" style="border: 3px solid #0f766e;">
-            <h3 style="display:inline-flex; align-items:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Zobraziť zásobárne</span></h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete):</p>
+            <h3 style="display:flex; align-items:center; justify-content:center; gap:7px; text-align:center; width:100%;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>ZÁSOBÁRNE</span></h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Zaškrtnite zásobárne, ktoré chcete zobraziť v hlavnom menu (ťuknutím na názov prepnete). Cez ikonu ceruzky ich možno premenovať a cez ikonu koša natrvalo vymazať vrátane všetkých dát.</p>
             <div id="rooms-list-body" class="batch-list"></div>
             <div class="modal-actions">
                 <button type="button" style="background:#3f3f46; color:#ffffff; min-height:54px; border-radius:10px; font-weight:800;" onclick="closeRoomsListModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Späť</span></button>
@@ -624,7 +624,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=130"></script>
-    <script src="features.js?v=130"></script>
+    <script src="core.js?v=131"></script>
+    <script src="features.js?v=131"></script>
 </body>
 </html>
