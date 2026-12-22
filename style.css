@@ -908,6 +908,20 @@ body.flash-error { background-color: #450a0a; }
     width: 100%;
 }
 
+.voice-examples-list {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #121214;
+    border: 1px solid #2e2e36;
+    border-radius: 9px;
+    padding: 8px 10px;
+}
+
 #scanner-modal .modal-content,
 #buy-modal .modal-content,
 #management-modal .modal-content,

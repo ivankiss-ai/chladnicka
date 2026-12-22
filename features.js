@@ -86,21 +86,33 @@ function normalizeForVoiceSearch(str) {
 let voiceRetryCount = 0;
 let voiceStartTimestamp = 0;
 let voiceSessionTimer = null;
+let voiceAttemptNumber = 1;
+let voiceAttemptHadResult = false;
 
 function setVoiceListeningState(listening) {
     isVoiceListening = !!listening;
     const btn = document.getElementById('btn-voice-rec');
     if (!btn) return;
     if (isVoiceListening) {
-        btn.innerHTML = STOP_SVG_ICON + ' <span>Zastaviť nahrávanie</span>';
+        btn.innerHTML = STOP_SVG_ICON + ` <span>${voiceAttemptNumber}. Počúvam — zastaviť</span>`;
         btn.style.background = '#ea580c';
     } else {
-        btn.innerHTML = MIC_SVG_ICON + ' <span>Začnite hovoriť...</span>';
+        btn.innerHTML = MIC_SVG_ICON + ` <span>${voiceAttemptNumber}. Stlačte a hovorte...</span>`;
         btn.style.background = '#dc2626';
     }
 }
 
-function stopVoiceRecognition() {
+function handleVoiceAttemptNoResult() {
+    voiceAttemptNumber++;
+    setVoiceListeningState(false);
+    const statusEl = document.getElementById('voice-status-text');
+    if (statusEl) {
+        statusEl.innerText = `Mikrofón sa nepodarilo aktivovať. Stlačte tlačidlo znova (${voiceAttemptNumber}. pokus).`;
+    }
+}
+
+function stopVoiceRecognition(suppressRetryMessage = false) {
+    const hadNoResultWhileListening = isVoiceListening && !voiceAttemptHadResult && !suppressRetryMessage;
     voiceRetryCount = 99;
     if (voiceSessionTimer) {
         clearTimeout(voiceSessionTimer);
@@ -112,7 +124,11 @@ function stopVoiceRecognition() {
         try { rec.abort(); } catch (e) {}
         try { rec.stop(); } catch (e) {}
     }
-    setVoiceListeningState(false);
+    if (hadNoResultWhileListening) {
+        handleVoiceAttemptNoResult();
+    } else {
+        setVoiceListeningState(false);
+    }
 }
 
 function openVoiceModal() {
@@ -121,7 +137,9 @@ function openVoiceModal() {
     const statusEl = document.getElementById('voice-status-text');
     const inp = document.getElementById('voice-transcript-input');
     if (!modal) return;
-    if (statusEl) statusEl.innerText = '';
+    voiceAttemptNumber = 1;
+    voiceAttemptHadResult = false;
+    if (statusEl) statusEl.innerText = '1. Najprv stlačte červené tlačidlo nižšie';
     if (inp) inp.value = '';
     setVoiceListeningState(false);
     modal.style.display = 'flex';
@@ -130,7 +148,7 @@ function openVoiceModal() {
 
 function closeVoiceModal() {
     blurActiveElement();
-    stopVoiceRecognition();
+    stopVoiceRecognition(true);
     const modal = document.getElementById('voice-modal');
     if (modal) modal.style.display = 'none';
     lastScanTime = Date.now();
@@ -176,7 +194,7 @@ function startVoiceSession(isRetry = false) {
             if (voiceRecognition !== rec) return;
             voiceStartTimestamp = Date.now();
             setVoiceListeningState(true);
-            if (statusEl) statusEl.innerText = '🎧 Počúvam... hovorte po slovensky.';
+            if (statusEl) statusEl.innerText = `🎧 ${voiceAttemptNumber}. Mikrofón aktívny — hovorte teraz!`;
         };
 
         rec.onresult = (event) => {
@@ -195,10 +213,12 @@ function startVoiceSession(isRetry = false) {
             const combined = (finalTranscript || interimTranscript).trim();
             if (combined) {
                 gotAnySpeech = true;
+                voiceAttemptHadResult = true;
                 if (inp) inp.value = combined;
             }
             if (finalTranscript.trim() && !gotFinalResult) {
                 gotFinalResult = true;
+                voiceAttemptHadResult = true;
                 voiceRecognition = null;
                 try { rec.stop(); } catch (e) {}
                 setVoiceListeningState(false);
@@ -226,8 +246,11 @@ function startVoiceSession(isRetry = false) {
                 return;
             }
             voiceRecognition = null;
-            setVoiceListeningState(false);
-            if (statusEl) statusEl.innerText = `⚠️ Chyba mikrofónu (${errCode || 'neznáma'}). Skúste príkaz napísať ručne.`;
+            if (!gotFinalResult && !gotAnySpeech) {
+                handleVoiceAttemptNoResult();
+            } else {
+                setVoiceListeningState(false);
+            }
         };
 
         rec.onend = () => {
@@ -249,10 +272,12 @@ function startVoiceSession(isRetry = false) {
             voiceRecognition = null;
             if (!gotFinalResult && !retryScheduled) {
                 const currentVal = (inp ? inp.value : '').trim();
-                setVoiceListeningState(false);
                 if (currentVal && gotAnySpeech) {
+                    setVoiceListeningState(false);
                     if (statusEl) statusEl.innerText = '⏳ Spracúvam príkaz cez Gemini AI...';
                     executeVoiceCommand();
+                } else {
+                    handleVoiceAttemptNoResult();
                 }
             }
         };
@@ -260,8 +285,7 @@ function startVoiceSession(isRetry = false) {
         rec.start();
     } catch (e) {
         voiceRecognition = null;
-        setVoiceListeningState(false);
-        if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa spustiť mikrofón. Napíšte príkaz ručne.';
+        handleVoiceAttemptNoResult();
     }
 }
 
@@ -271,8 +295,7 @@ function toggleVoiceRecognition() {
     const inp = document.getElementById('voice-transcript-input');
 
     if (isVoiceListening) {
-        stopVoiceRecognition();
-        if (statusEl) statusEl.innerText = 'Nahrávanie zastavené.';
+        stopVoiceRecognition(false);
         return;
     }
 
@@ -284,10 +307,9 @@ function toggleVoiceRecognition() {
     }
 
     voiceRetryCount = 0;
+    voiceAttemptHadResult = false;
     setVoiceListeningState(true);
-    const btn = document.getElementById('btn-voice-rec');
-    if (btn) btn.innerHTML = STOP_SVG_ICON + ' <span>Pripravujem mikrofón...</span>';
-    if (statusEl) statusEl.innerText = '⏳ Pripravujem mikrofón...';
+    if (statusEl) statusEl.innerText = `${voiceAttemptNumber}. Spúšťam mikrofón, čakajte...`;
 
     if (voiceSessionTimer) clearTimeout(voiceSessionTimer);
     voiceSessionTimer = setTimeout(() => {
@@ -318,7 +340,7 @@ async function executeVoiceCommand() {
         return;
     }
 
-    stopVoiceRecognition();
+    stopVoiceRecognition(true);
     if (execBtn) execBtn.disabled = true;
     if (statusEl) statusEl.innerText = '⏳ Gemini AI analyzuje príkaz...';
 
@@ -333,11 +355,12 @@ Zoznam aktuálnych položiek v zásobárni:
 ${activeStockSummary || '(prázdna zásobáreň)'}
 
 Analyzuj príkaz používateľa a vráť VÝHRADNE čistý validný JSON bez markdown značiek (\`\`\`json ani \`\`\`) v tvare:
-{"action": "SHOP_ADD" | "STOCK_ADD" | "OPEN_ITEM" | "CONSUME_ITEM" | "SEARCH", "matchedNumbers": [], "items": [{"name": "...", "qty": 1, "days": null}]}
+{"action": "SHOP_ADD" | "TASK_ADD" | "STOCK_ADD" | "OPEN_ITEM" | "CONSUME_ITEM" | "SEARCH", "matchedNumbers": [], "items": [{"name": "...", "qty": 1, "days": null}]}
 
 Pravidlá:
 - "SHOP_ADD": ak chce pridať niečo do nákupného zoznamu / kúpiť / dopísať na nákup (napr. "pridaj do nákupu maslo", "kúpiť chlieb"). Do "items" uveď názvy v základnom tvare a "qty" (predvolene 1).
-- "STOCK_ADD": ak chce priamo vložiť / uložiť novú položku do aktuálnej zásobárne (napr. "uložil som dva vrtáky", "pridaj do zásob kladivo", "vlož do zásobárne zimné topánky"). Do "items" uveď názvy s veľkým začiatočným písmenom v nominatíve (jednotné číslo pre 1 ks, množné pre viac ks) a počet "qty" (predvolene 1).
+- "TASK_ADD": ak používateľ zadáva osobnú úlohu alebo pripomienku pre seba (napr. "úloha ísť do obchodu", "mám úlohu zavolať lekárovi", "pripomeň mi zaplatiť šek"). Do "items[0].name" vlož čistý text úlohy s veľkým začiatočným písmenom (bez slova "Úloha:").
+- "STOCK_ADD": ak chce priamo vložiť / uložiť novú položku do aktuálnej zásobárne (napr. "uložil som dvoje zimné topánky", "pridaj do zásob olivový olej", "vlož do zásobárne mlieko"). Do "items" uveď názvy s veľkým začiatočným písmenom v nominatíve (jednotné číslo pre 1 ks, množné pre viac ks) a počet "qty" (predvolene 1).
 - "OPEN_ITEM": ak chce označiť existujúci produkt ako otvorený ALEBO nastavuje počet dní trvanlivosti po otvorení (napr. "otvoril som džem na 5 dní", "položka 53 na 10 dní", "kvapky vydržia 30 dní"). Do "days" daj počet dní (celé číslo alebo null) a do "matchedNumbers" vlož poradové čísla # zo zoznamu vyššie, ktoré zodpovedajú hľadanému produktu (aj pri preklade SK <-> CZ / EN, skloňovaní alebo zadaní čísla položky).
 - "CONSUME_ITEM": ak chce minúť / spotrebovať / zlikvidovať existujúci produkt zo zásob (bez nastavovania dní otvorenia). Do "matchedNumbers" vlož zodpovedajúce poradové čísla # zo zoznamu vyššie a do "items[0].qty" uveď počet kusov (predvolene 1).
 - "SEARCH": ak chce niečo nájsť / vyhľadať. Do "items[0].name" daj hľadaný výraz a do "matchedNumbers" prípadné zhody zo zoznamu.
@@ -385,6 +408,23 @@ Príkaz používateľa: "${rawCommand}"`;
             playBeep('IN');
             closeVoiceModal();
             showToast(`🛒 Pridané do nákupu (${items.length})`);
+            return;
+        }
+
+        if (action === 'TASK_ADD') {
+            const itemName = String(items[0]?.name || '').replace(/^úloha\s*:\s*/i, '').trim();
+            if (!itemName) {
+                playBeep('ERR');
+                if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať text úlohy.';
+                return;
+            }
+            const taskId = addTaskToShoppingList(itemName, false);
+            playBeep('IN');
+            closeVoiceModal();
+            showToast(`📋 Úloha pridaná: ${itemName}`, 4500, taskId ? () => {
+                shoppingList = shoppingList.filter(it => it.id !== taskId);
+                saveShoppingAndSync();
+            } : null);
             return;
         }
 
