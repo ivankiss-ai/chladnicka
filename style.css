@@ -716,6 +716,8 @@ body.flash-error { background-color: #450a0a; }
     transform: translateY(-50%);
     color: #71717a;
     display: inline-flex;
+    align-items: center;
+    gap: 4px;
     pointer-events: none;
     z-index: 2;
 }
@@ -725,7 +727,7 @@ body.flash-error { background-color: #450a0a; }
     background: #121214;
     border: 1px solid #333;
     color: white;
-    padding: 8px 28px;
+    padding: 8px 28px 8px 46px;
     text-align: center;
     border-radius: 0;
     font-size: 0.88rem;
@@ -898,6 +900,24 @@ body.flash-error { background-color: #450a0a; }
     word-break: break-word;
 }
 
+.modal-header-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    width: 100%;
+}
+
+#cloud-modal h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    gap: 7px;
+}
+
 .voice-modal-heading,
 #voice-modal-heading {
     display: flex;
@@ -908,11 +928,17 @@ body.flash-error { background-color: #450a0a; }
     width: 100%;
 }
 
+.voice-examples-box {
+    background: #121214;
+    border: 1px solid #2e2e36;
+    border-radius: 9px;
+    padding: 8px 10px;
+}
+
 .voice-examples-title {
     font-size: 0.78rem;
     font-weight: 700;
     color: #d4d4d8;
-    margin-bottom: -2px;
 }
 
 .voice-examples-list {
@@ -923,11 +949,8 @@ body.flash-error { background-color: #450a0a; }
     display: flex;
     flex-direction: column;
     gap: 3px;
-    background: #121214;
-    border: 1px solid #2e2e36;
-    border-radius: 9px;
-    padding: 8px 10px;
-    padding-left: 22px;
+    padding-left: 16px;
+    margin-top: 4px;
 }
 
 #scanner-modal .modal-content,

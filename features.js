@@ -2057,13 +2057,20 @@ function openCloudQrModal() {
     const hasUrl = !!(cloudConfig.url && cloudConfig.url.trim());
 
     if (!hasUrl) {
-        info.innerText = '';
+        info.innerHTML = '';
+        info.style.display = 'none';
         pinStep.style.display = 'none';
         if (createBtn) createBtn.style.display = 'none';
         warn.style.display = 'block';
     } else {
         warn.style.display = 'none';
-        info.innerText = `Zásobáreň: ${getCurrentRoomLabel()}`;
+        info.style.display = 'flex';
+        info.style.width = '100%';
+        info.style.alignItems = 'center';
+        info.style.justifyContent = 'center';
+        info.style.gap = '5px';
+        info.style.marginTop = '4px';
+        info.innerHTML = `${CUBE_SVG_ICON}<span>${escapeHtml(getCurrentRoomLabel())}</span>`;
         pinInput.value = '';
         pinStep.style.display = 'flex';
         if (createBtn) createBtn.style.display = 'inline-flex';
