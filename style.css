@@ -1668,6 +1668,9 @@ body.flash-error { background-color: #450a0a; }
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .mgmt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

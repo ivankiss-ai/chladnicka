@@ -2009,6 +2009,8 @@ function exportBackup() {
     a.download = `chladnicka-${getCurrentRoomId()}-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast('💾 Záloha dát bola stiahnutá');
+    updateStatus('💾 Záloha dát stiahnutá', 'Súbor JSON bol uložený do zariadenia', true);
 }
 
 function importBackup(event) {
@@ -2033,6 +2035,7 @@ function importBackup(event) {
             saveNextNumberLocal();
             saveAndRender();
             updateStatus('✅ Záloha obnovená', 'Dáta boli úspešne načítané', true);
+            showToast('✅ Záloha dát bola úspešne obnovená');
         } catch (err) {
             updateStatus('❌ Chybný súbor zálohy', 'Nepodarilo sa načítať JSON', true);
         }

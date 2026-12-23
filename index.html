@@ -3,27 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň 136</title>
+    <title>Zásobáreň 137</title>
     <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
-    <meta property="og:title" content="Zásobáreň 136">
+    <meta property="og:title" content="Zásobáreň 137">
     <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121214'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='9 22 9 12 15 12 15 22'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121214'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='9 22 9 12 15 12 15 22'/%3E%3C/g%3E%3C/svg%3E">
     <link id="pwa-manifest" rel="manifest">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=136">
+    <link rel="stylesheet" href="style.css?v=137">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">136</span>
+            <span class="ver-badge">137</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -104,7 +106,7 @@
     <div class="modal" id="shopping-modal" style="z-index: 95;">
         <div class="modal-content">
             <div class="modal-header-stack">
-                <h3 id="shopping-modal-heading" style="display:flex; align-items:center; justify-content:center; gap:7px; color:#ffffff; width:100%;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="3 7 5.5 9.5 10 5"/><line x1="13" y1="7.5" x2="21" y2="7.5"/><polyline points="3 16 5.5 18.5 10 14"/><line x1="13" y1="16.5" x2="21" y2="16.5"/></svg><span>KÚPIŤ A VYBAVIŤ</span></h3>
+                <h3 id="shopping-modal-heading" style="display:flex; align-items:center; justify-content:center; gap:7px; color:#ffffff; width:100%;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>KÚPIŤ A VYBAVIŤ</span></h3>
                 <div id="shopping-fridge-label" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px; width:100%;"></div>
             </div>
             <div class="shopping-add-box">
@@ -343,7 +345,7 @@
 
             <div class="mgmt-sections">
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">⚙️ NASTAVENIA</div>
+                    <div class="mgmt-section-title"><span id="mgmt-sec-icon-settings" class="mgmt-btn-icon"></span><span>NASTAVENIA</span></div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn compact" onclick="openFromManagement(openCloudModal)">
                             <span class="mgmt-btn-title"><span id="mgmt-icon-cloud" class="mgmt-btn-icon"></span><span>Cloud</span></span>
@@ -362,61 +364,61 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title"><span id="mgmt-icon-version" class="mgmt-btn-icon"></span><span>Aplikácia verzia 136</span></span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-version" class="mgmt-btn-icon"></span><span>Aplikácia verzia 137</span></span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">📊 REPORTY</div>
+                    <div class="mgmt-section-title"><span id="mgmt-sec-icon-reports" class="mgmt-btn-icon"></span><span>REPORTY</span></div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportFridgeStatus();">
+                        <button type="button" class="mgmt-btn compact" onclick="exportFridgeStatus();">
                             <span class="mgmt-btn-title"><span id="mgmt-icon-status" class="mgmt-btn-icon"></span><span>Stav zásob</span></span>
                             <span class="mgmt-btn-sub">Kompletný + bilancia</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAlertsReport();">
-                            <span class="mgmt-btn-title"><span id="mgmt-icon-alerts" class="mgmt-btn-icon"></span><span>Na spotrebu</span></span>
-                            <span class="mgmt-btn-sub">Po záruke a otvorené</span>
+                        <button type="button" class="mgmt-btn compact" onclick="exportAllRoomsReport();">
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-all-rooms" class="mgmt-btn-icon"></span><span>Zásobárne</span></span>
+                            <span class="mgmt-btn-sub">Súhrn domácnosti</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportShoppingReport();">
-                            <span class="mgmt-btn-title"><span id="mgmt-icon-shopping" class="mgmt-btn-icon"></span><span>Nákupný zoznam</span></span>
+                        <button type="button" class="mgmt-btn compact" onclick="exportShoppingReport();">
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-shopping" class="mgmt-btn-icon"></span><span>Kúpiť a vybaviť</span></span>
                             <span class="mgmt-btn-sub">Zoznam do obchodu</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportAllRoomsReport();">
-                            <span class="mgmt-btn-title"><span id="mgmt-icon-all-rooms" class="mgmt-btn-icon"></span><span>Všetky zásobárne</span></span>
-                            <span class="mgmt-btn-sub">Súhrn domácnosti</span>
+                        <button type="button" class="mgmt-btn compact" onclick="exportAlertsReport();">
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-alerts" class="mgmt-btn-icon"></span><span>Na spotrebu</span></span>
+                            <span class="mgmt-btn-sub">Po záruke a otvorené</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">🗄️ ZÁLOHY</div>
+                    <div class="mgmt-section-title"><span id="mgmt-sec-icon-backups" class="mgmt-btn-icon"></span><span>ZÁLOHY</span></div>
                     <div class="mgmt-grid">
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); exportBackup();">
-                            <span class="mgmt-btn-title">💾 Záloha dát</span>
+                        <button type="button" class="mgmt-btn compact" onclick="exportBackup();">
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-backup-export" class="mgmt-btn-icon"></span><span>Záloha dát</span></span>
                             <span class="mgmt-btn-sub">Stiahnuť .json</span>
                         </button>
-                        <button type="button" class="mgmt-btn compact" onclick="closeManagementModal(); document.getElementById('import-file').click();">
-                            <span class="mgmt-btn-title" style="white-space:nowrap;">📂 Obnoviť dáta</span>
+                        <button type="button" class="mgmt-btn compact" onclick="document.getElementById('import-file').click();">
+                            <span class="mgmt-btn-title" style="white-space:nowrap;"><span id="mgmt-icon-backup-import" class="mgmt-btn-icon"></span><span>Obnova dát</span></span>
                             <span class="mgmt-btn-sub">Nahrať .json</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="mgmt-section">
-                    <div class="mgmt-section-title">🧹 ČISTENIE ÚDAJOV</div>
+                    <div class="mgmt-section-title"><span id="mgmt-sec-icon-cleanup" class="mgmt-btn-icon"></span><span>ČISTENIE ÚDAJOV</span></div>
                     <div class="mgmt-grid">
                         <button type="button" class="mgmt-btn full warn" onclick="closeManagementModal(); clearEmptyItems();">
-                            <span class="mgmt-btn-title">🧹 Vymazať minuté (0 ks)</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-clean-empty" class="mgmt-btn-icon"></span><span>Vymazať minuté (0 ks)</span></span>
                             <span class="mgmt-btn-sub">Odstráni zo zoznamu spotrebované položky s počtom 0 ks</span>
                         </button>
                         <button type="button" class="mgmt-btn danger" onclick="closeManagementModal(); emptyFridge();">
-                            <span class="mgmt-btn-title">🧹 Vymazať zásoby</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-clean-stock" class="mgmt-btn-icon"></span><span>Vymazať zásoby</span></span>
                             <span class="mgmt-btn-sub">Vyprázdniť zásoby, katalóg názvov ostane zachovaný</span>
                         </button>
                         <button type="button" class="mgmt-btn danger" onclick="closeManagementModal(); clearCurrentCatalog();">
-                            <span class="mgmt-btn-title">🗑 Katalóg čistenie</span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-clean-catalog" class="mgmt-btn-icon"></span><span>Katalóg čistenie</span></span>
                             <span class="mgmt-btn-sub">Vymazať naučené názvy produktov</span>
                         </button>
                     </div>
@@ -657,7 +659,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=136"></script>
-    <script src="features.js?v=136"></script>
+    <script src="core.js?v=137"></script>
+    <script src="features.js?v=137"></script>
 </body>
 </html>
