@@ -106,61 +106,147 @@ function initDynamicPwaManifest() {
             c.width = size;
             c.height = size;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#121214';
+
+            // Svetlé jemné 3D pozadie zhora nadol (#ffffff -> #e2e8f0)
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+            bgGrad.addColorStop(0, '#ffffff');
+            bgGrad.addColorStop(1, '#e2e8f0');
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, size, size);
 
-            const gridTop = size * 0.41;
-            const gridHeight = size * 0.44; // po size * 0.85
-            const gap = size * 0.06;
-            const boxSize = (gridHeight - gap) / 2;
-            const gridWidth = 2 * boxSize + gap;
-            const gridLeft = (size - gridWidth) / 2;
-            const gridRight = gridLeft + gridWidth;
-            const boxRadius = boxSize * 0.22;
-
-            const strokeRoundedRect = (x, y, w, h, r) => {
+            const roundedRectPath = (x, y, w, h, r) => {
+                const rr = Math.min(r, w / 2, h / 2);
                 ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.arcTo(x + w, y, x + w, y + h, r);
-                ctx.arcTo(x + w, y + h, x, y + h, r);
-                ctx.arcTo(x, y + h, x, y, r);
-                ctx.arcTo(x, y, x + w, y, r);
+                ctx.moveTo(x + rr, y);
+                ctx.arcTo(x + w, y, x + w, y + h, rr);
+                ctx.arcTo(x + w, y + h, x, y + h, rr);
+                ctx.arcTo(x, y + h, x, y, rr);
+                ctx.arcTo(x, y, x + w, y, rr);
                 ctx.closePath();
-                ctx.stroke();
             };
 
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
+            const gridLeft = size * 0.18;
+            const gridRight = size * 0.82;
+            const gridTop = size * 0.38;
+            const gridBottom = size * 0.90;
+            const gap = size * 0.025;
+            const boxW = (gridRight - gridLeft - gap) / 2;
+            const boxH = (gridBottom - gridTop - gap) / 2;
+            const radius = size * 0.045;
 
-            // Hore: široká biela strieška od ľavého po pravý okraj mriežky kociek
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = Math.max(3, size * 0.065);
-            const roofOverhang = size * 0.025;
-            ctx.beginPath();
-            ctx.moveTo(gridLeft - roofOverhang, size * 0.36);
-            ctx.lineTo(size / 2, size * 0.16);
-            ctx.lineTo(gridRight + roofOverhang, size * 0.36);
-            ctx.stroke();
+            const cubeGradients = [
+                [
+                    ['#fbbf24', '#d97706'], // Vľavo hore: oranžovo-žltý
+                    ['#60a5fa', '#1d4ed8']  // Vpravo hore: sýtomodrý
+                ],
+                [
+                    ['#34d399', '#047857'], // Vľavo dole: smaragdovo-zelený
+                    ['#f87171', '#b91c1c']  // Vpravo dole: koralovo-červený
+                ]
+            ];
 
-            // 4 zaoblené kocky v mriežke 2x2 a zelené fajky vnútri
             for (let row = 0; row < 2; row++) {
                 for (let col = 0; col < 2; col++) {
-                    const bx = gridLeft + col * (boxSize + gap);
-                    const by = gridTop + row * (boxSize + gap);
+                    const bx = gridLeft + col * (boxW + gap);
+                    const by = gridTop + row * (boxH + gap);
+                    const [cTop, cBot] = cubeGradients[row][col];
 
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = Math.max(2, size * 0.045);
-                    strokeRoundedRect(bx, by, boxSize, boxSize, boxRadius);
+                    // Vonkajší mäkký tieň kocky
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+                    ctx.shadowBlur = size * 0.03;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = size * 0.015;
 
-                    ctx.strokeStyle = '#22c55e';
-                    ctx.lineWidth = Math.max(2, size * 0.05);
-                    ctx.beginPath();
-                    ctx.moveTo(bx + boxSize * 0.27, by + boxSize * 0.53);
-                    ctx.lineTo(bx + boxSize * 0.44, by + boxSize * 0.70);
-                    ctx.lineTo(bx + boxSize * 0.74, by + boxSize * 0.34);
+                    const cubeGrad = ctx.createLinearGradient(0, by, 0, by + boxH);
+                    cubeGrad.addColorStop(0, cTop);
+                    cubeGrad.addColorStop(1, cBot);
+                    ctx.fillStyle = cubeGrad;
+                    roundedRectPath(bx, by, boxW, boxH, radius);
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Tenký horný svetlý vnútorný odlesk (bevel) pre plastický 3D efekt
+                    ctx.save();
+                    roundedRectPath(bx, by, boxW, boxH, radius);
+                    ctx.clip();
+
+                    const glossGrad = ctx.createLinearGradient(0, by, 0, by + boxH * 0.45);
+                    glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+                    glossGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = glossGrad;
+                    ctx.fillRect(bx, by, boxW, boxH * 0.45);
+
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.lineWidth = Math.max(1.5, size * 0.014);
+                    roundedRectPath(bx + size * 0.004, by + size * 0.005, boxW - size * 0.008, boxH - size * 0.006, radius);
                     ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+                    ctx.lineWidth = Math.max(1.5, size * 0.014);
+                    roundedRectPath(bx + size * 0.004, by - size * 0.004, boxW - size * 0.008, boxH, radius);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Hladká, oblá biela fajka zaškrtnutia s jemným tieňom
+                    ctx.save();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = Math.max(3, size * 0.05);
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+                    ctx.shadowBlur = size * 0.02;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = size * 0.01;
+                    ctx.beginPath();
+                    ctx.moveTo(bx + boxW * 0.27, by + boxH * 0.53);
+                    ctx.lineTo(bx + boxW * 0.43, by + boxH * 0.70);
+                    ctx.lineTo(bx + boxW * 0.74, by + boxH * 0.33);
+                    ctx.stroke();
+                    ctx.restore();
                 }
             }
+
+            // Nad kockami: hladká 3D plastická tehlovo-červená strieška s vrhnutým tieňom
+            const roofLeftX = size * 0.13;
+            const roofRightX = size * 0.87;
+            const roofEaveY = size * 0.34;
+            const roofPeakX = size * 0.50;
+            const roofPeakY = size * 0.14;
+            const roofStrokeW = Math.max(4, size * 0.08);
+
+            ctx.save();
+            const roofGrad = ctx.createLinearGradient(0, roofPeakY - roofStrokeW * 0.5, 0, roofEaveY + roofStrokeW * 0.5);
+            roofGrad.addColorStop(0, '#ea580c');
+            roofGrad.addColorStop(1, '#9a3412');
+            ctx.strokeStyle = roofGrad;
+            ctx.lineWidth = roofStrokeW;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.30)';
+            ctx.shadowBlur = size * 0.035;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = size * 0.02;
+            ctx.beginPath();
+            ctx.moveTo(roofLeftX, roofEaveY);
+            ctx.lineTo(roofPeakX, roofPeakY);
+            ctx.lineTo(roofRightX, roofEaveY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Jemný horný odlesk na hrane striešky
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+            ctx.lineWidth = Math.max(1.5, size * 0.018);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const highlightOffset = roofStrokeW * 0.24;
+            ctx.beginPath();
+            ctx.moveTo(roofLeftX + size * 0.015, roofEaveY - highlightOffset);
+            ctx.lineTo(roofPeakX, roofPeakY - highlightOffset);
+            ctx.lineTo(roofRightX - size * 0.015, roofEaveY - highlightOffset);
+            ctx.stroke();
+            ctx.restore();
 
             return c.toDataURL('image/png');
         };
@@ -179,7 +265,7 @@ function initDynamicPwaManifest() {
             scope: pageUrl.substring(0, pageUrl.lastIndexOf('/') + 1),
             display: 'standalone',
             orientation: 'portrait',
-            background_color: '#121214',
+            background_color: '#f1f5f9',
             theme_color: '#121214',
             icons: [
                 { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -194,7 +280,7 @@ function initDynamicPwaManifest() {
 initDynamicPwaManifest();
 
 const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ 139 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ 140 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -209,7 +295,12 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
-7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=139), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=140), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+
+NOVINKY VO VERZII 140:
+- Editačné okno #shopping-edit-modal rozšírené pre tovar o pole "EAN / kód" (#shopping-edit-ean-wrap a #shopping-edit-ean-input zarovnané vľavo, skryté pri úlohách) s normalizáciou a uložením do item.ean cez saveShoppingEditModal().
+- Spodná legenda .shopping-legend v #shopping-modal upravená do jedného prispôsobivého riadku (flex-direction: row, nowrap, clamp font-size, gap: 10px).
+- Nová plastická farebná 3D ikona aplikácie v initDynamicPwaManifest(): svetlý 3D gradient pozadia (#ffffff -> #e2e8f0), 2x2 zaoblené 3D kocky s prechodmi (oranžová, modrá, zelená, červená), vnútorným odleskom, tieňom a oblými bielymi fajkami a plastická tehlovo-červená strieška s tieňom na kocky (manifest background_color '#f1f5f9').
 
 NOVINKY VO VERZII 139:
 - Nová vektorová ikona aplikácie v initDynamicPwaManifest(): biela strieška nad 4 zaoblenými kockami v mriežke 2x2 so sýtozelenými fajkami zaškrtnutia (#22c55e) na tmavom pozadí #121214 (v PWA manifeste aj <link rel="icon"> a <link rel="apple-touch-icon">).
@@ -280,17 +371,17 @@ NOVINKY VO VERZII v125:
 - Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
 - Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 139:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 140:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: sýtozelené tlačidlo (#16a34a) s bielym písmom a krúžkom vo farbe tlačidla s bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s krúžkom vo farbe tlačidla a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok a prehľad zásob (.inv-header):
    - Prvý riadok .fridge-switcher-row s prepínačom zásobární (#fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap, 38 % šírky) vpravo.
-   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 139, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
+   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 140, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
    - Vyhľadávanie so systémovými SVG ikonami SEARCH_SVG_ICON + CUBE_SVG_ICON (#search-field-icon, placeholder "Hľadať produkt ...") a tmavým tlačidlom Všade so systémovou SVG ikonou domčeka HOME_SVG_ICON (#btn-search-everywhere, 38 % šírky) v tlmenej farbe #a0a0ab (s rozsvietením na #ffffff pri :active) a čistým 1px zosvetlením rámika #71717a pri označení/kliknutí.
 3. KÚPIŤ A VYBAVIŤ (#shopping-modal a #shopping-edit-modal, oddelené pre každú zásobáreň):
-   - Dvojriadkové pridanie Názov položky... + EAN alebo vlastný kód... (s automatickým dohľadaním názvu podľa EAN na pozadí), samostatné tlačidlá (+Kúpiť) a (+Vybaviť), 3-tlačidlový filter (Všetko / Kúpiť / Vybaviť) cez shoppingFilterMode, kompaktné riadky s počtom kusov priamo v názve tovaru ("Názov (X ks)"), kliknutie na položku otvorí editačné okno #shopping-edit-modal na úpravu názvu aj počtu kusov (openShoppingEditModal / saveShoppingEditModal), tlačidlá "+✓" a "✓", dvojriadková spodná legenda .shopping-legend, automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
+   - Dvojriadkové pridanie Názov položky... + EAN alebo vlastný kód... (s automatickým dohľadaním názvu podľa EAN na pozadí), samostatné tlačidlá (+Kúpiť) a (+Vybaviť), 3-tlačidlový filter (Všetko / Kúpiť / Vybaviť) cez shoppingFilterMode, kompaktné riadky s počtom kusov priamo v názve tovaru ("Názov (X ks)"), kliknutie na položku otvorí editačné okno #shopping-edit-modal na úpravu názvu, EAN / kódu (zarovnaného vľavo, iba pre tovar) aj počtu kusov (openShoppingEditModal / saveShoppingEditModal), tlačidlá "+✓" a "✓", jednoriadková prispôsobivá legenda .shopping-legend, automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
    - Podpora pre osobné úlohy (isTask: true cez addTaskToShoppingList): farebne odlíšené svetložltou (#fbbf24) oproti bielemu tovaru (#ffffff) a vpravo zelené tlačidlo ✓ na jednoduché odškrtnutie, podnadpis zásobárne používa CUBE_SVG_ICON na samostatnom riadku a tlačidlo Vyčistiť maže položky podľa aktuálne zvoleného filtra.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" (stepAfterOpenDays) v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
@@ -298,12 +389,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 139:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), ZVUKY A HLASITOSŤ (#sound-modal), ZÁSOBÁRNE (#rooms-list-modal) a šifrovaný Cloud QR (#cloud-qr-modal):
-   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 139), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
+   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 140), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
    - Podokná nastavení (Cloud, Zdieľať QR, Zásobárne, Zvuky) otvorené cez SPRÁVA sa po stlačení Späť vracajú naspäť do okna SPRÁVA (returnToManagementModal / openFromManagement).
    - V okne ZÁSOBÁRNE (#rooms-list-modal) správa viditeľnosti, okamžité prepínanie predvolenej zásobárne bez zatvorenia okna s označením AKTÍVNA, premenovanie aj trvalé vymazanie zásobárne (deleteRoomById).
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) s čistým názvom zásobárne s CUBE_SVG_ICON, poľom PIN bez placeholderu, tlačidlami Späť (vľavo) a Vytvoriť QR (vpravo) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent, PWA ikona a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal s boxom .voice-examples-box s nadpisom Príklady príkazov: a odrážkami bez úvodzoviek, číslom pokusu v zátvorke a TASK_ADD úlohami), vektorová ikona striešky nad 4 kockami so zelenými fajkami pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal s boxom .voice-examples-box s nadpisom Príklady príkazov: a odrážkami bez úvodzoviek, číslom pokusu v zátvorke a TASK_ADD úlohami), plastická farebná 3D ikona striešky nad 4 farebnými kockami pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
 let currentMode = 'OUT';
@@ -513,7 +604,7 @@ async function copyTextToClipboard(text) {
 async function copyAiStarterPrompt() {
     const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
     const msg = copied
-        ? '✅ Štartovací prompt 139 skopírovaný do schránky'
+        ? '✅ Štartovací prompt 140 skopírovaný do schránky'
         : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
     const feedbackEl = document.getElementById('mgmt-feedback');
@@ -1480,6 +1571,8 @@ function openShoppingEditModal(id) {
     editingShoppingItemId = id;
 
     const nameInp = document.getElementById('shopping-edit-name-input');
+    const eanWrap = document.getElementById('shopping-edit-ean-wrap');
+    const eanInp = document.getElementById('shopping-edit-ean-input');
     const qtyWrap = document.getElementById('shopping-edit-qty-wrap');
     const qtyInp = document.getElementById('shopping-edit-qty-input');
 
@@ -1488,6 +1581,8 @@ function openShoppingEditModal(id) {
         : String(item.name || '');
 
     if (nameInp) nameInp.value = cleanName;
+    if (eanWrap) eanWrap.style.display = item.isTask ? 'none' : 'flex';
+    if (eanInp) eanInp.value = item.isTask ? '' : (item.ean || '');
     if (qtyWrap) qtyWrap.style.display = item.isTask ? 'none' : 'flex';
     if (qtyInp) qtyInp.value = String(Math.max(1, parseInt(item.qty, 10) || 1));
 
@@ -1534,6 +1629,7 @@ function saveShoppingEditModal() {
 
     item.name = cleanName;
     if (!item.isTask) {
+        item.ean = normalizeCode(document.getElementById('shopping-edit-ean-input')?.value || '');
         item.qty = Math.max(1, parseInt(qtyInp?.value, 10) || 1);
     }
 
