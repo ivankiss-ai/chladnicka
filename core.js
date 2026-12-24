@@ -31,6 +31,7 @@ const ADDED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hid
 const REMOVED_TRAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><circle cx="12" cy="12" r="10.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/><path d="M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const BACK_ARROW_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
 const CHECK_SVG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>';
+const GREEN_CHECK_SVG_HTML = `<span style="color:#4ade80; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${CHECK_SVG_ICON}</span>`;
 
 function setBuyDbStatusText(text) {
     const btn = document.getElementById('buy-db-status');
@@ -51,6 +52,7 @@ function initUiIcons() {
     setHtml('voice-modal-heading', MIC_SVG_ICON + '<span>HLASOVÝ ASISTENT</span>');
     setHtml('btn-voice-assistant', MIC_SVG_ICON);
     setHtml('btn-voice-rec', MIC_SVG_ICON + ' <span>Stlačte a hovorte... (1)</span>');
+    setHtml('fridge-switcher-icon', CUBE_SVG_ICON);
     setHtml('search-field-icon', SEARCH_SVG_ICON + CUBE_SVG_ICON);
     setHtml('btn-search-everywhere', HOME_SVG_ICON + '<span>Všade</span>');
     setHtml('btn-scan-ean-cam', CAMERA_SVG_ICON);
@@ -102,7 +104,7 @@ function initUiIcons() {
 function initDynamicPwaManifest() {
     try {
         const pageUrl = window.location.href.split('#')[0];
-        const iconUrl = new URL('icon.jpg?v=143', pageUrl).href;
+        const iconUrl = new URL('icon.jpg?v=144', pageUrl).href;
         document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(el => {
             el.href = iconUrl;
         });
@@ -130,7 +132,7 @@ function initDynamicPwaManifest() {
 initDynamicPwaManifest();
 
 const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ 143 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ 144 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -145,7 +147,13 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
-7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=143), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=144), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+
+NOVINKY VO VERZII 144:
+- Hlavná obrazovka: ikona kocky CUBE_SVG_ICON na ľavom okraji poľa výberu zásobárne (.fridge-select-wrap, #fridge-switcher-icon).
+- HLASOVÝ ASISTENT (#voice-modal): prehľadne zoskupené príklady príkazov pod 4 očíslované nadpisy (1. NÁKUP, 2. SPOTREBA, 3. KÚPIŤ A VYBAVIŤ, 4. HĽADAŤ), podpora kľúčového slova "vybaviť" aj hromadného pridávania úloh v executeVoiceCommand() pre TASK_ADD.
+- Oddelenie viacerých úloh aj položiek bodkočiarkou ";" v addManualShoppingTask() (automatické odstránenie voliteľných prefixov "Úloha:", "Úlohy:", "Vybaviť:") a addManualShoppingItem() (bez EAN) v zachovanom poradí.
+- Jednotná čistá systémová SVG ikona CHECK_SVG_ICON (#4ade80) namiesto emotikonu "✅" v prázdnych stavoch .alerts-empty-msg (renderShoppingModal, renderAlertsModal) aj automaticky pri úvodnom "✅ " v showToast().
 
 NOVINKY VO VERZII 143:
 - Použitie statického obrázka icon.jpg?v=143 pre <link rel="icon">, <link rel="apple-touch-icon"> v index.html aj pre dynamický PWA manifest v initDynamicPwaManifest() (absolútna URL cez new URL('icon.jpg?v=143', pageUrl).href, type 'image/jpeg', 192x192 a 512x512 any maskable, background_color '#121214', theme_color '#121214') bez kreslenia na Canvas.
@@ -230,30 +238,30 @@ NOVINKY VO VERZII v125:
 - Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
 - Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 143:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 144:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: sýtozelené tlačidlo (#16a34a) s bielym písmom a krúžkom vo farbe tlačidla s bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s krúžkom vo farbe tlačidla a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok a prehľad zásob (.inv-header):
-   - Prvý riadok .fridge-switcher-row s prepínačom zásobární (#fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap, 38 % šírky) vpravo.
-   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 143, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
+   - Prvý riadok .fridge-switcher-row s prepínačom zásobární (.fridge-select-wrap s ikonou kocky #fridge-switcher-icon a #fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap, 38 % šírky) vpravo.
+   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 144, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
    - Vyhľadávanie so systémovými SVG ikonami SEARCH_SVG_ICON + CUBE_SVG_ICON (#search-field-icon, placeholder "Hľadať produkt ...") a tmavým tlačidlom Všade so systémovou SVG ikonou domčeka HOME_SVG_ICON (#btn-search-everywhere, 38 % šírky) v tlmenej farbe #a0a0ab (s rozsvietením na #ffffff pri :active) a čistým 1px zosvetlením rámika #71717a pri označení/kliknutí.
 3. KÚPIŤ A VYBAVIŤ (#shopping-modal a #shopping-edit-modal, oddelené pre každú zásobáreň):
-   - Dvojriadkové pridanie Názov položky... + EAN alebo vlastný kód... (s automatickým dohľadaním názvu podľa EAN na pozadí), samostatné tlačidlá (+Kúpiť) a (+Vybaviť), 3-tlačidlový filter (Všetko / Kúpiť / Vybaviť) cez shoppingFilterMode, kompaktné riadky s počtom kusov priamo v názve tovaru ("Názov (X ks)"), kliknutie na položku otvorí editačné okno #shopping-edit-modal na úpravu názvu, EAN / kódu (zarovnaného vľavo, iba pre tovar) aj počtu kusov (openShoppingEditModal / saveShoppingEditModal), tlačidlá "+✓" a "✓", jednoriadková prispôsobivá legenda .shopping-legend, automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
-   - Podpora pre osobné úlohy (isTask: true cez addTaskToShoppingList): farebne odlíšené svetložltou (#fbbf24) oproti bielemu tovaru (#ffffff) a vpravo zelené tlačidlo ✓ na jednoduché odškrtnutie, podnadpis zásobárne používa CUBE_SVG_ICON na samostatnom riadku a tlačidlo Vyčistiť maže položky podľa aktuálne zvoleného filtra.
+   - Dvojriadkové pridanie Názov položky... + EAN alebo vlastný kód... (s automatickým dohľadaním názvu podľa EAN na pozadí), samostatné tlačidlá (+Kúpiť) a (+Vybaviť) s podporou hromadného rozdelenia bodkočiarkou ";" v zachovanom poradí, 3-tlačidlový filter (Všetko / Kúpiť / Vybaviť) cez shoppingFilterMode, kompaktné riadky s počtom kusov priamo v názve tovaru ("Názov (X ks)"), kliknutie na položku otvorí editačné okno #shopping-edit-modal na úpravu názvu, EAN / kódu (zarovnaného vľavo, iba pre tovar) aj počtu kusov (openShoppingEditModal / saveShoppingEditModal), tlačidlá "+✓" a "✓", jednoriadková prispôsobivá legenda .shopping-legend, automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
+   - Podpora pre osobné úlohy (isTask: true cez addTaskToShoppingList): farebne odlíšené svetložltou (#fbbf24) oproti bielemu tovaru (#ffffff) a vpravo zelené tlačidlo ✓ na jednoduché odškrtnutie, podnadpis zásobárne používa CUBE_SVG_ICON na samostatnom riadku, prázdne stavy používajú zelenú CHECK_SVG_ICON (#4ade80) a tlačidlo Vyčistiť maže položky podľa aktuálne zvoleného filtra.
 4. NÁKUP (#buy-modal) & UPRAVIŤ POLOŽKU (#edit-modal):
    - Stepper − / + pri "Počet ks" aj pri "Dni po otvorení" (stepAfterOpenDays) v #buy-modal aj v #edit-modal, zjednotené <input type="date"> polia v .date-box / .date-placeholder-wrap s viditeľnou SVG ikonou kalendára (.date-field-icon).
    - Zdieľaná vyskakovacia kamera #camera-overlay-modal pre KÓD, NÁZOV (Gemini AI Vision + SVG kamera v hlavičke), SPOTREBU (Gemini AI Vision + SVG kamera v hlavičke) aj Cloud QR s deliacou čiarou .or-divider a možnosťou ťuknúť priamo na náhľad kamery (.camera-wrapper) s efektom spúšte.
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), ZVUKY A HLASITOSŤ (#sound-modal), ZÁSOBÁRNE (#rooms-list-modal) a šifrovaný Cloud QR (#cloud-qr-modal):
-   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 143), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
+   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 144), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
    - Podokná nastavení (Cloud, Zdieľať QR, Zásobárne, Zvuky) otvorené cez SPRÁVA sa po stlačení Späť vracajú naspäť do okna SPRÁVA (returnToManagementModal / openFromManagement).
    - V okne ZÁSOBÁRNE (#rooms-list-modal) správa viditeľnosti, okamžité prepínanie predvolenej zásobárne bez zatvorenia okna s označením AKTÍVNA, premenovanie aj trvalé vymazanie zásobárne (deleteRoomById).
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) s čistým názvom zásobárne s CUBE_SVG_ICON, poľom PIN bez placeholderu, tlačidlami Späť (vľavo) a Vytvoriť QR (vpravo) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent, PWA ikona a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal s boxom .voice-examples-box s nadpisom Príklady príkazov: a odrážkami bez úvodzoviek, číslom pokusu v zátvorke a TASK_ADD úlohami), statická ikona aplikácie icon.jpg?v=143 pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku a zelenou CHECK_SVG_ICON v prázdnom stave), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal so 4 zoskupenými skupinami príkladov v .voice-examples-box, číslom pokusu v zátvorke a hromadnými TASK_ADD úlohami vrátane kľúčového slova vybaviť), statická ikona aplikácie icon.jpg?v=144 pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
 let currentMode = 'OUT';
@@ -402,9 +410,29 @@ function showToast(message, durationMs = 3200, undoCallback = null) {
     clearTimeout(toastTimer);
     toast.innerHTML = '';
 
-    const msgSpan = document.createElement('span');
-    msgSpan.innerText = message;
-    toast.appendChild(msgSpan);
+    const rawMsg = String(message || '');
+    const msgWrap = document.createElement('span');
+    msgWrap.style.display = 'inline-flex';
+    msgWrap.style.alignItems = 'center';
+    msgWrap.style.justifyContent = 'center';
+    msgWrap.style.gap = '7px';
+
+    if (/^\s*✅\s*/.test(rawMsg)) {
+        const iconSpan = document.createElement('span');
+        iconSpan.style.color = '#4ade80';
+        iconSpan.style.display = 'inline-flex';
+        iconSpan.style.alignItems = 'center';
+        iconSpan.style.flexShrink = '0';
+        iconSpan.innerHTML = CHECK_SVG_ICON;
+        msgWrap.appendChild(iconSpan);
+
+        const textSpan = document.createElement('span');
+        textSpan.innerText = rawMsg.replace(/^\s*✅\s*/, '');
+        msgWrap.appendChild(textSpan);
+    } else {
+        msgWrap.innerText = rawMsg;
+    }
+    toast.appendChild(msgWrap);
 
     if (typeof undoCallback === 'function') {
         const undoBtn = document.createElement('button');
@@ -463,7 +491,7 @@ async function copyTextToClipboard(text) {
 async function copyAiStarterPrompt() {
     const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
     const msg = copied
-        ? '✅ Štartovací prompt 143 skopírovaný do schránky'
+        ? '✅ Štartovací prompt 144 skopírovaný do schránky'
         : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
     const feedbackEl = document.getElementById('mgmt-feedback');
@@ -1386,7 +1414,7 @@ function addItemToShoppingList(ean, name, qty = 1, showUndoToast = true) {
 }
 
 function addTaskToShoppingList(taskText, showUndoToast = true) {
-    const rawTask = String(taskText || '').replace(/^(?:📋\s*)?úloha\s*:\s*/i, '').trim();
+    const rawTask = String(taskText || '').replace(/^(?:📋\s*)?(?:úloha|úlohy|vybaviť)\s*:\s*/i, '').trim();
     if (!rawTask) return null;
     const cleanTask = rawTask.charAt(0).toUpperCase() + rawTask.slice(1);
 
@@ -1540,6 +1568,17 @@ function addManualShoppingItem() {
     if (!nameVal && !eanVal) return;
     if (nameInp) nameInp.value = '';
     if (eanInp) eanInp.value = '';
+
+    if (!eanVal && nameVal.includes(';')) {
+        const parts = nameVal.split(';').map(p => p.trim()).filter(Boolean);
+        if (!parts.length) return;
+        parts.slice().reverse().forEach(part => {
+            addItemToShoppingList('', part, 1, false);
+        });
+        playBeep('IN');
+        return;
+    }
+
     const itemId = addItemToShoppingList(eanVal, nameVal, 1, false);
     playBeep('IN');
     if (!nameVal && eanVal) {
@@ -1552,7 +1591,16 @@ function addManualShoppingTask() {
     const taskVal = nameInp ? nameInp.value.trim() : '';
     if (!taskVal) return;
     nameInp.value = '';
-    addTaskToShoppingList(taskVal, false);
+
+    const cleanParts = taskVal
+        .split(';')
+        .map(part => String(part || '').trim().replace(/^(?:📋\s*)?(?:úloha|úlohy|vybaviť)\s*:\s*/i, '').trim())
+        .filter(Boolean);
+    if (!cleanParts.length) return;
+
+    cleanParts.slice().reverse().forEach(part => {
+        addTaskToShoppingList(part, false);
+    });
     playBeep('IN');
 }
 
@@ -1644,15 +1692,15 @@ function renderShoppingModal() {
     }
 
     if (shoppingList.length === 0) {
-        listEl.innerHTML = `<div class="alerts-empty-msg">✅ Nákupný zoznam a úlohy pre túto zásobáreň sú prázdne.</div>`;
+        listEl.innerHTML = `<div class="alerts-empty-msg">${GREEN_CHECK_SVG_HTML}<span>Nákupný zoznam a úlohy pre túto zásobáreň sú prázdne.</span></div>`;
         return;
     }
 
     if (filteredList.length === 0) {
         const emptyLabel = shoppingFilterMode === 'TASKS'
-            ? '✅ Žiadne otvorené úlohy pre túto zásobáreň.'
-            : '✅ Žiadne položky tovaru na nákup pre túto zásobáreň.';
-        listEl.innerHTML = `<div class="alerts-empty-msg">${emptyLabel}</div>`;
+            ? 'Žiadne otvorené úlohy pre túto zásobáreň.'
+            : 'Žiadne položky tovaru na nákup pre túto zásobáreň.';
+        listEl.innerHTML = `<div class="alerts-empty-msg">${GREEN_CHECK_SVG_HTML}<span>${emptyLabel}</span></div>`;
         return;
     }
 
@@ -1804,7 +1852,7 @@ function renderAlertsModal() {
     const { expiredKeys, soonKeys, openedKeys, total } = getAlertBuckets();
 
     if (total === 0) {
-        bodyEl.innerHTML = `<div class="alerts-empty-msg">✅ Všetko v poriadku! V zásobárni momentálne nič nekončí ani nie je otvorené.</div>`;
+        bodyEl.innerHTML = `<div class="alerts-empty-msg">${GREEN_CHECK_SVG_HTML}<span>Všetko v poriadku! V zásobárni momentálne nič nekončí ani nie je otvorené.</span></div>`;
         return;
     }
 

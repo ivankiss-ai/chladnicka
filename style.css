@@ -481,7 +481,7 @@ body.flash-error { background-color: #450a0a; }
     min-width: 0;
 }
 
-#fridge-switcher,
+.fridge-select-wrap,
 .filter-bar .search-wrap,
 .sort-row .sort-select {
     flex: 1 1 0% !important;
@@ -489,11 +489,34 @@ body.flash-error { background-color: #450a0a; }
     width: 0 !important;
 }
 
+.fridge-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.fridge-field-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #71717a;
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
 #fridge-switcher,
 .search-wrap input,
 .sort-row .sort-select {
     height: 40px !important;
     border-radius: 0 !important;
+}
+
+#fridge-switcher {
+    padding: 8px 28px;
+    width: 100% !important;
 }
 
 .fridge-counts-wrap,
@@ -941,6 +964,17 @@ body.flash-error { background-color: #450a0a; }
     color: #d4d4d8;
 }
 
+.voice-examples-group {
+    margin-top: 6px;
+}
+
+.voice-examples-group-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #93c5fd;
+    letter-spacing: 0.3px;
+}
+
 .voice-examples-list {
     font-size: 0.78rem;
     line-height: 1.35;
@@ -948,9 +982,9 @@ body.flash-error { background-color: #450a0a; }
     list-style: disc outside;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     padding-left: 16px;
-    margin-top: 4px;
+    margin-top: 3px;
 }
 
 #scanner-modal .modal-content,
@@ -1467,6 +1501,10 @@ body.flash-error { background-color: #450a0a; }
     font-size: 0.9rem;
     font-weight: 600;
     line-height: 1.45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .shopping-add-box {

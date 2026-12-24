@@ -3,29 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zásobáreň 143</title>
+    <title>Zásobáreň 144</title>
     <meta name="description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
-    <meta property="og:title" content="Zásobáreň 143">
+    <meta property="og:title" content="Zásobáreň 144">
     <meta property="og:description" content="Evidencia zásob chladničky, špajze a domácnosti s čítaním kódov, AI rozpoznávaním, nákupným zoznamom a Cloud synchronizáciou.">
     <meta name="theme-color" content="#121214">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/jpeg" href="icon.jpg?v=143">
-    <link rel="apple-touch-icon" href="icon.jpg?v=143">
+    <link rel="icon" type="image/jpeg" href="icon.jpg?v=144">
+    <link rel="apple-touch-icon" href="icon.jpg?v=144">
     <link id="pwa-manifest" rel="manifest">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/dist/iife/polyfill.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=143">
+    <link rel="stylesheet" href="style.css?v=144">
 </head>
 <body>
 
     <div class="inv-top-row">
         <div class="inv-title-wrap">
             <strong>ZÁSOBÁREŇ</strong>
-            <span class="ver-badge">143</span>
+            <span class="ver-badge">144</span>
             <span class="sync-dot" id="sync-dot" title="Stav cloudu"></span>
         </div>
         <div class="inv-top-actions">
@@ -57,7 +57,10 @@
         <div class="inventory-panel">
             <div class="inv-header">
                 <div class="fridge-switcher-row">
-                    <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
+                    <div class="fridge-select-wrap">
+                        <span id="fridge-switcher-icon" class="fridge-field-icon"></span>
+                        <select id="fridge-switcher" class="sort-select" onchange="onFridgeSwitch(this.value)"></select>
+                    </div>
                     <div class="fridge-counts-wrap"><span><span id="item-types-count">0</span> pol. • <span id="total-count">0</span> ks</span></div>
                 </div>
             </div>
@@ -395,7 +398,7 @@
                             <span class="mgmt-btn-sub">Hlasitosť a test</span>
                         </button>
                         <button type="button" class="mgmt-btn full" onclick="copyAiStarterPrompt();">
-                            <span class="mgmt-btn-title"><span id="mgmt-icon-version" class="mgmt-btn-icon"></span><span>Aplikácia verzia 143</span></span>
+                            <span class="mgmt-btn-title"><span id="mgmt-icon-version" class="mgmt-btn-icon"></span><span>Aplikácia verzia 144</span></span>
                             <span class="mgmt-btn-sub">Skopíruje štartovací prompt pre AI do schránky</span>
                         </button>
                     </div>
@@ -591,19 +594,35 @@
             <h3 id="voice-modal-heading" class="voice-modal-heading"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>HLASOVÝ ASISTENT</span></h3>
             <div class="voice-examples-box">
                 <div class="voice-examples-title">Príklady príkazov:</div>
-                <ul class="voice-examples-list">
-                    <li>Pridaj do nákupu dve maslá a mlieko</li>
-                    <li>Kúpiť chlieb, vajcia a syr</li>
-                    <li>Uložil som dvoje zimné topánky</li>
-                    <li>Pridaj do zásob olivový olej</li>
-                    <li>Úloha: Ísť do obchodu</li>
-                    <li>Mám úlohu objednať sa k lekárovi</li>
-                    <li>Otvoril som džem na 5 dní</li>
-                    <li>Položka 53 vydrží 10 dní</li>
-                    <li>Minul som jogurt</li>
-                    <li>Spotreboval som dva kusy mlieka</li>
-                    <li>Nájdi zimné topánky</li>
-                </ul>
+                <div class="voice-examples-group">
+                    <div class="voice-examples-group-title">1. NÁKUP</div>
+                    <ul class="voice-examples-list">
+                        <li>ULOŽIL SOM dve balenia cestovín</li>
+                        <li>PRIDAJ do zásob olivový olej</li>
+                    </ul>
+                </div>
+                <div class="voice-examples-group">
+                    <div class="voice-examples-group-title">2. SPOTREBA</div>
+                    <ul class="voice-examples-list">
+                        <li>OTVORIL SOM džem na 5 dní</li>
+                        <li>POLOŽKA 53 na 10 dní (podľa poradového čísla #)</li>
+                        <li>KVAPKY VYDRŽIA 30 dní (nastaví dni po otvorení)</li>
+                        <li>MINUL SOM 2 jogurty (okamžitý odpočet kusov)</li>
+                    </ul>
+                </div>
+                <div class="voice-examples-group">
+                    <div class="voice-examples-group-title">3. KÚPIŤ A VYBAVIŤ</div>
+                    <ul class="voice-examples-list">
+                        <li>KÚPIŤ maslo; syr; šunku (viac položiek oddelených ;)</li>
+                        <li>VYBAVIŤ zavolať lekárovi; zaplatiť šek (úlohy oddelené ;)</li>
+                    </ul>
+                </div>
+                <div class="voice-examples-group">
+                    <div class="voice-examples-group-title">4. HĽADAŤ</div>
+                    <ul class="voice-examples-list">
+                        <li>NÁJSŤ šunku (ak tu nie je, prehľadá Všade)</li>
+                    </ul>
+                </div>
             </div>
             <button type="button" id="btn-voice-rec" onclick="toggleVoiceRecognition()" style="background:#dc2626; color:#ffffff; border:none; border-radius:10px; padding:14px; font-size:0.98rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Stlačte a hovorte... (1)</span></button>
             <div id="voice-status-text" style="font-size:0.78rem; color:#93c5fd; text-align:center; min-height:18px;">Najprv stlačte červené tlačidlo vyššie</div>
@@ -690,7 +709,7 @@
     <canvas id="ocr-canvas" style="display:none;"></canvas>
     <div id="qr-file-temp-reader" style="display:none;"></div>
 
-    <script src="core.js?v=143"></script>
-    <script src="features.js?v=143"></script>
+    <script src="core.js?v=144"></script>
+    <script src="features.js?v=144"></script>
 </body>
 </html>

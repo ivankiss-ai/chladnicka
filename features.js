@@ -359,7 +359,7 @@ Analyzuj príkaz používateľa a vráť VÝHRADNE čistý validný JSON bez mar
 
 Pravidlá:
 - "SHOP_ADD": ak chce pridať niečo do nákupného zoznamu / kúpiť / dopísať na nákup (napr. "pridaj do nákupu maslo", "kúpiť chlieb"). Do "items" uveď názvy v základnom tvare a "qty" (predvolene 1).
-- "TASK_ADD": ak používateľ zadáva osobnú úlohu alebo pripomienku pre seba (napr. "úloha ísť do obchodu", "mám úlohu zavolať lekárovi", "pripomeň mi zaplatiť šek"). Do "items[0].name" vlož čistý text úlohy s veľkým začiatočným písmenom (bez slova "Úloha:").
+- "TASK_ADD": ak používateľ zadáva osobnú úlohu, pripomienku alebo niečo vybaviť (napr. "úloha ísť do obchodu", "mám úlohu zavolať lekárovi", "pripomeň mi zaplatiť šek", "vybaviť zavolať lekárovi", "vybaviť opravu; ísť na poštu"). Ak je v príkaze viac úloh naraz (oddelených bodkočiarkou ";" alebo spojkou), vlož každú úlohu ako samostatný objekt do poľa "items" v zachovanom poradí. Do "name" každého objektu vlož čistý text úlohy s veľkým začiatočným písmenom (bez úvodných slov "Úloha:", "Úlohy:", "Vybaviť:").
 - "STOCK_ADD": ak chce priamo vložiť / uložiť novú položku do aktuálnej zásobárne (napr. "uložil som dvoje zimné topánky", "pridaj do zásob olivový olej", "vlož do zásobárne mlieko"). Do "items" uveď názvy s veľkým začiatočným písmenom v nominatíve (jednotné číslo pre 1 ks, množné pre viac ks) a počet "qty" (predvolene 1).
 - "OPEN_ITEM": ak chce označiť existujúci produkt ako otvorený ALEBO nastavuje počet dní trvanlivosti po otvorení (napr. "otvoril som džem na 5 dní", "položka 53 na 10 dní", "kvapky vydržia 30 dní"). Do "days" daj počet dní (celé číslo alebo null) a do "matchedNumbers" vlož poradové čísla # zo zoznamu vyššie, ktoré zodpovedajú hľadanému produktu (aj pri preklade SK <-> CZ / EN, skloňovaní alebo zadaní čísla položky).
 - "CONSUME_ITEM": ak chce minúť / spotrebovať / zlikvidovať existujúci produkt zo zásob (bez nastavovania dní otvorenia). Do "matchedNumbers" vlož zodpovedajúce poradové čísla # zo zoznamu vyššie a do "items[0].qty" uveď počet kusov (predvolene 1).
@@ -412,17 +412,35 @@ Príkaz používateľa: "${rawCommand}"`;
         }
 
         if (action === 'TASK_ADD') {
-            const itemName = String(items[0]?.name || '').replace(/^úloha\s*:\s*/i, '').trim();
-            if (!itemName) {
+            const cleanTasks = [];
+            items.forEach(it => {
+                String(it?.name || '')
+                    .split(';')
+                    .forEach(part => {
+                        const cleanTask = part
+                            .trim()
+                            .replace(/^(?:📋\s*)?(?:úloha|úlohy|vybaviť)\s*:\s*/i, '')
+                            .trim();
+                        if (cleanTask) cleanTasks.push(cleanTask);
+                    });
+            });
+            if (!cleanTasks.length) {
                 playBeep('ERR');
                 if (statusEl) statusEl.innerText = '⚠️ Nepodarilo sa rozpoznať text úlohy.';
                 return;
             }
-            const taskId = addTaskToShoppingList(itemName, false);
+            const addedIds = [];
+            cleanTasks.slice().reverse().forEach(cleanTask => {
+                const taskId = addTaskToShoppingList(cleanTask, false);
+                if (taskId) addedIds.push(taskId);
+            });
             playBeep('IN');
             closeVoiceModal();
-            showToast(`📋 Úloha pridaná: ${itemName}`, 4500, taskId ? () => {
-                shoppingList = shoppingList.filter(it => it.id !== taskId);
+            const toastMsg = cleanTasks.length === 1
+                ? `📋 Úloha pridaná: ${cleanTasks[0]}`
+                : `📋 Úlohy pridané (${cleanTasks.length})`;
+            showToast(toastMsg, 4500, addedIds.length ? () => {
+                shoppingList = shoppingList.filter(it => !addedIds.includes(it.id));
                 saveShoppingAndSync();
             } : null);
             return;
@@ -1723,7 +1741,7 @@ function exportAlertsReport() {
     };
 
     const bodyHtml = total === 0
-        ? `<p class="empty-msg">✅ Všetko v poriadku! V zásobárni ${escapeHtml(fridgeName)} momentálne nič nekončí ani nie je otvorené.</p>`
+        ? `<p class="empty-msg"><span style="color:#4ade80; vertical-align:-2px; display:inline-flex; margin-right:6px;">${CHECK_SVG_ICON}</span>Všetko v poriadku! V zásobárni ${escapeHtml(fridgeName)} momentálne nič nekončí ani nie je otvorené.</p>`
         : buildSection('🔴 Po záruke', expiredKeys) +
           buildSection('🟠 Končí dnes alebo do 3 dní', soonKeys) +
           buildSection('🟡 Otvorené balenia', openedKeys);
