@@ -114,106 +114,96 @@ function initDynamicPwaManifest() {
             const sx = (v) => v * size;
             const sy = (v) => v * size;
 
-            const fillQuad = (p1, p2, p3, p4, color) => {
+            const fillPoly = (pts, color, strokeColor, strokeWidth) => {
                 ctx.beginPath();
-                ctx.moveTo(sx(p1[0]), sy(p1[1]));
-                ctx.lineTo(sx(p2[0]), sy(p2[1]));
-                ctx.lineTo(sx(p3[0]), sy(p3[1]));
-                ctx.lineTo(sx(p4[0]), sy(p4[1]));
+                ctx.moveTo(sx(pts[0][0]), sy(pts[0][1]));
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(sx(pts[i][0]), sy(pts[i][1]));
+                }
                 ctx.closePath();
                 ctx.fillStyle = color;
                 ctx.fill();
+                if (strokeColor) {
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = strokeWidth;
+                    ctx.lineJoin = 'round';
+                    ctx.stroke();
+                }
             };
 
-            const drawIsoCheck = (xStart, yTopStart, xEnd, yTopEnd, panelH) => {
-                const pt = (u, v) => [
-                    sx(xStart + (xEnd - xStart) * u),
-                    sy(yTopStart + (yTopEnd - yTopStart) * u + panelH * v)
-                ];
-                const p1 = pt(0.25, 0.54);
-                const p2 = pt(0.43, 0.72);
-                const p3 = pt(0.75, 0.30);
+            // Jemné realistické 3D natočenie (~10°) v bezpečnej zóne 22 % – 78 %
+            const dx = 0.044;
+            const dy = -0.026;
+            const extrude = (p) => [p[0] + dx, p[1] + dy];
 
-                ctx.save();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = Math.max(2, size * 0.032);
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.beginPath();
-                ctx.moveTo(p1[0], p1[1]);
-                ctx.lineTo(p2[0], p2[1]);
-                ctx.lineTo(p3[0], p3[1]);
-                ctx.stroke();
-                ctx.restore();
-            };
+            const TL = [0.278, 0.415];
+            const TR = [0.662, 0.405];
+            const BR = [0.662, 0.758];
+            const BL = [0.278, 0.745];
 
-            // Ľavá bočná stena: horné pole žlto-oranžové (#f59e0b), dolné smaragdovo-zelené (#10b981)
-            fillQuad([0.26, 0.35], [0.50, 0.44], [0.50, 0.605], [0.26, 0.515], '#f59e0b');
-            fillQuad([0.26, 0.515], [0.50, 0.605], [0.50, 0.77], [0.26, 0.68], '#10b981');
+            const lerpPt = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+            const qPt = (u, v) => lerpPt(lerpPt(TL, TR, u), lerpPt(BL, BR, u), v);
 
-            // Pravá bočná stena: horné pole sýtomodré (#2563eb), dolné koralovo-červené (#ef4444)
-            fillQuad([0.50, 0.44], [0.74, 0.35], [0.74, 0.515], [0.50, 0.605], '#2563eb');
-            fillQuad([0.50, 0.605], [0.74, 0.515], [0.74, 0.68], [0.50, 0.77], '#ef4444');
+            // Tenká tmavosivá 3D hĺbka #27272a vpravo a hore
+            const depthStroke = Math.max(1, size * 0.008);
+            fillPoly([TL, TR, extrude(TR), extrude(TL)], '#27272a', '#3f3f46', depthStroke);
+            fillPoly([TR, BR, extrude(BR), extrude(TR)], '#27272a', '#3f3f46', depthStroke);
 
-            // Jemné deliace hrany medzi 4 3D poľami pre čisté priestorové oddelenie
+            // Predná mriežka 2x2 kociek: tmavé vnútro #121214 a svetlosivá mriežka #e4e4e7
+            fillPoly([TL, TR, BR, BL], '#121214', '#e4e4e7', Math.max(2, size * 0.024));
+
+            const midT = qPt(0.5, 0);
+            const midB = qPt(0.5, 1);
+            const midL = qPt(0, 0.5);
+            const midR = qPt(1, 0.5);
+
             ctx.save();
-            ctx.strokeStyle = '#121214';
-            ctx.lineWidth = Math.max(1.5, size * 0.012);
+            ctx.strokeStyle = '#e4e4e7';
+            ctx.lineWidth = Math.max(2, size * 0.024);
             ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(sx(0.50), sy(0.44));
-            ctx.lineTo(sx(0.50), sy(0.77));
-            ctx.moveTo(sx(0.26), sy(0.515));
-            ctx.lineTo(sx(0.50), sy(0.605));
-            ctx.lineTo(sx(0.74), sy(0.515));
+            ctx.moveTo(sx(midT[0]), sy(midT[1]));
+            ctx.lineTo(sx(midB[0]), sy(midB[1]));
+            ctx.moveTo(sx(midL[0]), sy(midL[1]));
+            ctx.lineTo(sx(midR[0]), sy(midR[1]));
             ctx.stroke();
             ctx.restore();
 
-            // Biele fajky zaškrtnutia prispôsobené uhlu príslušnej 3D steny
-            drawIsoCheck(0.26, 0.35, 0.50, 0.44, 0.165);
-            drawIsoCheck(0.26, 0.515, 0.50, 0.605, 0.165);
-            drawIsoCheck(0.50, 0.44, 0.74, 0.35, 0.165);
-            drawIsoCheck(0.50, 0.605, 0.74, 0.515, 0.165);
-
-            // 3D sedlová strecha v perspektíve (predná ľavá #ea580c, pravá bočná #9a3412)
+            // Výrazné biele fajky zaškrtnutia vnútri každej zo 4 kociek spredu
             ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-            ctx.shadowBlur = size * 0.025;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = size * 0.012;
-
-            ctx.beginPath();
-            ctx.moveTo(sx(0.23), sy(0.345));
-            ctx.lineTo(sx(0.38), sy(0.22));
-            ctx.lineTo(sx(0.50), sy(0.445));
-            ctx.closePath();
-            ctx.fillStyle = '#ea580c';
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(sx(0.38), sy(0.22));
-            ctx.lineTo(sx(0.62), sy(0.22));
-            ctx.lineTo(sx(0.77), sy(0.345));
-            ctx.lineTo(sx(0.50), sy(0.445));
-            ctx.closePath();
-            ctx.fillStyle = '#9a3412';
-            ctx.fill();
-            ctx.restore();
-
-            // Jemná hrana hrebeňa a štítu strechy pre ostrý 3D kontrast
-            ctx.save();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-            ctx.lineWidth = Math.max(1, size * 0.008);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2.2, size * 0.036);
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(sx(0.38), sy(0.22));
-            ctx.lineTo(sx(0.62), sy(0.22));
-            ctx.moveTo(sx(0.38), sy(0.22));
-            ctx.lineTo(sx(0.50), sy(0.445));
-            ctx.stroke();
+            for (let r = 0; r < 2; r++) {
+                for (let col = 0; col < 2; col++) {
+                    const p1 = qPt(col * 0.5 + 0.13, r * 0.5 + 0.27);
+                    const p2 = qPt(col * 0.5 + 0.22, r * 0.5 + 0.36);
+                    const p3 = qPt(col * 0.5 + 0.37, r * 0.5 + 0.15);
+                    ctx.beginPath();
+                    ctx.moveTo(sx(p1[0]), sy(p1[1]));
+                    ctx.lineTo(sx(p2[0]), sy(p2[1]));
+                    ctx.lineTo(sx(p3[0]), sy(p3[1]));
+                    ctx.stroke();
+                }
+            }
             ctx.restore();
+
+            // Farebná tehlovo-oranžová strieška (#ea580c) s tenkou bočnou 3D hranou (#9a3412) BEZ trojuholníkového čela
+            const L_top = [0.232, 0.364];
+            const A_top = [0.472, 0.246];
+            const R_top = [0.708, 0.356];
+            const R_bot = [0.708, 0.400];
+            const A_bot = [0.472, 0.296];
+            const L_bot = [0.232, 0.408];
+
+            // Horné a pravé 3D bočné hrany strechy (#9a3412)
+            fillPoly([L_top, A_top, extrude(A_top), extrude(L_top)], '#9a3412');
+            fillPoly([A_top, R_top, extrude(R_top), extrude(A_top)], '#9a3412');
+            fillPoly([R_top, R_bot, extrude(R_bot), extrude(R_top)], '#9a3412');
+
+            // Predné dve šikmé ramená strechy (#ea580c) s jemným zaoblením rohov
+            fillPoly([L_top, A_top, R_top, R_bot, A_bot, L_bot], '#ea580c', '#ea580c', Math.max(1, size * 0.008));
 
             return c.toDataURL('image/png');
         };
@@ -247,7 +237,7 @@ function initDynamicPwaManifest() {
 initDynamicPwaManifest();
 
 const AI_STARTER_PROMPT = `====================================================================
-ZÁSOBÁREŇ 141 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
+ZÁSOBÁREŇ 142 – ŠTARTOVACÍ PROMPT PRE BUDÚCU AI KONVERZÁCIU
 ====================================================================
 
 PRACOVNÝ POSTUP PRI ĎALŠOM VÝVOJI:
@@ -262,7 +252,10 @@ ARCHITEKTÚRA, MANTINELY A HISTÓRIA OBMEDZENÍ (CHRÁNIŤ PRED ZMENOU):
 4. Dátový model a spätná kompatibilita: Nikdy nemeniť štruktúru kľúčov poradí (batch_{itemNumber}_{ean}), zachovať spätnú kompatibilitu pre staršie položky bez initialQty alebo afterOpenDays a udržiavať oddelené localStorage zásobárne (fridge_inventory_{roomId}, fridge_shopping_{roomId}, fridge_catalog_{roomId}).
 5. Bezpečnosť Cloud QR: Zdieľanie nastavení Cloudu cez QR kód musí ostať chránené 4-miestnym PINom (AES-GCM + PBKDF2, formát FC1:...).
 6. iPhone Safe Area a zaoblené rohy: Vždy zachovať viewport-fit=cover v <meta name="viewport"> a env(safe-area-inset-*) spolu s border-radius: 18px na body, aby sa rám aplikácie neodrezával na moderných iPhonoch.
-7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=141), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+7. Rozdelenie na 4 súbory: index.html (štruktúra DOM a načítanie externých súborov s ?v=142), style.css (všetky štýly), core.js (základná aplikačná logika, dátový model, lokálne úložisko, skener, kamera, nákupný zoznam, upozornenia, editácia/presun a Firebase Cloud synchronizácia) a features.js (hlasový asistent, globálne vyhľadávanie, Gemini AI Vision, online databázy, reporty, zálohy, zvuky, šifrovaný Cloud QR a inicializácia aplikácie).
+
+NOVINKY VO VERZII 142:
+- Nová realistická 3D ikona aplikácie v initDynamicPwaManifest() v bezpečnej zóne (22 % – 78 %) na tmavom pozadí #121214: 2x2 mriežka tmavých kociek (#121214) so svetlosivým ohraničením (#e4e4e7), bielymi fajkami zaškrtnutia (#ffffff) len spredu, jemným 3D natočením (~10°) s tenkou bočnou hĺbkou #27272a vpravo a hore a tehlovo-oranžovou strieškou (#ea580c / #9a3412) bez predného trojuholníkového čela.
 
 NOVINKY VO VERZII 141:
 - Nová 3D izometrická ikona domčeka v initDynamicPwaManifest() v bezpečnej zóne (22 % – 78 % šírky aj výšky pre maskable ikony na iOS/Android) na tmavom pozadí #121214: ľavá bočná stena (žlto-oranžová #f59e0b a smaragdovo-zelená #10b981), pravá bočná stena (sýtomodrá #2563eb a koralovo-červená #ef4444), 4 biele fajky zaškrtnutia v perspektíve stien a 3D sedlová strecha (#ea580c / #9a3412) s presahom, priradená do manifestObj (192x192, 512x512, background_color '#121214') aj do <link rel="icon"> a <link rel="apple-touch-icon">.
@@ -341,14 +334,14 @@ NOVINKY VO VERZII v125:
 - Oprava vyhľadávania položiek s poradovým číslom („Položka #53“ vs „položka 53“) a diakritikou (vrátane českého ř) v normalizeForVoiceSearch().
 - Vylepšenie hlasového asistenta (executeVoiceCommand) pre SK/CZ/EN názvy, poradové čísla (matchedNumbers), priamy odpočet kusov pri CONSUME_ITEM a priame pridanie položiek bez kódu/spotreby do zásob (STOCK_ADD).
 
-KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 141:
+KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 142:
 1. Hlavné režimy (horná lišta .modes-bar):
    - − SPOTREBA: červené tlačidlo s krúžkom vo farbe tlačidla a bielym okrajom, otvorenie #scanner-modal na odoberanie produktov s výberom poradia zoradeného podľa priority spotreby, označením balenia (.batch-btn.selected) a spodnou lištou Zrušiť / Otvoriť (samostatné okno #batch-open-modal so stepperom Zlikvidovať ks) / Zlikvidovať (celé balenie), deliacou čiarou .or-divider, AI kamerkami s SVG ikonami pri poliach KÓD a NÁZOV, samostatným poľom pre poradie # a červeným spodným tlačidlom Pokračovať.
    - + NÁKUP: sýtozelené tlačidlo (#16a34a) s bielym písmom a krúžkom vo farbe tlačidla s bielym okrajom, otvorenie #buy-modal + vyskakovací kamerový modál (#camera-overlay-modal, z-index 110).
    - • SPRÁVA: tyrkysové tlačidlo s krúžkom vo farbe tlačidla a presne vycentrovanou bielou bodkou 8x8px (.mode-circle.mgmt::after).
 2. Horný informačný riadok a prehľad zásob (.inv-header):
    - Prvý riadok .fridge-switcher-row s prepínačom zásobární (#fridge-switcher) vľavo a počítadlom položiek a kusov (.fridge-counts-wrap, 38 % šírky) vpravo.
-   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 141, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
+   - Druhý riadok .inv-top-row s textom ZÁSOBÁREŇ 142, indikátorom #sync-dot, zjednotenými tmavými akčnými tlačidlami (#btn-voice-assistant, #btn-shopping s CHECKLIST_SVG_ICON a zeleným zvýraznením #16a34a pri .has-items, #btn-alerts s červeným zvýraznením pri .has-alerts, priehľadnými číslami .alerts-count).
    - Vyhľadávanie so systémovými SVG ikonami SEARCH_SVG_ICON + CUBE_SVG_ICON (#search-field-icon, placeholder "Hľadať produkt ...") a tmavým tlačidlom Všade so systémovou SVG ikonou domčeka HOME_SVG_ICON (#btn-search-everywhere, 38 % šírky) v tlmenej farbe #a0a0ab (s rozsvietením na #ffffff pri :active) a čistým 1px zosvetlením rámika #71717a pri označení/kliknutí.
 3. KÚPIŤ A VYBAVIŤ (#shopping-modal a #shopping-edit-modal, oddelené pre každú zásobáreň):
    - Dvojriadkové pridanie Názov položky... + EAN alebo vlastný kód... (s automatickým dohľadaním názvu podľa EAN na pozadí), samostatné tlačidlá (+Kúpiť) a (+Vybaviť), 3-tlačidlový filter (Všetko / Kúpiť / Vybaviť) cez shoppingFilterMode, kompaktné riadky s počtom kusov priamo v názve tovaru ("Názov (X ks)"), kliknutie na položku otvorí editačné okno #shopping-edit-modal na úpravu názvu, EAN / kódu (zarovnaného vľavo, iba pre tovar) aj počtu kusov (openShoppingEditModal / saveShoppingEditModal), tlačidlá "+✓" a "✓", jednoriadková prispôsobivá legenda .shopping-legend, automatický návrat do #shopping-modal po zapísaní položky cez "+✓", automatické pridanie pri minutí posledného kusu (0 ks) + toast s tlačidlom "Späť", rýchle tlačidlo + košík (SVG) pri 0 ks v hlavnom zozname.
@@ -359,12 +352,12 @@ KOMPLETNÝ ZOZNAM FUNKCIÍ VERZIE 141:
    - Online databázy názvov (OpenFoodFacts, OpenBeautyFacts, OpenProductsFacts, OpenFDA) + lokálny katalóg.
    - Sledovanie pôvodne kúpeného počtu kusov (initialQty), zobrazenie bilancie Kúpené / Spotrebované v #edit-modal a presun kusov do inej zásobárne (#move-batch-modal).
 5. SPRÁVA (#management-modal), ZVUKY A HLASITOSŤ (#sound-modal), ZÁSOBÁRNE (#rooms-list-modal) a šifrovaný Cloud QR (#cloud-qr-modal):
-   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 141), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
+   - 4 sekcie bez emotikonov so systémovými 16x16 SVG ikonami v nadpisoch aj tlačidlách: NASTAVENIA (Cloud, Zdieľať QR, Zásobárne, Zvuky, Aplikácia verzia 142), REPORTY (Stav zásob, Zásobárne, Kúpiť a vybaviť, Na spotrebu), ZÁLOHY (Záloha dát / Obnova dát) a ČISTENIE ÚDAJOV (vrátane Vymazať zásoby); po spustení reportov a záloh ostáva okno SPRÁVA otvorené.
    - Podokná nastavení (Cloud, Zdieľať QR, Zásobárne, Zvuky) otvorené cez SPRÁVA sa po stlačení Späť vracajú naspäť do okna SPRÁVA (returnToManagementModal / openFromManagement).
    - V okne ZÁSOBÁRNE (#rooms-list-modal) správa viditeľnosti, okamžité prepínanie predvolenej zásobárne bez zatvorenia okna s označením AKTÍVNA, premenovanie aj trvalé vymazanie zásobárne (deleteRoomById).
    - Zdieľanie Cloud QR kódu chránené 4-miestnym PINom (AES-GCM PBKDF2, formát FC1:...) s čistým názvom zásobárne s CUBE_SVG_ICON, poľom PIN bez placeholderu, tlačidlami Späť (vľavo) a Vytvoriť QR (vpravo) + kopírovanie šifrovaného kódu.
 6. Skener kódov, trvanlivosť, upozornenia, globálne vyhľadávanie, hlasový asistent, PWA ikona a viac zásobární:
-   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal s boxom .voice-examples-box s nadpisom Príklady príkazov: a odrážkami bez úvodzoviek, číslom pokusu v zátvorke a TASK_ADD úlohami), 3D izometrická ikona domčeka so 4 farebnými poľami a fajkami v bezpečnej zóne (22 % – 78 %) pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
+   - Čítanie EAN-13, EAN-8, UPC-A, UPC-E, 2D GS1 DataMatrix a QR_CODE (vrátane WASM BarcodeDetector polyfill pre iPad/iOS), ZOSTAVA NA SPOTREBU (s CUBE_SVG_ICON na samostatnom riadku), vyhľadávanie naprieč všetými zásobárňami (#global-search-modal), HLASOVÝ ASISTENT (#voice-modal s boxom .voice-examples-box s nadpisom Príklady príkazov: a odrážkami bez úvodzoviek, číslom pokusu v zátvorke a TASK_ADD úlohami), realistická 3D ikona 2x2 mriežky kociek s fajkami a tehlovo-oranžovou strieškou bez čela v bezpečnej zóne (22 % – 78 %) pre PWA manifest/favicon/apple-touch-icon, bezpečne izolovaný prepínač zásobární a Firebase Realtime Database synchronizácia.
 ====================================================================`;
 
 let currentMode = 'OUT';
@@ -574,7 +567,7 @@ async function copyTextToClipboard(text) {
 async function copyAiStarterPrompt() {
     const copied = await copyTextToClipboard(AI_STARTER_PROMPT);
     const msg = copied
-        ? '✅ Štartovací prompt 141 skopírovaný do schránky'
+        ? '✅ Štartovací prompt 142 skopírovaný do schránky'
         : '⚠️ Nepodarilo sa skopírovať prompt automaticky';
 
     const feedbackEl = document.getElementById('mgmt-feedback');
